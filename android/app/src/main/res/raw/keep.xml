@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giữ lại drawable chỉ được gọi bằng TÊN (chuỗi) từ Dart / meta-data,
+     để resource shrinking của bản release không xoá mất. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_alert" />

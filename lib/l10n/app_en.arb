@@ -1,0 +1,439 @@
+{
+  "@@locale": "en",
+  "appTitle": "Fleet Companion",
+  "navDashboard": "Dashboard",
+  "navTrips": "Trips",
+  "navAlerts": "Alerts",
+  "navHistory": "History",
+  "navSettings": "Settings",
+  "comingSoon": "Coming soon",
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonApply": "Apply",
+  "commonContinue": "Continue",
+  "commonClose": "Close",
+  "commonBack": "Back",
+  "commonSave": "Save",
+  "commonLoading": "Loading…",
+  "commonOpenSettings": "Open Settings",
+  "commonOr": "or",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "commonJustNow": "just now",
+  "commonMinutesAgo": "{minutes, plural, =1{1 min ago} other{{minutes} min ago}}",
+  "@commonMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "commonSeeAll": "See all",
+  "commonOffline": "Offline",
+  "unitKmh": "km/h",
+  "unitKm": "km",
+  "unitRpm": "rpm",
+  "unitPercent": "%",
+  "unitCelsius": "°C",
+  "unitMinutes": "min",
+  "speedKmh": "{speed} km/h",
+  "@speedKmh": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "speed": "Speed",
+  "distance": "Distance",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No internet connection",
+  "errorTimeout": "The server took too long to respond",
+  "errorServer": "Server error ({code})",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "errorPermissionDenied": "Permission denied",
+  "signIn": "Sign in",
+  "signInWithBiometrics": "Sign in with Face ID",
+  "signInWithFingerprint": "Sign in with fingerprint",
+  "authTagline": "Track your vehicle and trips in real time",
+  "authPhoneHint": "Phone number",
+  "authPasswordHint": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authForgotPassword": "Forgot password?",
+  "authPhoneInvalid": "Invalid phone number",
+  "authPasswordEmpty": "Please enter your password",
+  "authInvalidCredentials": "Incorrect phone number or password",
+  "authBiometricReason": "Confirm your identity to sign in",
+  "authSecureNote": "Your sign-in is stored securely on this device",
+  "authSignOut": "Sign out",
+  "authSignOutConfirm": "Sign out of this device?",
+  "permissionTitle": "Allow location access",
+  "permissionDescription": "So trips keep recording even when the screen is locked or you switch apps.",
+  "permissionStepWhenInUse": "Step 1 · While using the app",
+  "permissionStepAlways": "Step 2 · Always allow",
+  "permissionStepAlwaysHint": "Needed to record trips in the background",
+  "permissionNotifications": "Notifications",
+  "permissionNotificationsHint": "Harsh braking and geofence alerts",
+  "permissionAllowed": "Allowed",
+  "permissionDenied": "Denied – open Settings to enable",
+  "permissionPreciseOff": "Precise location is off",
+  "vehicleConnectTitle": "Connect vehicle",
+  "vehicleSourceSimulator": "Simulator",
+  "vehicleSourceBluetooth": "Bluetooth",
+  "vehicleSimulatorDescription": "Native simulated source · no hardware needed",
+  "vehicleReady": "Ready",
+  "vehicleScenario": "Driving scenario",
+  "vehicleScenarioCity": "City",
+  "vehicleScenarioCityHint": "0–60 km/h · stops at lights",
+  "vehicleScenarioHighway": "Highway",
+  "vehicleScenarioHighwayHint": "80–110 km/h",
+  "vehicleScenarioIncident": "With incidents",
+  "vehicleScenarioIncidentHint": "Harsh braking + fault code P0301",
+  "vehicleNearbyDevices": "Nearby BLE devices",
+  "vehicleNotPaired": "Not paired",
+  "vehicleSignal": "{rssi} dBm",
+  "@vehicleSignal": {
+    "placeholders": {
+      "rssi": {
+        "type": "int"
+      }
+    }
+  },
+  "vehicleConnect": "Connect",
+  "vehicleConnecting": "Connecting…",
+  "vehicleDisconnect": "Disconnect",
+  "vehicleConnectedVia": "Connected · {source}",
+  "@vehicleConnectedVia": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleDisconnected": "Disconnected",
+  "vehicleConnectFailed": "Connection failed",
+  "vehicleBluetoothOff": "Bluetooth is off",
+  "vehicleNoDevices": "No devices found",
+  "vehicleScanAgain": "Scan again",
+  "vehicleNotConnected": "Vehicle not connected",
+  "vehicleNotConnectedHint": "Connect to the simulator or a Bluetooth OBD device to see live data.",
+  "dashboardGreeting": "Hi, {name}",
+  "@dashboardGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardGpsAccuracy": "GPS ±{meters} m",
+  "@dashboardGpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardSpeedLimit": "Limit {limit}",
+  "@dashboardSpeedLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRpm": "Engine RPM",
+  "dashboardFuel": "Fuel",
+  "dashboardCoolant": "Coolant temp",
+  "dashboardFaultCodes": "Fault codes",
+  "dashboardNoFaults": "No faults detected",
+  "dashboardViewActiveTrip": "View active trip",
+  "dashboardSpeedSemantics": "Speed {speed} kilometers per hour",
+  "@dashboardSpeedSemantics": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "startTrip": "Start trip",
+  "endTrip": "End trip",
+  "tripRecording": "RECORDING · {elapsed}",
+  "@tripRecording": {
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      }
+    }
+  },
+  "tripZone": "Zone: {name}",
+  "@tripZone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tripAverage": "Avg",
+  "tripMyLocation": "My location",
+  "pendingSyncPoints": "{count, plural, =0{All data synced} =1{1 point pending sync} other{{count} points pending sync}}",
+  "@pendingSyncPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripOfflinePending": "{count, plural, =1{Offline · 1 point pending sync} other{Offline · {count} points pending sync}}",
+  "@tripOfflinePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripEndConfirmTitle": "End trip?",
+  "tripEndConfirmMessage": "The trip will be saved and synced when you're online.",
+  "tripInterruptedTitle": "Trip interrupted",
+  "tripInterruptedMessage": "Recording stopped because location access was lost.",
+  "tripIdleTitle": "No active trip",
+  "tripIdleHint": "Start a trip to record your route and driving events.",
+  "tripNotificationTitle": "Recording trip",
+  "tripNotificationBody": "{distance} km so far",
+  "@tripNotificationBody": {
+    "placeholders": {
+      "distance": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "harshBraking": "Harsh braking",
+  "alertsMarkAllRead": "Mark all read",
+  "alertsFilterAll": "All",
+  "alertsFilterDriving": "Driving",
+  "alertsFilterZones": "Zones",
+  "alertsFilterVehicle": "Vehicle",
+  "alertHarshBrakingDetail": "{g} g deceleration at {speed} km/h",
+  "@alertHarshBrakingDetail": {
+    "placeholders": {
+      "g": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      },
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTripRef": "Trip #{id}",
+  "@alertTripRef": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "alertLeftZone": "Left zone",
+  "alertLeftZoneDetail": "Left \"{zone}\"",
+  "@alertLeftZoneDetail": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "alertEnteredZone": "Entered zone",
+  "alertDetectedInBackground": "detected in background",
+  "alertFaultCode": "Fault code {code}",
+  "@alertFaultCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "alertLowFuel": "Low fuel",
+  "alertLowFuelDetail": "{percent}% left · ~{km} km",
+  "@alertLowFuelDetail": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsEmpty": "No alerts",
+  "alertsEmptyHint": "You're driving safely.",
+  "alertsFilterEmpty": "No alerts of this type",
+  "alertsUnreadSemantics": "{count, plural, =0{No unread alerts} =1{1 unread alert} other{{count} unread alerts}}",
+  "@alertsUnreadSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyThisWeek": "This week",
+  "historyTrips": "Trips",
+  "historyDrivingScore": "Driving score",
+  "historyEmpty": "No trips yet",
+  "historyEmptyHint": "Your recorded trips will appear here.",
+  "historyTripSummary": "{date} · {distance} km · {duration}",
+  "@historyTripSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStatusPending": "Pending",
+  "syncStatusSynced": "Synced",
+  "tripStatusInterrupted": "Interrupted",
+  "tripInterruptedReason": "Interrupted (permission lost)",
+  "tripDetailDuration": "Duration",
+  "tripDetailMaxSpeed": "Max",
+  "tripDetailEvents": "Events",
+  "tripDetailSpeedOverTime": "Speed over time",
+  "tripDetailSynced": "Synced",
+  "tripDetailPendingSync": "Pending sync",
+  "tripDetailSimplified": "{original} points → simplified to {simplified}",
+  "@tripDetailSimplified": {
+    "placeholders": {
+      "original": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "simplified": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "tripDetailInterruptedBanner": "This trip was interrupted because location access was lost",
+  "harshBrakeCount": "{count, plural, =1{harsh brake} other{harsh brakes}}",
+  "@harshBrakeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "System default",
+  "languageVietnamese": "Vietnamese",
+  "languageEnglish": "English",
+  "languageCurrent": "Currently: {language}",
+  "@languageCurrent": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSheetHint": "Number, date and time formats follow the language",
+  "settingsDataSync": "Data sync",
+  "syncPendingItems": "{count, plural, =0{Up to date} =1{1 pending} other{{count} pending}}",
+  "@syncPendingItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNextRetry": "Next retry in {seconds} s · Last: {time}",
+  "@syncNextRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "settingsGeofences": "Allowed zones (geofence)",
+  "geofenceRadius": "Radius {meters} m",
+  "@geofenceRadius": {
+    "placeholders": {
+      "meters": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "settingsApp": "App",
+  "settingsVehicleSource": "Vehicle data source",
+  "settingsTelemetryInterval": "Telemetry interval",
+  "telemetryIntervalMs": "{ms} ms",
+  "@telemetryIntervalMs": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsVersion": "Version"
+}

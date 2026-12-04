@@ -1,0 +1,15 @@
+# Giới hạn phạm vi quét để build_runner chạy nhanh
+targets:
+  $default:
+    builders:
+      freezed:
+        generate_for:
+          - lib/**/bloc/**
+          - lib/**/models/**
+          - lib/**/entities/**
+      json_serializable:
+        generate_for:
+          - lib/**/models/**
+        options:
+          explicit_to_json: true
+          field_rename: snake

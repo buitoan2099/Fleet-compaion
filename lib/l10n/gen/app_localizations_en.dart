@@ -1,0 +1,698 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Fleet Companion';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navTrips => 'Trips';
+
+  @override
+  String get navAlerts => 'Alerts';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonApply => 'Apply';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get commonOpenSettings => 'Open Settings';
+
+  @override
+  String get commonOr => 'or';
+
+  @override
+  String get commonToday => 'Today';
+
+  @override
+  String get commonYesterday => 'Yesterday';
+
+  @override
+  String get commonJustNow => 'just now';
+
+  @override
+  String commonMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonSeeAll => 'See all';
+
+  @override
+  String get commonOffline => 'Offline';
+
+  @override
+  String get unitKmh => 'km/h';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitRpm => 'rpm';
+
+  @override
+  String get unitPercent => '%';
+
+  @override
+  String get unitCelsius => '°C';
+
+  @override
+  String get unitMinutes => 'min';
+
+  @override
+  String speedKmh(int speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String distanceKm(double km) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString km';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get speed => 'Speed';
+
+  @override
+  String get distance => 'Distance';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorNetwork => 'No internet connection';
+
+  @override
+  String get errorTimeout => 'The server took too long to respond';
+
+  @override
+  String errorServer(int code) {
+    return 'Server error ($code)';
+  }
+
+  @override
+  String get errorUnauthorized =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorPermissionDenied => 'Permission denied';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInWithBiometrics => 'Sign in with Face ID';
+
+  @override
+  String get signInWithFingerprint => 'Sign in with fingerprint';
+
+  @override
+  String get authTagline => 'Track your vehicle and trips in real time';
+
+  @override
+  String get authPhoneHint => 'Phone number';
+
+  @override
+  String get authPasswordHint => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authForgotPassword => 'Forgot password?';
+
+  @override
+  String get authPhoneInvalid => 'Invalid phone number';
+
+  @override
+  String get authPasswordEmpty => 'Please enter your password';
+
+  @override
+  String get authInvalidCredentials => 'Incorrect phone number or password';
+
+  @override
+  String get authBiometricReason => 'Confirm your identity to sign in';
+
+  @override
+  String get authSecureNote => 'Your sign-in is stored securely on this device';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String get authSignOutConfirm => 'Sign out of this device?';
+
+  @override
+  String get permissionTitle => 'Allow location access';
+
+  @override
+  String get permissionDescription =>
+      'So trips keep recording even when the screen is locked or you switch apps.';
+
+  @override
+  String get permissionStepWhenInUse => 'Step 1 · While using the app';
+
+  @override
+  String get permissionStepAlways => 'Step 2 · Always allow';
+
+  @override
+  String get permissionStepAlwaysHint =>
+      'Needed to record trips in the background';
+
+  @override
+  String get permissionNotifications => 'Notifications';
+
+  @override
+  String get permissionNotificationsHint => 'Harsh braking and geofence alerts';
+
+  @override
+  String get permissionAllowed => 'Allowed';
+
+  @override
+  String get permissionDenied => 'Denied – open Settings to enable';
+
+  @override
+  String get permissionPreciseOff => 'Precise location is off';
+
+  @override
+  String get vehicleConnectTitle => 'Connect vehicle';
+
+  @override
+  String get vehicleSourceSimulator => 'Simulator';
+
+  @override
+  String get vehicleSourceBluetooth => 'Bluetooth';
+
+  @override
+  String get vehicleSimulatorDescription =>
+      'Native simulated source · no hardware needed';
+
+  @override
+  String get vehicleReady => 'Ready';
+
+  @override
+  String get vehicleScenario => 'Driving scenario';
+
+  @override
+  String get vehicleScenarioCity => 'City';
+
+  @override
+  String get vehicleScenarioCityHint => '0–60 km/h · stops at lights';
+
+  @override
+  String get vehicleScenarioHighway => 'Highway';
+
+  @override
+  String get vehicleScenarioHighwayHint => '80–110 km/h';
+
+  @override
+  String get vehicleScenarioIncident => 'With incidents';
+
+  @override
+  String get vehicleScenarioIncidentHint => 'Harsh braking + fault code P0301';
+
+  @override
+  String get vehicleNearbyDevices => 'Nearby BLE devices';
+
+  @override
+  String get vehicleNotPaired => 'Not paired';
+
+  @override
+  String vehicleSignal(int rssi) {
+    return '$rssi dBm';
+  }
+
+  @override
+  String get vehicleConnect => 'Connect';
+
+  @override
+  String get vehicleConnecting => 'Connecting…';
+
+  @override
+  String get vehicleDisconnect => 'Disconnect';
+
+  @override
+  String vehicleConnectedVia(String source) {
+    return 'Connected · $source';
+  }
+
+  @override
+  String get vehicleDisconnected => 'Disconnected';
+
+  @override
+  String get vehicleConnectFailed => 'Connection failed';
+
+  @override
+  String get vehicleBluetoothOff => 'Bluetooth is off';
+
+  @override
+  String get vehicleNoDevices => 'No devices found';
+
+  @override
+  String get vehicleScanAgain => 'Scan again';
+
+  @override
+  String get vehicleNotConnected => 'Vehicle not connected';
+
+  @override
+  String get vehicleNotConnectedHint =>
+      'Connect to the simulator or a Bluetooth OBD device to see live data.';
+
+  @override
+  String dashboardGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String dashboardGpsAccuracy(int meters) {
+    return 'GPS ±$meters m';
+  }
+
+  @override
+  String dashboardSpeedLimit(int limit) {
+    return 'Limit $limit';
+  }
+
+  @override
+  String get dashboardRpm => 'Engine RPM';
+
+  @override
+  String get dashboardFuel => 'Fuel';
+
+  @override
+  String get dashboardCoolant => 'Coolant temp';
+
+  @override
+  String get dashboardFaultCodes => 'Fault codes';
+
+  @override
+  String get dashboardNoFaults => 'No faults detected';
+
+  @override
+  String get dashboardViewActiveTrip => 'View active trip';
+
+  @override
+  String dashboardSpeedSemantics(int speed) {
+    return 'Speed $speed kilometers per hour';
+  }
+
+  @override
+  String get startTrip => 'Start trip';
+
+  @override
+  String get endTrip => 'End trip';
+
+  @override
+  String tripRecording(String elapsed) {
+    return 'RECORDING · $elapsed';
+  }
+
+  @override
+  String tripZone(String name) {
+    return 'Zone: $name';
+  }
+
+  @override
+  String get tripAverage => 'Avg';
+
+  @override
+  String get tripMyLocation => 'My location';
+
+  @override
+  String pendingSyncPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points pending sync',
+      one: '1 point pending sync',
+      zero: 'All data synced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripOfflinePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Offline · $count points pending sync',
+      one: 'Offline · 1 point pending sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripEndConfirmTitle => 'End trip?';
+
+  @override
+  String get tripEndConfirmMessage =>
+      'The trip will be saved and synced when you\'re online.';
+
+  @override
+  String get tripInterruptedTitle => 'Trip interrupted';
+
+  @override
+  String get tripInterruptedMessage =>
+      'Recording stopped because location access was lost.';
+
+  @override
+  String get tripIdleTitle => 'No active trip';
+
+  @override
+  String get tripIdleHint =>
+      'Start a trip to record your route and driving events.';
+
+  @override
+  String get tripNotificationTitle => 'Recording trip';
+
+  @override
+  String tripNotificationBody(double distance) {
+    final intl.NumberFormat distanceNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String distanceString = distanceNumberFormat.format(distance);
+
+    return '$distanceString km so far';
+  }
+
+  @override
+  String get harshBraking => 'Harsh braking';
+
+  @override
+  String get alertsMarkAllRead => 'Mark all read';
+
+  @override
+  String get alertsFilterAll => 'All';
+
+  @override
+  String get alertsFilterDriving => 'Driving';
+
+  @override
+  String get alertsFilterZones => 'Zones';
+
+  @override
+  String get alertsFilterVehicle => 'Vehicle';
+
+  @override
+  String alertHarshBrakingDetail(double g, int speed) {
+    final intl.NumberFormat gNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String gString = gNumberFormat.format(g);
+
+    return '$gString g deceleration at $speed km/h';
+  }
+
+  @override
+  String alertTripRef(String id) {
+    return 'Trip #$id';
+  }
+
+  @override
+  String get alertLeftZone => 'Left zone';
+
+  @override
+  String alertLeftZoneDetail(String zone) {
+    return 'Left \"$zone\"';
+  }
+
+  @override
+  String get alertEnteredZone => 'Entered zone';
+
+  @override
+  String get alertDetectedInBackground => 'detected in background';
+
+  @override
+  String alertFaultCode(String code) {
+    return 'Fault code $code';
+  }
+
+  @override
+  String get alertLowFuel => 'Low fuel';
+
+  @override
+  String alertLowFuelDetail(int percent, int km) {
+    return '$percent% left · ~$km km';
+  }
+
+  @override
+  String get alertsEmpty => 'No alerts';
+
+  @override
+  String get alertsEmptyHint => 'You\'re driving safely.';
+
+  @override
+  String get alertsFilterEmpty => 'No alerts of this type';
+
+  @override
+  String alertsUnreadSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread alerts',
+      one: '1 unread alert',
+      zero: 'No unread alerts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyThisWeek => 'This week';
+
+  @override
+  String get historyTrips => 'Trips';
+
+  @override
+  String get historyDrivingScore => 'Driving score';
+
+  @override
+  String get historyEmpty => 'No trips yet';
+
+  @override
+  String get historyEmptyHint => 'Your recorded trips will appear here.';
+
+  @override
+  String historyTripSummary(String date, double distance, String duration) {
+    final intl.NumberFormat distanceNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String distanceString = distanceNumberFormat.format(distance);
+
+    return '$date · $distanceString km · $duration';
+  }
+
+  @override
+  String get syncStatusPending => 'Pending';
+
+  @override
+  String get syncStatusSynced => 'Synced';
+
+  @override
+  String get tripStatusInterrupted => 'Interrupted';
+
+  @override
+  String get tripInterruptedReason => 'Interrupted (permission lost)';
+
+  @override
+  String get tripDetailDuration => 'Duration';
+
+  @override
+  String get tripDetailMaxSpeed => 'Max';
+
+  @override
+  String get tripDetailEvents => 'Events';
+
+  @override
+  String get tripDetailSpeedOverTime => 'Speed over time';
+
+  @override
+  String get tripDetailSynced => 'Synced';
+
+  @override
+  String get tripDetailPendingSync => 'Pending sync';
+
+  @override
+  String tripDetailSimplified(int original, int simplified) {
+    final intl.NumberFormat originalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String originalString = originalNumberFormat.format(original);
+    final intl.NumberFormat simplifiedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String simplifiedString = simplifiedNumberFormat.format(simplified);
+
+    return '$originalString points → simplified to $simplifiedString';
+  }
+
+  @override
+  String get tripDetailInterruptedBanner =>
+      'This trip was interrupted because location access was lost';
+
+  @override
+  String harshBrakeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'harsh brakes',
+      one: 'harsh brake',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System default';
+
+  @override
+  String get languageVietnamese => 'Vietnamese';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String languageCurrent(String language) {
+    return 'Currently: $language';
+  }
+
+  @override
+  String get languageSheetHint =>
+      'Number, date and time formats follow the language';
+
+  @override
+  String get settingsDataSync => 'Data sync';
+
+  @override
+  String syncPendingItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 pending',
+      zero: 'Up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNextRetry(int seconds, String time) {
+    return 'Next retry in $seconds s · Last: $time';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get settingsGeofences => 'Allowed zones (geofence)';
+
+  @override
+  String geofenceRadius(int meters) {
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Radius $metersString m';
+  }
+
+  @override
+  String get settingsApp => 'App';
+
+  @override
+  String get settingsVehicleSource => 'Vehicle data source';
+
+  @override
+  String get settingsTelemetryInterval => 'Telemetry interval';
+
+  @override
+  String telemetryIntervalMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get settingsVersion => 'Version';
+}

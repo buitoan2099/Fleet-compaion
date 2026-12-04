@@ -1,0 +1,692 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Vietnamese (`vi`).
+class AppLocalizationsVi extends AppLocalizations {
+  AppLocalizationsVi([String locale = 'vi']) : super(locale);
+
+  @override
+  String get appTitle => 'Fleet Companion';
+
+  @override
+  String get navDashboard => 'Bảng ĐK';
+
+  @override
+  String get navTrips => 'Chuyến đi';
+
+  @override
+  String get navAlerts => 'Cảnh báo';
+
+  @override
+  String get navHistory => 'Lịch sử';
+
+  @override
+  String get navSettings => 'Cài đặt';
+
+  @override
+  String get comingSoon => 'Sắp ra mắt';
+
+  @override
+  String get commonRetry => 'Thử lại';
+
+  @override
+  String get commonCancel => 'Huỷ';
+
+  @override
+  String get commonConfirm => 'Xác nhận';
+
+  @override
+  String get commonApply => 'Áp dụng';
+
+  @override
+  String get commonContinue => 'Tiếp tục';
+
+  @override
+  String get commonClose => 'Đóng';
+
+  @override
+  String get commonBack => 'Quay lại';
+
+  @override
+  String get commonSave => 'Lưu';
+
+  @override
+  String get commonLoading => 'Đang tải…';
+
+  @override
+  String get commonOpenSettings => 'Mở Cài đặt';
+
+  @override
+  String get commonOr => 'hoặc';
+
+  @override
+  String get commonToday => 'Hôm nay';
+
+  @override
+  String get commonYesterday => 'Hôm qua';
+
+  @override
+  String get commonJustNow => 'vừa xong';
+
+  @override
+  String commonMinutesAgo(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes phút trước',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonSeeAll => 'Xem tất cả';
+
+  @override
+  String get commonOffline => 'Ngoại tuyến';
+
+  @override
+  String get unitKmh => 'km/h';
+
+  @override
+  String get unitKm => 'km';
+
+  @override
+  String get unitRpm => 'rpm';
+
+  @override
+  String get unitPercent => '%';
+
+  @override
+  String get unitCelsius => '°C';
+
+  @override
+  String get unitMinutes => 'phút';
+
+  @override
+  String speedKmh(int speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String distanceKm(double km) {
+    final intl.NumberFormat kmNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String kmString = kmNumberFormat.format(km);
+
+    return '$kmString km';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours giờ $minutes phút';
+  }
+
+  @override
+  String get speed => 'Tốc độ';
+
+  @override
+  String get distance => 'Quãng đường';
+
+  @override
+  String get errorGeneric => 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+
+  @override
+  String get errorNetwork => 'Không có kết nối mạng';
+
+  @override
+  String get errorTimeout => 'Máy chủ phản hồi quá lâu';
+
+  @override
+  String errorServer(int code) {
+    return 'Lỗi máy chủ ($code)';
+  }
+
+  @override
+  String get errorUnauthorized =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get errorPermissionDenied => 'Chưa được cấp quyền';
+
+  @override
+  String get signIn => 'Đăng nhập';
+
+  @override
+  String get signInWithBiometrics => 'Đăng nhập bằng Face ID';
+
+  @override
+  String get signInWithFingerprint => 'Đăng nhập bằng vân tay';
+
+  @override
+  String get authTagline => 'Theo dõi xe và hành trình theo thời gian thực';
+
+  @override
+  String get authPhoneHint => 'Số điện thoại';
+
+  @override
+  String get authPasswordHint => 'Mật khẩu';
+
+  @override
+  String get authShowPassword => 'Hiện mật khẩu';
+
+  @override
+  String get authHidePassword => 'Ẩn mật khẩu';
+
+  @override
+  String get authForgotPassword => 'Quên mật khẩu?';
+
+  @override
+  String get authPhoneInvalid => 'Số điện thoại không hợp lệ';
+
+  @override
+  String get authPasswordEmpty => 'Vui lòng nhập mật khẩu';
+
+  @override
+  String get authInvalidCredentials => 'Sai số điện thoại hoặc mật khẩu';
+
+  @override
+  String get authBiometricReason => 'Xác thực để đăng nhập';
+
+  @override
+  String get authSecureNote =>
+      'Thông tin đăng nhập được lưu an toàn trên thiết bị';
+
+  @override
+  String get authSignOut => 'Đăng xuất';
+
+  @override
+  String get authSignOutConfirm => 'Đăng xuất khỏi thiết bị này?';
+
+  @override
+  String get permissionTitle => 'Cho phép truy cập vị trí';
+
+  @override
+  String get permissionDescription =>
+      'Để ghi lại hành trình kể cả khi bạn khoá màn hình hoặc mở app khác.';
+
+  @override
+  String get permissionStepWhenInUse => 'Bước 1 · Khi dùng app';
+
+  @override
+  String get permissionStepAlways => 'Bước 2 · Luôn cho phép';
+
+  @override
+  String get permissionStepAlwaysHint => 'Cần để ghi hành trình khi chạy nền';
+
+  @override
+  String get permissionNotifications => 'Thông báo';
+
+  @override
+  String get permissionNotificationsHint => 'Cảnh báo phanh gấp, ra khỏi vùng';
+
+  @override
+  String get permissionAllowed => 'Đã cho phép';
+
+  @override
+  String get permissionDenied => 'Bị từ chối – mở Cài đặt để bật';
+
+  @override
+  String get permissionPreciseOff => 'Vị trí chính xác đang tắt';
+
+  @override
+  String get vehicleConnectTitle => 'Kết nối xe';
+
+  @override
+  String get vehicleSourceSimulator => 'Simulator';
+
+  @override
+  String get vehicleSourceBluetooth => 'Bluetooth';
+
+  @override
+  String get vehicleSimulatorDescription =>
+      'Nguồn native giả lập · không cần phần cứng';
+
+  @override
+  String get vehicleReady => 'Sẵn sàng';
+
+  @override
+  String get vehicleScenario => 'Kịch bản lái';
+
+  @override
+  String get vehicleScenarioCity => 'Nội thành';
+
+  @override
+  String get vehicleScenarioCityHint => '0–60 km/h · dừng đèn đỏ';
+
+  @override
+  String get vehicleScenarioHighway => 'Cao tốc';
+
+  @override
+  String get vehicleScenarioHighwayHint => '80–110 km/h';
+
+  @override
+  String get vehicleScenarioIncident => 'Có sự cố';
+
+  @override
+  String get vehicleScenarioIncidentHint => 'Phanh gấp + mã lỗi P0301';
+
+  @override
+  String get vehicleNearbyDevices => 'Thiết bị BLE gần đây';
+
+  @override
+  String get vehicleNotPaired => 'Chưa ghép nối';
+
+  @override
+  String vehicleSignal(int rssi) {
+    return '$rssi dBm';
+  }
+
+  @override
+  String get vehicleConnect => 'Kết nối';
+
+  @override
+  String get vehicleConnecting => 'Đang kết nối…';
+
+  @override
+  String get vehicleDisconnect => 'Ngắt kết nối';
+
+  @override
+  String vehicleConnectedVia(String source) {
+    return 'Đã kết nối · $source';
+  }
+
+  @override
+  String get vehicleDisconnected => 'Mất kết nối';
+
+  @override
+  String get vehicleConnectFailed => 'Lỗi kết nối';
+
+  @override
+  String get vehicleBluetoothOff => 'Bluetooth đang tắt';
+
+  @override
+  String get vehicleNoDevices => 'Không tìm thấy thiết bị';
+
+  @override
+  String get vehicleScanAgain => 'Quét lại';
+
+  @override
+  String get vehicleNotConnected => 'Chưa kết nối xe';
+
+  @override
+  String get vehicleNotConnectedHint =>
+      'Kết nối với simulator hoặc thiết bị OBD Bluetooth để xem dữ liệu trực tiếp.';
+
+  @override
+  String dashboardGreeting(String name) {
+    return 'Xin chào, $name';
+  }
+
+  @override
+  String dashboardGpsAccuracy(int meters) {
+    return 'GPS ±$meters m';
+  }
+
+  @override
+  String dashboardSpeedLimit(int limit) {
+    return 'Giới hạn $limit';
+  }
+
+  @override
+  String get dashboardRpm => 'Vòng tua';
+
+  @override
+  String get dashboardFuel => 'Nhiên liệu';
+
+  @override
+  String get dashboardCoolant => 'Nhiệt độ máy';
+
+  @override
+  String get dashboardFaultCodes => 'Mã lỗi';
+
+  @override
+  String get dashboardNoFaults => 'Không phát hiện lỗi';
+
+  @override
+  String get dashboardViewActiveTrip => 'Xem chuyến đang ghi';
+
+  @override
+  String dashboardSpeedSemantics(int speed) {
+    return 'Tốc độ $speed ki-lô-mét một giờ';
+  }
+
+  @override
+  String get startTrip => 'Bắt đầu chuyến đi';
+
+  @override
+  String get endTrip => 'Kết thúc chuyến đi';
+
+  @override
+  String tripRecording(String elapsed) {
+    return 'ĐANG GHI · $elapsed';
+  }
+
+  @override
+  String tripZone(String name) {
+    return 'Vùng: $name';
+  }
+
+  @override
+  String get tripAverage => 'TB';
+
+  @override
+  String get tripMyLocation => 'Vị trí của tôi';
+
+  @override
+  String pendingSyncPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count điểm chờ đồng bộ',
+      zero: 'Đã đồng bộ hết',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tripOfflinePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Offline · $count điểm chờ đồng bộ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripEndConfirmTitle => 'Kết thúc chuyến đi?';
+
+  @override
+  String get tripEndConfirmMessage =>
+      'Chuyến đi sẽ được lưu và đồng bộ khi có mạng.';
+
+  @override
+  String get tripInterruptedTitle => 'Chuyến đi bị gián đoạn';
+
+  @override
+  String get tripInterruptedMessage =>
+      'Đã dừng ghi vì mất quyền truy cập vị trí.';
+
+  @override
+  String get tripIdleTitle => 'Chưa có chuyến đang ghi';
+
+  @override
+  String get tripIdleHint =>
+      'Bắt đầu chuyến đi để ghi lộ trình và các sự kiện khi lái.';
+
+  @override
+  String get tripNotificationTitle => 'Đang ghi chuyến đi';
+
+  @override
+  String tripNotificationBody(double distance) {
+    final intl.NumberFormat distanceNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String distanceString = distanceNumberFormat.format(distance);
+
+    return 'Đã đi $distanceString km';
+  }
+
+  @override
+  String get harshBraking => 'Phanh gấp';
+
+  @override
+  String get alertsMarkAllRead => 'Đánh dấu đã đọc';
+
+  @override
+  String get alertsFilterAll => 'Tất cả';
+
+  @override
+  String get alertsFilterDriving => 'Lái xe';
+
+  @override
+  String get alertsFilterZones => 'Vùng';
+
+  @override
+  String get alertsFilterVehicle => 'Xe';
+
+  @override
+  String alertHarshBrakingDetail(double g, int speed) {
+    final intl.NumberFormat gNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 2,
+        );
+    final String gString = gNumberFormat.format(g);
+
+    return 'Giảm tốc $gString g tại $speed km/h';
+  }
+
+  @override
+  String alertTripRef(String id) {
+    return 'Chuyến #$id';
+  }
+
+  @override
+  String get alertLeftZone => 'Ra khỏi vùng';
+
+  @override
+  String alertLeftZoneDetail(String zone) {
+    return 'Rời \"$zone\"';
+  }
+
+  @override
+  String get alertEnteredZone => 'Vào vùng';
+
+  @override
+  String get alertDetectedInBackground => 'phát hiện khi app chạy nền';
+
+  @override
+  String alertFaultCode(String code) {
+    return 'Mã lỗi $code';
+  }
+
+  @override
+  String get alertLowFuel => 'Nhiên liệu thấp';
+
+  @override
+  String alertLowFuelDetail(int percent, int km) {
+    return 'Còn $percent% · ~$km km';
+  }
+
+  @override
+  String get alertsEmpty => 'Không có cảnh báo nào';
+
+  @override
+  String get alertsEmptyHint => 'Bạn đang lái xe an toàn.';
+
+  @override
+  String get alertsFilterEmpty => 'Không có cảnh báo loại này';
+
+  @override
+  String alertsUnreadSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cảnh báo chưa đọc',
+      zero: 'Không có cảnh báo chưa đọc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyThisWeek => 'Tuần này';
+
+  @override
+  String get historyTrips => 'Chuyến';
+
+  @override
+  String get historyDrivingScore => 'Điểm lái';
+
+  @override
+  String get historyEmpty => 'Chưa có chuyến đi nào';
+
+  @override
+  String get historyEmptyHint => 'Các chuyến đã ghi sẽ hiện ở đây.';
+
+  @override
+  String historyTripSummary(String date, double distance, String duration) {
+    final intl.NumberFormat distanceNumberFormat =
+        intl.NumberFormat.decimalPatternDigits(
+          locale: localeName,
+          decimalDigits: 1,
+        );
+    final String distanceString = distanceNumberFormat.format(distance);
+
+    return '$date · $distanceString km · $duration';
+  }
+
+  @override
+  String get syncStatusPending => 'Chờ';
+
+  @override
+  String get syncStatusSynced => 'Đã lưu';
+
+  @override
+  String get tripStatusInterrupted => 'Gián đoạn';
+
+  @override
+  String get tripInterruptedReason => 'Bị gián đoạn (mất quyền)';
+
+  @override
+  String get tripDetailDuration => 'Thời gian';
+
+  @override
+  String get tripDetailMaxSpeed => 'Tối đa';
+
+  @override
+  String get tripDetailEvents => 'Sự kiện';
+
+  @override
+  String get tripDetailSpeedOverTime => 'Tốc độ theo thời gian';
+
+  @override
+  String get tripDetailSynced => 'Đã đồng bộ';
+
+  @override
+  String get tripDetailPendingSync => 'Chờ đồng bộ';
+
+  @override
+  String tripDetailSimplified(int original, int simplified) {
+    final intl.NumberFormat originalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String originalString = originalNumberFormat.format(original);
+    final intl.NumberFormat simplifiedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String simplifiedString = simplifiedNumberFormat.format(simplified);
+
+    return '$originalString điểm → nén còn $simplifiedString điểm';
+  }
+
+  @override
+  String get tripDetailInterruptedBanner =>
+      'Chuyến bị gián đoạn do mất quyền truy cập vị trí';
+
+  @override
+  String harshBrakeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'phanh gấp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearance => 'Giao diện';
+
+  @override
+  String get themeSystem => 'Hệ thống';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get languageSystem => 'Theo hệ thống';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get languageEnglish => 'Tiếng Anh';
+
+  @override
+  String languageCurrent(String language) {
+    return 'Hiện tại: $language';
+  }
+
+  @override
+  String get languageSheetHint =>
+      'Định dạng số, ngày giờ và đơn vị đổi theo ngôn ngữ';
+
+  @override
+  String get settingsDataSync => 'Đồng bộ dữ liệu';
+
+  @override
+  String syncPendingItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mục chờ',
+      zero: 'Đã đồng bộ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncNextRetry(int seconds, String time) {
+    return 'Lần thử tiếp theo sau $seconds giây · Lần cuối: $time';
+  }
+
+  @override
+  String get syncNow => 'Đồng bộ ngay';
+
+  @override
+  String get settingsGeofences => 'Vùng cho phép (geofence)';
+
+  @override
+  String geofenceRadius(int meters) {
+    final intl.NumberFormat metersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String metersString = metersNumberFormat.format(meters);
+
+    return 'Bán kính $metersString m';
+  }
+
+  @override
+  String get settingsApp => 'Ứng dụng';
+
+  @override
+  String get settingsVehicleSource => 'Nguồn dữ liệu xe';
+
+  @override
+  String get settingsTelemetryInterval => 'Tần suất telemetry';
+
+  @override
+  String telemetryIntervalMs(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get settingsVersion => 'Phiên bản';
+}

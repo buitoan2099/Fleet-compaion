@@ -1,0 +1,1208 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'gen/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('vi'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet Companion'**
+  String get appTitle;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// No description provided for @navTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get navTrips;
+
+  /// No description provided for @navAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get navAlerts;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// No description provided for @commonApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get commonApply;
+
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get commonLoading;
+
+  /// No description provided for @commonOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get commonOpenSettings;
+
+  /// No description provided for @commonOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get commonOr;
+
+  /// No description provided for @commonToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get commonToday;
+
+  /// No description provided for @commonYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get commonYesterday;
+
+  /// No description provided for @commonJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get commonJustNow;
+
+  /// No description provided for @commonMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min ago} other{{minutes} min ago}}'**
+  String commonMinutesAgo(int minutes);
+
+  /// No description provided for @commonSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get commonSeeAll;
+
+  /// No description provided for @commonOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get commonOffline;
+
+  /// No description provided for @unitKmh.
+  ///
+  /// In en, this message translates to:
+  /// **'km/h'**
+  String get unitKmh;
+
+  /// No description provided for @unitKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get unitKm;
+
+  /// No description provided for @unitRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'rpm'**
+  String get unitRpm;
+
+  /// No description provided for @unitPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'%'**
+  String get unitPercent;
+
+  /// No description provided for @unitCelsius.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get unitCelsius;
+
+  /// No description provided for @unitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get unitMinutes;
+
+  /// No description provided for @speedKmh.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} km/h'**
+  String speedKmh(int speed);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(double km);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get speed;
+
+  /// No description provided for @distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distance;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get errorNetwork;
+
+  /// No description provided for @errorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The server took too long to respond'**
+  String get errorTimeout;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error ({code})'**
+  String errorServer(int code);
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get errorPermissionDenied;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInWithBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Face ID'**
+  String get signInWithBiometrics;
+
+  /// No description provided for @signInWithFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with fingerprint'**
+  String get signInWithFingerprint;
+
+  /// No description provided for @authTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your vehicle and trips in real time'**
+  String get authTagline;
+
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get authPhoneHint;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordHint;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get authForgotPassword;
+
+  /// No description provided for @authPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number'**
+  String get authPhoneInvalid;
+
+  /// No description provided for @authPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password'**
+  String get authPasswordEmpty;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect phone number or password'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your identity to sign in'**
+  String get authBiometricReason;
+
+  /// No description provided for @authSecureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in is stored securely on this device'**
+  String get authSecureNote;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @authSignOutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this device?'**
+  String get authSignOutConfirm;
+
+  /// No description provided for @permissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access'**
+  String get permissionTitle;
+
+  /// No description provided for @permissionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'So trips keep recording even when the screen is locked or you switch apps.'**
+  String get permissionDescription;
+
+  /// No description provided for @permissionStepWhenInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1 · While using the app'**
+  String get permissionStepWhenInUse;
+
+  /// No description provided for @permissionStepAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2 · Always allow'**
+  String get permissionStepAlways;
+
+  /// No description provided for @permissionStepAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to record trips in the background'**
+  String get permissionStepAlwaysHint;
+
+  /// No description provided for @permissionNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permissionNotifications;
+
+  /// No description provided for @permissionNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh braking and geofence alerts'**
+  String get permissionNotificationsHint;
+
+  /// No description provided for @permissionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionAllowed;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied – open Settings to enable'**
+  String get permissionDenied;
+
+  /// No description provided for @permissionPreciseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise location is off'**
+  String get permissionPreciseOff;
+
+  /// No description provided for @vehicleConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect vehicle'**
+  String get vehicleConnectTitle;
+
+  /// No description provided for @vehicleSourceSimulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulator'**
+  String get vehicleSourceSimulator;
+
+  /// No description provided for @vehicleSourceBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get vehicleSourceBluetooth;
+
+  /// No description provided for @vehicleSimulatorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Native simulated source · no hardware needed'**
+  String get vehicleSimulatorDescription;
+
+  /// No description provided for @vehicleReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get vehicleReady;
+
+  /// No description provided for @vehicleScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving scenario'**
+  String get vehicleScenario;
+
+  /// No description provided for @vehicleScenarioCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get vehicleScenarioCity;
+
+  /// No description provided for @vehicleScenarioCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0–60 km/h · stops at lights'**
+  String get vehicleScenarioCityHint;
+
+  /// No description provided for @vehicleScenarioHighway.
+  ///
+  /// In en, this message translates to:
+  /// **'Highway'**
+  String get vehicleScenarioHighway;
+
+  /// No description provided for @vehicleScenarioHighwayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'80–110 km/h'**
+  String get vehicleScenarioHighwayHint;
+
+  /// No description provided for @vehicleScenarioIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'With incidents'**
+  String get vehicleScenarioIncident;
+
+  /// No description provided for @vehicleScenarioIncidentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh braking + fault code P0301'**
+  String get vehicleScenarioIncidentHint;
+
+  /// No description provided for @vehicleNearbyDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby BLE devices'**
+  String get vehicleNearbyDevices;
+
+  /// No description provided for @vehicleNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired'**
+  String get vehicleNotPaired;
+
+  /// No description provided for @vehicleSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'{rssi} dBm'**
+  String vehicleSignal(int rssi);
+
+  /// No description provided for @vehicleConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get vehicleConnect;
+
+  /// No description provided for @vehicleConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get vehicleConnecting;
+
+  /// No description provided for @vehicleDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get vehicleDisconnect;
+
+  /// No description provided for @vehicleConnectedVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected · {source}'**
+  String vehicleConnectedVia(String source);
+
+  /// No description provided for @vehicleDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get vehicleDisconnected;
+
+  /// No description provided for @vehicleConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get vehicleConnectFailed;
+
+  /// No description provided for @vehicleBluetoothOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off'**
+  String get vehicleBluetoothOff;
+
+  /// No description provided for @vehicleNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices found'**
+  String get vehicleNoDevices;
+
+  /// No description provided for @vehicleScanAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get vehicleScanAgain;
+
+  /// No description provided for @vehicleNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle not connected'**
+  String get vehicleNotConnected;
+
+  /// No description provided for @vehicleNotConnectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the simulator or a Bluetooth OBD device to see live data.'**
+  String get vehicleNotConnectedHint;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String dashboardGreeting(String name);
+
+  /// No description provided for @dashboardGpsAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS ±{meters} m'**
+  String dashboardGpsAccuracy(int meters);
+
+  /// No description provided for @dashboardSpeedLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit {limit}'**
+  String dashboardSpeedLimit(int limit);
+
+  /// No description provided for @dashboardRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine RPM'**
+  String get dashboardRpm;
+
+  /// No description provided for @dashboardFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get dashboardFuel;
+
+  /// No description provided for @dashboardCoolant.
+  ///
+  /// In en, this message translates to:
+  /// **'Coolant temp'**
+  String get dashboardCoolant;
+
+  /// No description provided for @dashboardFaultCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault codes'**
+  String get dashboardFaultCodes;
+
+  /// No description provided for @dashboardNoFaults.
+  ///
+  /// In en, this message translates to:
+  /// **'No faults detected'**
+  String get dashboardNoFaults;
+
+  /// No description provided for @dashboardViewActiveTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View active trip'**
+  String get dashboardViewActiveTrip;
+
+  /// No description provided for @dashboardSpeedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {speed} kilometers per hour'**
+  String dashboardSpeedSemantics(int speed);
+
+  /// No description provided for @startTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start trip'**
+  String get startTrip;
+
+  /// No description provided for @endTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'End trip'**
+  String get endTrip;
+
+  /// No description provided for @tripRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'RECORDING · {elapsed}'**
+  String tripRecording(String elapsed);
+
+  /// No description provided for @tripZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone: {name}'**
+  String tripZone(String name);
+
+  /// No description provided for @tripAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg'**
+  String get tripAverage;
+
+  /// No description provided for @tripMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get tripMyLocation;
+
+  /// No description provided for @pendingSyncPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All data synced} =1{1 point pending sync} other{{count} points pending sync}}'**
+  String pendingSyncPoints(int count);
+
+  /// No description provided for @tripOfflinePending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Offline · 1 point pending sync} other{Offline · {count} points pending sync}}'**
+  String tripOfflinePending(int count);
+
+  /// No description provided for @tripEndConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End trip?'**
+  String get tripEndConfirmTitle;
+
+  /// No description provided for @tripEndConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The trip will be saved and synced when you\'re online.'**
+  String get tripEndConfirmMessage;
+
+  /// No description provided for @tripInterruptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip interrupted'**
+  String get tripInterruptedTitle;
+
+  /// No description provided for @tripInterruptedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped because location access was lost.'**
+  String get tripInterruptedMessage;
+
+  /// No description provided for @tripIdleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active trip'**
+  String get tripIdleTitle;
+
+  /// No description provided for @tripIdleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a trip to record your route and driving events.'**
+  String get tripIdleHint;
+
+  /// No description provided for @tripNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording trip'**
+  String get tripNotificationTitle;
+
+  /// No description provided for @tripNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km so far'**
+  String tripNotificationBody(double distance);
+
+  /// No description provided for @harshBraking.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh braking'**
+  String get harshBraking;
+
+  /// No description provided for @alertsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get alertsMarkAllRead;
+
+  /// No description provided for @alertsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get alertsFilterAll;
+
+  /// No description provided for @alertsFilterDriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get alertsFilterDriving;
+
+  /// No description provided for @alertsFilterZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones'**
+  String get alertsFilterZones;
+
+  /// No description provided for @alertsFilterVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get alertsFilterVehicle;
+
+  /// No description provided for @alertHarshBrakingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{g} g deceleration at {speed} km/h'**
+  String alertHarshBrakingDetail(double g, int speed);
+
+  /// No description provided for @alertTripRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip #{id}'**
+  String alertTripRef(String id);
+
+  /// No description provided for @alertLeftZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Left zone'**
+  String get alertLeftZone;
+
+  /// No description provided for @alertLeftZoneDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Left \"{zone}\"'**
+  String alertLeftZoneDetail(String zone);
+
+  /// No description provided for @alertEnteredZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered zone'**
+  String get alertEnteredZone;
+
+  /// No description provided for @alertDetectedInBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'detected in background'**
+  String get alertDetectedInBackground;
+
+  /// No description provided for @alertFaultCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault code {code}'**
+  String alertFaultCode(String code);
+
+  /// No description provided for @alertLowFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Low fuel'**
+  String get alertLowFuel;
+
+  /// No description provided for @alertLowFuelDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% left · ~{km} km'**
+  String alertLowFuelDetail(int percent, int km);
+
+  /// No description provided for @alertsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts'**
+  String get alertsEmpty;
+
+  /// No description provided for @alertsEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re driving safely.'**
+  String get alertsEmptyHint;
+
+  /// No description provided for @alertsFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts of this type'**
+  String get alertsFilterEmpty;
+
+  /// No description provided for @alertsUnreadSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No unread alerts} =1{1 unread alert} other{{count} unread alerts}}'**
+  String alertsUnreadSemantics(int count);
+
+  /// No description provided for @historyThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get historyThisWeek;
+
+  /// No description provided for @historyTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get historyTrips;
+
+  /// No description provided for @historyDrivingScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving score'**
+  String get historyDrivingScore;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet'**
+  String get historyEmpty;
+
+  /// No description provided for @historyEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recorded trips will appear here.'**
+  String get historyEmptyHint;
+
+  /// No description provided for @historyTripSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {distance} km · {duration}'**
+  String historyTripSummary(String date, double distance, String duration);
+
+  /// No description provided for @syncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get syncStatusPending;
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStatusSynced;
+
+  /// No description provided for @tripStatusInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get tripStatusInterrupted;
+
+  /// No description provided for @tripInterruptedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted (permission lost)'**
+  String get tripInterruptedReason;
+
+  /// No description provided for @tripDetailDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get tripDetailDuration;
+
+  /// No description provided for @tripDetailMaxSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get tripDetailMaxSpeed;
+
+  /// No description provided for @tripDetailEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get tripDetailEvents;
+
+  /// No description provided for @tripDetailSpeedOverTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed over time'**
+  String get tripDetailSpeedOverTime;
+
+  /// No description provided for @tripDetailSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get tripDetailSynced;
+
+  /// No description provided for @tripDetailPendingSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sync'**
+  String get tripDetailPendingSync;
+
+  /// No description provided for @tripDetailSimplified.
+  ///
+  /// In en, this message translates to:
+  /// **'{original} points → simplified to {simplified}'**
+  String tripDetailSimplified(int original, int simplified);
+
+  /// No description provided for @tripDetailInterruptedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip was interrupted because location access was lost'**
+  String get tripDetailInterruptedBanner;
+
+  /// No description provided for @harshBrakeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{harsh brake} other{harsh brakes}}'**
+  String harshBrakeCount(int count);
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystem;
+
+  /// No description provided for @languageVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese'**
+  String get languageVietnamese;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently: {language}'**
+  String languageCurrent(String language);
+
+  /// No description provided for @languageSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number, date and time formats follow the language'**
+  String get languageSheetHint;
+
+  /// No description provided for @settingsDataSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sync'**
+  String get settingsDataSync;
+
+  /// No description provided for @syncPendingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Up to date} =1{1 pending} other{{count} pending}}'**
+  String syncPendingItems(int count);
+
+  /// No description provided for @syncNextRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Next retry in {seconds} s · Last: {time}'**
+  String syncNextRetry(int seconds, String time);
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @settingsGeofences.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed zones (geofence)'**
+  String get settingsGeofences;
+
+  /// No description provided for @geofenceRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius {meters} m'**
+  String geofenceRadius(int meters);
+
+  /// No description provided for @settingsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsApp;
+
+  /// No description provided for @settingsVehicleSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle data source'**
+  String get settingsVehicleSource;
+
+  /// No description provided for @settingsTelemetryInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Telemetry interval'**
+  String get settingsTelemetryInterval;
+
+  /// No description provided for @telemetryIntervalMs.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String telemetryIntervalMs(int ms);
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
