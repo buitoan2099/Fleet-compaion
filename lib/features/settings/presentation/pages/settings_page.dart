@@ -1,7 +1,7 @@
-import 'package:fleet_companion/features/settings/presentation/widgets/section_title.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
+import 'package:fleet_companion/shared/ui/widgets/section_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
