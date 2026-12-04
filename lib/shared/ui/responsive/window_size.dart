@@ -14,7 +14,8 @@ abstract class Breakpoints {
 }
 
 extension WindowSizeX on BuildContext {
-  WindowSize get windowSize => Breakpoints.of(MediaQuery.of(this).size.width);
+  // sizeOf: chỉ rebuild khi kích thước đổi (không theo bàn phím, cỡ chữ, padding…).
+  WindowSize get windowSize => Breakpoints.of(MediaQuery.sizeOf(this).width);
 
   bool get isCompact => windowSize == WindowSize.compact;
 }

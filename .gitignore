@@ -51,3 +51,6 @@ app.*.map.json
 /docs/
 .index-build/
 **/.build.index-build/
+
+# Rule local của Claude Code (chỉ máy này)
+CLAUDE.local.md
