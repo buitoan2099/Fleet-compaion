@@ -57,7 +57,7 @@ Thêm code mới → thêm luôn nhánh trong `lib/shared/error/failure_mapper.d
   ```kotlin
   try { … } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "…", e) }
   ```
-- Swift: `register(with:)` là `static` → tự tạo instance; không cần `registrar.publish`. `detachFromEngine(for:)` gỡ `setUp(…, api: nil)`. Việc chạy lâu (Timer, Task) tự giữ tham chiếu và huỷ khi detach. Swift không có scope huỷ hàng loạt.
+- Swift: `register(with:)` là `static` → tự tạo instance, rồi **phải** `registrar.publish(instance)` – engine chỉ gọi `detachFromEngine(for:)` cho plugin đã publish (thiếu → hàm detach không bao giờ chạy, không báo lỗi). `detachFromEngine(for:)` gỡ `setUp(…, api: nil)` + ngắt nguồn. Việc chạy lâu (Timer, Task) tự giữ tham chiếu và huỷ khi detach. Swift không có scope huỷ hàng loạt.
 - Đo khoảng thời gian bằng đồng hồ đơn điệu: Kotlin `SystemClock.elapsedRealtime()`, Swift `ProcessInfo.processInfo.systemUptime`. Giờ hệ thống (`currentTimeMillis`, `Date()`) chỉ dùng cho `timestampMs`.
 - Gửi event lên Dart (FlutterApi, EventChannel) luôn trên main thread.
 
