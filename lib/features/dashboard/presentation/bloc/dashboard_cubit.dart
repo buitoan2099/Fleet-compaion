@@ -9,7 +9,9 @@ import 'package:meta/meta.dart';
 
 export 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_state.dart';
 
-/// Bảng điều khiển – **bản tạm**: kết nối xe rồi hỏi native mỗi [pollInterval].
+/// Bảng điều khiển – **bản polling**: nghe trạng thái kết nối của
+/// [VehicleRepository]; khi connected thì đọc telemetry mỗi [pollInterval].
+/// Kết nối / ngắt nằm ở màn 03 (`ConnectionCubit`).
 @injectable
 class DashboardCubit extends Cubit<DashboardState> {
   DashboardCubit(VehicleRepository repository)
@@ -23,52 +25,46 @@ class DashboardCubit extends Cubit<DashboardState> {
   ) : this._(repository, pollInterval);
 
   DashboardCubit._(this._repository, this.pollInterval)
-    : super(const DashboardDisconnected(scenario: DrivingScenario.city)) {
-    _connectionSub = _repository.connectionChanges.listen(_onConnectionChanged);
+    : super(const DashboardState.disconnected()) {
+    _connectionSub = _repository.watchConnection().listen(_onConnection);
   }
 
   final VehicleRepository _repository;
   final Duration pollInterval;
 
-  StreamSubscription<ConnectionStatus>? _connectionSub;
+  StreamSubscription<VehicleConnection>? _connectionSub;
   Timer? _poller;
 
   /// Đang chờ một lần đọc → bỏ qua nhịp timer kế tiếp, tránh chồng lời gọi
   /// khi native trả chậm hơn [pollInterval].
   bool _reading = false;
 
-  void selectScenario(DrivingScenario scenario) {
-    final s = state;
-    if (s is DashboardDisconnected) {
-      emit(DashboardDisconnected(scenario: scenario));
-    }
-  }
-
-  Future<void> connect() async {
-    if (state is! DashboardDisconnected) return;
-    final scenario = state.scenario;
-    emit(DashboardConnecting(scenario: scenario));
-
-    final result = await _repository
-        .connect(scenario: scenario)
-        .then((r) => r.flatMapAsync((_) => _repository.getVehicleInfo()));
+  void _onConnection(VehicleConnection connection) {
     if (isClosed) return;
-
-    switch (result) {
-      case Ok(:final value):
-        emit(DashboardConnected(scenario: scenario, info: value));
+    switch (connection) {
+      case VehicleConnected(:final source, :final info):
+        if (state is DashboardConnected) return; // đang đọc rồi
+        emit(DashboardState.connected(source: source, info: info));
         _startPolling();
-      case Err(:final failure):
-        emit(DashboardDisconnected(scenario: scenario, failure: failure));
+      case VehicleConnecting():
+        _stopPolling();
+        emit(const DashboardState.connecting());
+      case VehicleDisconnected(:final lost):
+        _stopPolling();
+        final s = state;
+        if (lost && s is DashboardConnected) {
+          emit(
+            DashboardState.lost(
+              source: s.source,
+              info: s.info,
+              telemetry: s.telemetry,
+            ),
+          );
+        } else if (s is! DashboardDisconnected) {
+          // Kiểm tra để lần phát đầu (trùng state ban đầu) không emit thừa.
+          emit(const DashboardState.disconnected());
+        }
     }
-  }
-
-  Future<void> disconnect() async {
-    _stopPolling();
-    final scenario = state.scenario;
-    // Ngắt lỗi cũng coi như đã ngắt: phía native đã bỏ nguồn hoặc chưa từng có.
-    await _repository.disconnect();
-    if (!isClosed) emit(DashboardDisconnected(scenario: scenario));
   }
 
   void _startPolling() {
@@ -93,25 +89,16 @@ class DashboardCubit extends Cubit<DashboardState> {
       switch (result) {
         case Ok(:final value):
           emit(s.copyWith(telemetry: value, readFailure: null));
-        case Err(failure: NotConnectedFailure() && final failure):
-          // Native đã mất nguồn → về trạng thái chưa kết nối.
-          _stopPolling();
-          emit(DashboardDisconnected(scenario: s.scenario, failure: failure));
+        case Err(failure: NotConnectedFailure()):
+          // Chỉ repository ghi trạng thái kết nối: nó tự chuyển sang
+          // disconnected(lost) → _onConnection xử lý.
+          return;
         case Err(:final failure):
           // Lỗi tạm thời: giữ kết nối, hiện cảnh báo, nhịp sau đọc lại.
           emit(s.copyWith(readFailure: failure));
       }
     } finally {
       _reading = false;
-    }
-  }
-
-  void _onConnectionChanged(ConnectionStatus status) {
-    if (status.connected || isClosed) return;
-    final s = state;
-    if (s is DashboardConnected) {
-      _stopPolling();
-      emit(DashboardDisconnected(scenario: s.scenario));
     }
   }
 

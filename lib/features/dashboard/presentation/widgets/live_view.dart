@@ -1,18 +1,34 @@
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
+import 'dart:async';
+
+import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/dashboard/presentation/widgets/stat_tile.dart';
 import 'package:fleet_companion/features/dashboard/presentation/widgets/status_banner.dart';
+import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 /// Đã kết nối: thông tin xe + tốc độ + lưới chỉ số, cập nhật mỗi lần đọc.
+/// [lost] = mất kết nối giữa chừng: chữ đỏ, số cuối mờ 50% (spec 04).
 class LiveView extends StatelessWidget {
-  const LiveView({required this.state, super.key});
+  const LiveView({
+    required this.source,
+    required this.info,
+    this.telemetry,
+    this.readFailure,
+    this.lost = false,
+    super.key,
+  });
 
-  final DashboardConnected state;
+  final VehicleSourceType source;
+  final VehicleInfo info;
+  final Telemetry? telemetry;
+  final Failure? readFailure;
+  final bool lost;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +38,12 @@ class LiveView extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final oneDecimal = NumberFormat('#,##0.0', locale);
     final integer = NumberFormat.decimalPattern(locale);
-    final t = state.telemetry;
+    final t = telemetry;
+    final sourceLabel = switch (source) {
+      VehicleSourceType.simulator => lang.vehicleSourceSimulator,
+      VehicleSourceType.ble => lang.vehicleSourceBluetooth,
+    };
+    final statusColor = lost ? colors.error : colors.success;
     final columns = context.windowSize == WindowSize.compact ? 2 : 4;
 
     return ListView(
@@ -30,7 +51,7 @@ class LiveView extends StatelessWidget {
       children: [
         // ---- Xe + trạng thái kết nối ----
         Text(
-          '${state.info.model} · ${state.info.plate}',
+          '${info.model} · ${info.plate}',
           style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -38,23 +59,25 @@ class LiveView extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            _Dot(color: colors.success),
+            _Dot(color: statusColor),
             const SizedBox(width: 6),
             Text(
-              lang.vehicleConnectedVia(lang.vehicleSourceSimulator),
-              style: text.labelMedium?.copyWith(color: colors.success),
+              lost
+                  ? lang.vehicleDisconnected
+                  : lang.vehicleConnectedVia(sourceLabel),
+              style: text.labelMedium?.copyWith(color: statusColor),
             ),
             const Spacer(),
             Text(
-              lang.vehicleVin(state.info.vin),
+              lang.vehicleVin(info.vin),
               style: text.bodySmall?.copyWith(color: colors.textMuted),
             ),
           ],
         ),
-        if (state.readFailure != null) ...[
+        if (readFailure case final failure?) ...[
           const SizedBox(height: 12),
           StatusBanner(
-            message: state.readFailure!.message(context),
+            message: failure.message(context),
             color: colors.warning,
           ),
         ],
@@ -66,84 +89,97 @@ class LiveView extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           )
         else ...[
-          // ---- Tốc độ ----
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: colors.outline),
-            ),
-            child: Semantics(
-              label: lang.dashboardSpeedSemantics(t.speedKmh.round()),
-              excludeSemantics: true,
-              child: Column(
-                children: [
-                  Text(
-                    lang.speed,
-                    style: text.bodySmall?.copyWith(color: colors.textMuted),
+          Opacity(
+            opacity: lost ? 0.5 : 1,
+            child: Column(
+              children: [
+                // ---- Tốc độ ----
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colors.outline),
                   ),
-                  Text(
-                    integer.format(t.speedKmh.round()),
-                    style: text.displayLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.text,
+                  child: Semantics(
+                    label: lang.dashboardSpeedSemantics(t.speedKmh.round()),
+                    excludeSemantics: true,
+                    child: Column(
+                      children: [
+                        Text(
+                          lang.speed,
+                          style: text.bodySmall?.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                        Text(
+                          integer.format(t.speedKmh.round()),
+                          style: text.displayLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: colors.text,
+                          ),
+                        ),
+                        Text(
+                          lang.unitKmh,
+                          style: text.bodyMedium?.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    lang.unitKmh,
-                    style: text.bodyMedium?.copyWith(color: colors.textMuted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
+                ),
+                const SizedBox(height: 12),
 
-          // ---- Lưới chỉ số ----
-          GridView.count(
-            crossAxisCount: columns,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.45,
-            children: [
-              StatTile(
-                label: lang.dashboardRpm,
-                icon: AppIcons.gauge,
-                value: integer.format(t.rpm),
-                unit: lang.unitRpm,
-                progress: t.rpm / 7000,
-              ),
-              StatTile(
-                label: lang.dashboardFuel,
-                icon: AppIcons.fuel,
-                value: oneDecimal.format(t.fuelPercent),
-                unit: lang.unitPercent,
-                progress: t.fuelPercent / 100,
-                progressColor: t.fuelPercent < 15
-                    ? colors.warning
-                    : colors.success,
-              ),
-              StatTile(
-                label: lang.dashboardCoolant,
-                icon: AppIcons.thermometer,
-                value: oneDecimal.format(t.coolantC),
-                unit: lang.unitCelsius,
-                progress: t.coolantC / 120,
-                progressColor: t.coolantC >= 105
-                    ? colors.error
-                    : colors.primary,
-              ),
-              StatTile(
-                label: lang.dashboardFaultCodes,
-                icon: AppIcons.obdDevice,
-                value: t.hasFaults ? t.dtcCodes.join(', ') : integer.format(0),
-                valueColor: t.hasFaults ? colors.error : null,
-                caption: t.hasFaults ? null : lang.dashboardNoFaults,
-              ),
-            ],
+                // ---- Lưới chỉ số ----
+                GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.45,
+                  children: [
+                    StatTile(
+                      label: lang.dashboardRpm,
+                      icon: AppIcons.gauge,
+                      value: integer.format(t.rpm),
+                      unit: lang.unitRpm,
+                      progress: t.rpm / 7000,
+                    ),
+                    StatTile(
+                      label: lang.dashboardFuel,
+                      icon: AppIcons.fuel,
+                      value: oneDecimal.format(t.fuelPercent),
+                      unit: lang.unitPercent,
+                      progress: t.fuelPercent / 100,
+                      progressColor: t.fuelPercent < 15
+                          ? colors.warning
+                          : colors.success,
+                    ),
+                    StatTile(
+                      label: lang.dashboardCoolant,
+                      icon: AppIcons.thermometer,
+                      value: oneDecimal.format(t.coolantC),
+                      unit: lang.unitCelsius,
+                      progress: t.coolantC / 120,
+                      progressColor: t.coolantC >= 105
+                          ? colors.error
+                          : colors.primary,
+                    ),
+                    StatTile(
+                      label: lang.dashboardFaultCodes,
+                      icon: AppIcons.obdDevice,
+                      value: t.hasFaults
+                          ? t.dtcCodes.join(', ')
+                          : integer.format(0),
+                      valueColor: t.hasFaults ? colors.error : null,
+                      caption: t.hasFaults ? null : lang.dashboardNoFaults,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -160,9 +196,11 @@ class LiveView extends StatelessWidget {
         const SizedBox(height: 20),
         SizedBox(
           height: 48,
+          // Ngắt / đổi kịch bản ở màn 03.
           child: OutlinedButton(
-            onPressed: context.read<DashboardCubit>().disconnect,
-            child: Text(lang.vehicleDisconnect),
+            onPressed: () =>
+                unawaited(context.push<void>(RoutePaths.connection)),
+            child: Text(lang.vehicleConnectTitle),
           ),
         ),
       ],

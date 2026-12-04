@@ -578,6 +578,12 @@ abstract class AppLocalizations {
   /// **'Harsh braking + fault code P0301'**
   String get vehicleScenarioIncidentHint;
 
+  /// No description provided for @vehicleBleNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth OBD isn\'t supported in this build yet – use the Simulator.'**
+  String get vehicleBleNotSupported;
+
   /// No description provided for @vehicleNearbyDevices.
   ///
   /// In en, this message translates to:

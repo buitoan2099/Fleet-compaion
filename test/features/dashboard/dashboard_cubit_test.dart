@@ -16,6 +16,12 @@ const _info = VehicleInfo(
   fuelCapacityL: 42,
 );
 
+const _connected = VehicleConnection.connected(
+  source: VehicleSourceType.simulator,
+  scenario: DrivingScenario.city,
+  info: _info,
+);
+
 Telemetry _telemetry(double speed) => Telemetry(
   speedKmh: speed,
   rpm: 1760,
@@ -27,101 +33,96 @@ Telemetry _telemetry(double speed) => Telemetry(
 
 void main() {
   late _MockRepo repo;
-  late StreamController<ConnectionStatus> connection;
-
-  setUpAll(() {
-    registerFallbackValue(DrivingScenario.city);
-    registerFallbackValue(VehicleSourceType.simulator);
-  });
+  late StreamController<VehicleConnection> connection;
 
   setUp(() {
     repo = _MockRepo();
-    connection = StreamController<ConnectionStatus>.broadcast();
-    when(() => repo.connectionChanges).thenAnswer((_) => connection.stream);
-    when(
-      () => repo.connect(
-        source: any(named: 'source'),
-        scenario: any(named: 'scenario'),
-      ),
-    ).thenAnswer((_) async => const Ok(unit));
-    when(() => repo.getVehicleInfo()).thenAnswer((_) async => const Ok(_info));
-    when(() => repo.disconnect()).thenAnswer((_) async => const Ok(unit));
+    connection = StreamController<VehicleConnection>.broadcast();
+    when(() => repo.watchConnection()).thenAnswer((_) => connection.stream);
     when(() => repo.readTelemetry())
         .thenAnswer((_) async => Ok(_telemetry(30)));
   });
 
   tearDown(() => connection.close());
 
-  // Chu kỳ dài để chỉ có lần đọc ngay khi kết nối (không phụ thuộc timer).
+  // Chu kỳ dài: chỉ có lần đọc ngay khi connected (không phụ thuộc timer).
   DashboardCubit build() =>
       DashboardCubit.withInterval(repo, const Duration(hours: 1));
 
-  test('trạng thái đầu: chưa kết nối, kịch bản city', () {
-    expect(
-      build().state,
-      const DashboardDisconnected(scenario: DrivingScenario.city),
-    );
+  Future<void> tick() => Future<void>.delayed(Duration.zero);
+
+  test('state đầu: disconnected', () {
+    expect(build().state, const DashboardState.disconnected());
   });
 
   blocTest<DashboardCubit, DashboardState>(
-    'đổi kịch bản khi chưa kết nối',
+    'connected → đọc telemetry ngay',
     build: build,
-    act: (c) => c.selectScenario(DrivingScenario.incident),
-    expect: () => [
-      const DashboardDisconnected(scenario: DrivingScenario.incident),
-    ],
-  );
-
-  blocTest<DashboardCubit, DashboardState>(
-    'connect thành công → connecting → connected → có telemetry ngay',
-    build: build,
-    act: (c) => c.connect(),
+    act: (_) => connection.add(_connected),
     wait: Duration.zero,
     expect: () => [
-      const DashboardConnecting(scenario: DrivingScenario.city),
-      const DashboardConnected(scenario: DrivingScenario.city, info: _info),
-      DashboardConnected(
-        scenario: DrivingScenario.city,
+      const DashboardState.connected(
+        source: VehicleSourceType.simulator,
+        info: _info,
+      ),
+      DashboardState.connected(
+        source: VehicleSourceType.simulator,
         info: _info,
         telemetry: _telemetry(30),
       ),
     ],
-    verify: (_) => verify(() => repo.connect()).called(1),
   );
 
   blocTest<DashboardCubit, DashboardState>(
-    'connect lỗi NOT_SUPPORTED → về chưa kết nối kèm lỗi, không đọc telemetry',
-    setUp: () => when(
-      () => repo.connect(
-        source: any(named: 'source'),
-        scenario: any(named: 'scenario'),
-      ),
-    ).thenAnswer((_) async => const Err(NotSupportedFailure('BLE'))),
+    'mất kết nối → lost, giữ info + số cuối, dừng đọc',
     build: build,
-    act: (c) => c.connect(),
+    act: (_) async {
+      connection.add(_connected);
+      await tick();
+      connection.add(const VehicleConnection.disconnected(lost: true));
+    },
+    wait: Duration.zero,
+    skip: 2,
     expect: () => [
-      const DashboardConnecting(scenario: DrivingScenario.city),
-      isA<DashboardDisconnected>().having(
-        (s) => s.failure,
-        'failure',
-        isA<NotSupportedFailure>(),
+      DashboardState.lost(
+        source: VehicleSourceType.simulator,
+        info: _info,
+        telemetry: _telemetry(30),
       ),
     ],
-    verify: (_) {
-      verifyNever(() => repo.getVehicleInfo());
-      verifyNever(() => repo.readTelemetry());
-    },
+    verify: (_) => verify(() => repo.readTelemetry()).called(1),
   );
 
   blocTest<DashboardCubit, DashboardState>(
-    'đọc telemetry lỗi tạm thời → giữ kết nối, gắn readFailure',
+    'người dùng ngắt → disconnected',
+    build: build,
+    act: (_) async {
+      connection.add(_connected);
+      await tick();
+      connection.add(const VehicleConnection.disconnected());
+    },
+    wait: Duration.zero,
+    skip: 2,
+    expect: () => [const DashboardState.disconnected()],
+  );
+
+  blocTest<DashboardCubit, DashboardState>(
+    'phát disconnected khi đang disconnected → không emit thừa',
+    build: build,
+    act: (_) => connection.add(const VehicleConnection.disconnected()),
+    wait: Duration.zero,
+    expect: () => <DashboardState>[],
+  );
+
+  blocTest<DashboardCubit, DashboardState>(
+    'đọc lỗi tạm thời → giữ kết nối, gắn readFailure',
     setUp: () =>
         when(() => repo.readTelemetry())
             .thenAnswer((_) async => const Err(NativeFailure('IO'))),
     build: build,
-    act: (c) => c.connect(),
+    act: (_) => connection.add(_connected),
     wait: Duration.zero,
-    skip: 2, // connecting, connected
+    skip: 1,
     expect: () => [
       isA<DashboardConnected>().having(
         (s) => s.readFailure,
@@ -132,63 +133,28 @@ void main() {
   );
 
   blocTest<DashboardCubit, DashboardState>(
-    'đọc telemetry NOT_CONNECTED → về chưa kết nối',
+    'đọc NOT_CONNECTED → không tự đổi state (chờ repository báo qua stream)',
     setUp: () =>
         when(() => repo.readTelemetry())
             .thenAnswer((_) async => const Err(NotConnectedFailure())),
     build: build,
-    act: (c) => c.connect(),
+    act: (_) => connection.add(_connected),
     wait: Duration.zero,
-    skip: 2,
     expect: () => [
-      isA<DashboardDisconnected>().having(
-        (s) => s.failure,
-        'failure',
-        isA<NotConnectedFailure>(),
+      const DashboardState.connected(
+        source: VehicleSourceType.simulator,
+        info: _info,
       ),
     ],
-  );
-
-  blocTest<DashboardCubit, DashboardState>(
-    'native báo mất kết nối → về chưa kết nối',
-    build: build,
-    act: (c) async {
-      await c.connect();
-      await Future<void>.delayed(Duration.zero);
-      connection.add(
-        const ConnectionStatus(connected: false, reason: 'link_lost'),
-      );
-    },
-    wait: Duration.zero,
-    skip: 3, // connecting, connected, telemetry
-    expect: () => [const DashboardDisconnected(scenario: DrivingScenario.city)],
   );
 
   blocTest<DashboardCubit, DashboardState>(
     'đọc định kỳ theo chu kỳ',
     build: () =>
         DashboardCubit.withInterval(repo, const Duration(milliseconds: 20)),
-    act: (c) => c.connect(),
+    act: (_) => connection.add(_connected),
     wait: const Duration(milliseconds: 75),
     verify: (_) =>
         verify(() => repo.readTelemetry()).called(greaterThanOrEqualTo(3)),
-  );
-
-  blocTest<DashboardCubit, DashboardState>(
-    'disconnect → dừng đọc, về chưa kết nối',
-    build: build,
-    act: (c) async {
-      await c.connect();
-      await c.disconnect();
-    },
-    wait: Duration.zero,
-    skip: 2,
-    expect: () => [
-      isA<
-        DashboardConnected
-      >(), // telemetry đầu tiên (có thể đến trước disconnect)
-      const DashboardDisconnected(scenario: DrivingScenario.city),
-    ],
-    verify: (_) => verify(() => repo.disconnect()).called(1),
   );
 }

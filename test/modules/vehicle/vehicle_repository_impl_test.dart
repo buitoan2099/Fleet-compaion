@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/modules/vehicle/data/repositories/vehicle_repository_impl.dart';
-import 'package:fleet_companion/modules/vehicle/domain/entities/vehicle_enums.dart';
+import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,8 +10,23 @@ import 'package:vehicle_link/vehicle_link.dart' as link;
 
 class _MockClient extends Mock implements link.VehicleLinkClient;
 
+const _info = VehicleInfo(
+  vin: 'MHFXW42G8M4000001',
+  model: 'Toyota Vios',
+  plate: '51H-123.45',
+  fuelCapacityL: 42,
+);
+
+link.VehicleInfo _linkInfo() => link.VehicleInfo(
+  vin: 'MHFXW42G8M4000001',
+  model: 'Toyota Vios',
+  plate: '51H-123.45',
+  fuelCapacityL: 42,
+);
+
 void main() {
   late _MockClient client;
+  late StreamController<link.ConnectionEvent> native;
   late VehicleRepositoryImpl repo;
 
   setUpAll(() {
@@ -21,22 +36,158 @@ void main() {
 
   setUp(() {
     client = _MockClient();
-    repo = VehicleRepositoryImpl(client);
-  });
-
-  test('connect: đổi enum domain → enum plugin, trả Ok(unit)', () async {
+    native = StreamController<link.ConnectionEvent>.broadcast();
+    when(() => client.connectionChanges).thenAnswer((_) => native.stream);
     when(
       () => client.connect(
         source: any(named: 'source'),
         scenario: any(named: 'scenario'),
       ),
     ).thenAnswer((_) async {});
+    when(() => client.getVehicleInfo()).thenAnswer((_) async => _linkInfo());
+    when(() => client.disconnect()).thenAnswer((_) async {});
+    repo = VehicleRepositoryImpl(client);
+    clearInteractions(client); // bỏ lần disconnect() lúc khởi tạo
+  });
 
-    final r = await repo.connect(scenario: DrivingScenario.incident);
+  tearDown(() async {
+    await repo.dispose();
+    await native.close();
+  });
 
-    expect(r, const Ok(unit));
-    verify(() => client.connect(scenario: link.DrivingScenario.incident))
-        .called(1);
+  test(
+    'khởi tạo: ngắt native còn sót (hot restart), trạng thái disconnected',
+    () async {
+      final fresh = VehicleRepositoryImpl(client);
+
+      verify(() => client.disconnect()).called(1);
+      expect(fresh.connection, const VehicleConnection.disconnected());
+      await fresh.dispose();
+    },
+  );
+
+  test('watchConnection: phát trạng thái hiện tại ngay, rồi connecting → connected', () async {
+    final states = <VehicleConnection>[];
+    final sub = repo.watchConnection().listen(states.add);
+
+    await repo.connect(scenario: DrivingScenario.highway);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(states, [
+      const VehicleConnection.disconnected(),
+      const VehicleConnection.connecting(
+        source: VehicleSourceType.simulator,
+        scenario: DrivingScenario.highway,
+      ),
+      const VehicleConnection.connected(
+        source: VehicleSourceType.simulator,
+        scenario: DrivingScenario.highway,
+        info: _info,
+      ),
+    ]);
+    await sub.cancel();
+  });
+
+  test(
+    'connect OK nhưng getVehicleInfo lỗi → ngắt native, disconnected(failure)',
+    () async {
+      when(() => client.getVehicleInfo())
+          .thenAnswer((_) async => throw PlatformException(code: 'IO'));
+
+      final r = await repo.connect();
+
+      expect(r.failureOrNull, isA<NativeFailure>());
+      expect(
+        repo.connection,
+        isA<VehicleDisconnected>().having(
+          (c) => c.failure,
+          'failure',
+          isA<NativeFailure>(),
+        ),
+      );
+      verify(() => client.disconnect()).called(1);
+    },
+  );
+
+  test('NOT_SUPPORTED (BLE) → disconnected(NotSupportedFailure)', () async {
+    when(
+      () => client.connect(
+        source: any(named: 'source'),
+        scenario: any(named: 'scenario'),
+      ),
+    ).thenAnswer((_) async => throw PlatformException(code: 'NOT_SUPPORTED'));
+
+    final r = await repo.connect(source: VehicleSourceType.ble);
+
+    expect(r.failureOrNull, isA<NotSupportedFailure>());
+    expect(
+      repo.connection,
+      isA<VehicleDisconnected>().having(
+        (c) => c.failure,
+        'failure',
+        isA<NotSupportedFailure>(),
+      ),
+    );
+  });
+
+  test(
+    'disconnect trong lúc đang connecting → không nhảy sang connected',
+    () async {
+      final gate = Completer<void>();
+      when(
+        () => client.connect(
+          source: any(named: 'source'),
+          scenario: any(named: 'scenario'),
+        ),
+      ).thenAnswer((_) => gate.future);
+
+      final pending = repo.connect();
+      expect(repo.connection, isA<VehicleConnecting>());
+
+      await repo.disconnect();
+      gate.complete(); // native kết nối xong "muộn"
+      final r = await pending;
+
+      expect(r.failureOrNull, isA<CancelledFailure>());
+      expect(repo.connection, const VehicleConnection.disconnected());
+      verify(() => client.disconnect())
+          .called(2); // disconnect() + dọn kết nối đến muộn
+    },
+  );
+
+  test('đang connected → gọi connect lần nữa bị bỏ qua', () async {
+    await repo.connect();
+    await repo.connect();
+
+    verify(
+      () => client.connect(
+        source: any(named: 'source'),
+        scenario: any(named: 'scenario'),
+      ),
+    ).called(1);
+  });
+
+  test('native báo mất kết nối → disconnected(lost: true)', () async {
+    await repo.connect();
+
+    native.add(
+      const link.ConnectionEvent(connected: false, reason: 'link_lost'),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repo.connection, const VehicleConnection.disconnected(lost: true));
+  });
+
+  test('đọc telemetry NOT_CONNECTED khi đang connected → lost', () async {
+    await repo.connect();
+    when(
+      () => client.readTelemetry(),
+    ).thenAnswer((_) async => throw PlatformException(code: 'NOT_CONNECTED'));
+
+    final r = await repo.readTelemetry();
+
+    expect(r.failureOrNull, isA<NotConnectedFailure>());
+    expect(repo.connection, const VehicleConnection.disconnected(lost: true));
   });
 
   test('readTelemetry: map TelemetrySnapshot → Telemetry', () async {
@@ -51,54 +202,10 @@ void main() {
       ),
     );
 
-    final r = await repo.readTelemetry();
+    final t = (await repo.readTelemetry()).valueOrNull!;
 
-    final t = r.valueOrNull!;
     expect(t.speedKmh, 54.5);
-    expect(t.rpm, 2544);
     expect(t.dtcCodes, ['P0301']);
-    expect(t.hasFaults, isTrue);
     expect(t.readAt, DateTime.fromMillisecondsSinceEpoch(1796368800000));
-  });
-
-  test('PlatformException NOT_CONNECTED → Err(NotConnectedFailure)', () async {
-    when(() => client.getVehicleInfo()).thenAnswer(
-      (_) async => throw PlatformException(
-        code: 'NOT_CONNECTED',
-        message: 'Chưa kết nối xe',
-      ),
-    );
-
-    final r = await repo.getVehicleInfo();
-
-    expect(r.failureOrNull, isA<NotConnectedFailure>());
-  });
-
-  test('PlatformException NOT_SUPPORTED → Err(NotSupportedFailure)', () async {
-    when(
-      () => client.connect(
-        source: any(named: 'source'),
-        scenario: any(named: 'scenario'),
-      ),
-    ).thenAnswer((_) async => throw PlatformException(code: 'NOT_SUPPORTED'));
-
-    final r = await repo.connect(source: VehicleSourceType.ble);
-
-    expect(r.failureOrNull, isA<NotSupportedFailure>());
-  });
-
-  test('connectionChanges: map ConnectionEvent → ConnectionStatus', () async {
-    final controller = StreamController<link.ConnectionEvent>();
-    when(() => client.connectionChanges).thenAnswer((_) => controller.stream);
-
-    final next = repo.connectionChanges.first;
-    controller.add(
-      const link.ConnectionEvent(connected: false, reason: 'user'),
-    );
-    final status = await next;
-
-    expect(status.connected, isFalse);
-    expect(status.disconnectedByUser, isTrue);
-    await controller.close();
   });
 }

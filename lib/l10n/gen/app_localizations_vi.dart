@@ -278,6 +278,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vehicleScenarioIncidentHint => 'Phanh gấp + mã lỗi P0301';
 
   @override
+  String get vehicleBleNotSupported =>
+      'Bản này chưa hỗ trợ Bluetooth OBD – hãy dùng Simulator.';
+
+  @override
   String get vehicleNearbyDevices => 'Thiết bị BLE gần đây';
 
   @override

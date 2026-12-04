@@ -1,4 +1,3 @@
-import 'package:fleet_companion/modules/vehicle/domain/entities/connection_status.dart';
 import 'package:fleet_companion/modules/vehicle/domain/entities/telemetry.dart';
 import 'package:fleet_companion/modules/vehicle/domain/entities/vehicle_enums.dart';
 import 'package:fleet_companion/modules/vehicle/domain/entities/vehicle_info.dart';
@@ -25,11 +24,6 @@ extension TelemetryMapper on link.TelemetrySnapshot {
     dtcCodes: List.unmodifiable(dtcCodes),
     readAt: DateTime.fromMillisecondsSinceEpoch(timestampMs),
   );
-}
-
-extension ConnectionEventMapper on link.ConnectionEvent {
-  ConnectionStatus toEntity() =>
-      ConnectionStatus(connected: connected, reason: reason);
 }
 
 extension VehicleSourceTypeMapper on VehicleSourceType {

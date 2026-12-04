@@ -80,6 +80,7 @@
   "vehicleScenarioHighwayHint": "80–110 km/h",
   "vehicleScenarioIncident": "Có sự cố",
   "vehicleScenarioIncidentHint": "Phanh gấp + mã lỗi P0301",
+  "vehicleBleNotSupported": "Bản này chưa hỗ trợ Bluetooth OBD – hãy dùng Simulator.",
   "vehicleNearbyDevices": "Thiết bị BLE gần đây",
   "vehicleNotPaired": "Chưa ghép nối",
   "vehicleSignal": "{rssi} dBm",

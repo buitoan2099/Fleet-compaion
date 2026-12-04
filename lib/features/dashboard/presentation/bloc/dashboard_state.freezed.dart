@@ -15,66 +15,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DashboardState {
 
- DrivingScenario get scenario;
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$DashboardStateCopyWith<DashboardState> get copyWith => _$DashboardStateCopyWithImpl<DashboardState>(this as DashboardState, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as DashboardState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardState&&(identical(other.scenario, _this.scenario) || other.scenario == _this.scenario));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardState);
 }
 
 
 @override
-int get hashCode {
-  final _this = this as DashboardState;
-  return Object.hash(runtimeType,_this.scenario);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  final _this = this as DashboardState;
-  return 'DashboardState(scenario: ${_this.scenario})';
+    return 'DashboardState()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $DashboardStateCopyWith<$Res>  {
-  factory $DashboardStateCopyWith(DashboardState value, $Res Function(DashboardState) _then) = _$DashboardStateCopyWithImpl;
-@useResult
-$Res call({
- DrivingScenario scenario
-});
-
-
-
-
-}
-/// @nodoc
-class _$DashboardStateCopyWithImpl<$Res>
-    implements $DashboardStateCopyWith<$Res> {
-  _$DashboardStateCopyWithImpl(this._self, this._then);
-
-  final DashboardState _self;
-  final $Res Function(DashboardState) _then;
-
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scenario = null,}) {
-  return _then(_self.copyWith(
-scenario: null == scenario ? _self.scenario : scenario // ignore: cast_nullable_to_non_nullable
-as DrivingScenario,
-  ));
-}
-
+class $DashboardStateCopyWith<$Res>  {
+$DashboardStateCopyWith(DashboardState _, $Res Function(DashboardState) __);
 }
 
 
@@ -92,13 +56,14 @@ extension DashboardStatePatterns on DashboardState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DashboardDisconnected value)?  disconnected,TResult Function( DashboardConnecting value)?  connecting,TResult Function( DashboardConnected value)?  connected,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DashboardDisconnected value)?  disconnected,TResult Function( DashboardConnecting value)?  connecting,TResult Function( DashboardConnected value)?  connected,TResult Function( DashboardLost value)?  lost,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case DashboardDisconnected() when disconnected != null:
 return disconnected(_that);case DashboardConnecting() when connecting != null:
 return connecting(_that);case DashboardConnected() when connected != null:
-return connected(_that);case _:
+return connected(_that);case DashboardLost() when lost != null:
+return lost(_that);case _:
   return orElse();
 
 }
@@ -116,13 +81,14 @@ return connected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DashboardDisconnected value)  disconnected,required TResult Function( DashboardConnecting value)  connecting,required TResult Function( DashboardConnected value)  connected,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DashboardDisconnected value)  disconnected,required TResult Function( DashboardConnecting value)  connecting,required TResult Function( DashboardConnected value)  connected,required TResult Function( DashboardLost value)  lost,}){
 final _that = this;
 switch (_that) {
 case DashboardDisconnected():
 return disconnected(_that);case DashboardConnecting():
 return connecting(_that);case DashboardConnected():
-return connected(_that);}
+return connected(_that);case DashboardLost():
+return lost(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -136,13 +102,14 @@ return connected(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DashboardDisconnected value)?  disconnected,TResult? Function( DashboardConnecting value)?  connecting,TResult? Function( DashboardConnected value)?  connected,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DashboardDisconnected value)?  disconnected,TResult? Function( DashboardConnecting value)?  connecting,TResult? Function( DashboardConnected value)?  connected,TResult? Function( DashboardLost value)?  lost,}){
 final _that = this;
 switch (_that) {
 case DashboardDisconnected() when disconnected != null:
 return disconnected(_that);case DashboardConnecting() when connecting != null:
 return connecting(_that);case DashboardConnected() when connected != null:
-return connected(_that);case _:
+return connected(_that);case DashboardLost() when lost != null:
+return lost(_that);case _:
   return null;
 
 }
@@ -159,12 +126,13 @@ return connected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( DrivingScenario scenario,  Failure? failure)?  disconnected,TResult Function( DrivingScenario scenario)?  connecting,TResult Function( DrivingScenario scenario,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)?  connected,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  disconnected,TResult Function()?  connecting,TResult Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)?  connected,TResult Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry)?  lost,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DashboardDisconnected() when disconnected != null:
-return disconnected(_that.scenario,_that.failure);case DashboardConnecting() when connecting != null:
-return connecting(_that.scenario);case DashboardConnected() when connected != null:
-return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);case _:
+return disconnected();case DashboardConnecting() when connecting != null:
+return connecting();case DashboardConnected() when connected != null:
+return connected(_that.source,_that.info,_that.telemetry,_that.readFailure);case DashboardLost() when lost != null:
+return lost(_that.source,_that.info,_that.telemetry);case _:
   return orElse();
 
 }
@@ -182,12 +150,13 @@ return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);ca
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( DrivingScenario scenario,  Failure? failure)  disconnected,required TResult Function( DrivingScenario scenario)  connecting,required TResult Function( DrivingScenario scenario,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)  connected,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  disconnected,required TResult Function()  connecting,required TResult Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)  connected,required TResult Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry)  lost,}) {final _that = this;
 switch (_that) {
 case DashboardDisconnected():
-return disconnected(_that.scenario,_that.failure);case DashboardConnecting():
-return connecting(_that.scenario);case DashboardConnected():
-return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);}
+return disconnected();case DashboardConnecting():
+return connecting();case DashboardConnected():
+return connected(_that.source,_that.info,_that.telemetry,_that.readFailure);case DashboardLost():
+return lost(_that.source,_that.info,_that.telemetry);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -201,12 +170,13 @@ return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( DrivingScenario scenario,  Failure? failure)?  disconnected,TResult? Function( DrivingScenario scenario)?  connecting,TResult? Function( DrivingScenario scenario,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)?  connected,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  disconnected,TResult? Function()?  connecting,TResult? Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry,  Failure? readFailure)?  connected,TResult? Function( VehicleSourceType source,  VehicleInfo info,  Telemetry? telemetry)?  lost,}) {final _that = this;
 switch (_that) {
 case DashboardDisconnected() when disconnected != null:
-return disconnected(_that.scenario,_that.failure);case DashboardConnecting() when connecting != null:
-return connecting(_that.scenario);case DashboardConnected() when connected != null:
-return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);case _:
+return disconnected();case DashboardConnecting() when connecting != null:
+return connecting();case DashboardConnected() when connected != null:
+return connected(_that.source,_that.info,_that.telemetry,_that.readFailure);case DashboardLost() when lost != null:
+return lost(_that.source,_that.info,_that.telemetry);case _:
   return null;
 
 }
@@ -218,155 +188,81 @@ return connected(_that.scenario,_that.info,_that.telemetry,_that.readFailure);ca
 
 
 class DashboardDisconnected implements DashboardState {
-  const DashboardDisconnected({required this.scenario, this.failure});
+  const DashboardDisconnected();
   
 
-@override final  DrivingScenario scenario;
- final  Failure? failure;
 
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$DashboardDisconnectedCopyWith<DashboardDisconnected> get copyWith => _$DashboardDisconnectedCopyWithImpl<DashboardDisconnected>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardDisconnected&&(identical(other.scenario, scenario) || other.scenario == scenario)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardDisconnected);
 }
 
 
 @override
-int get hashCode {
-    return Object.hash(runtimeType,scenario,failure);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'DashboardState.disconnected(scenario: $scenario, failure: $failure)';
+    return 'DashboardState.disconnected()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $DashboardDisconnectedCopyWith<$Res> implements $DashboardStateCopyWith<$Res> {
-  factory $DashboardDisconnectedCopyWith(DashboardDisconnected value, $Res Function(DashboardDisconnected) _then) = _$DashboardDisconnectedCopyWithImpl;
-@override @useResult
-$Res call({
- DrivingScenario scenario, Failure? failure
-});
 
 
-
-
-}
-/// @nodoc
-class _$DashboardDisconnectedCopyWithImpl<$Res>
-    implements $DashboardDisconnectedCopyWith<$Res> {
-  _$DashboardDisconnectedCopyWithImpl(this._self, this._then);
-
-  final DashboardDisconnected _self;
-  final $Res Function(DashboardDisconnected) _then;
-
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scenario = null,Object? failure = freezed,}) {
-  return _then(DashboardDisconnected(
-scenario: null == scenario ? _self.scenario : scenario // ignore: cast_nullable_to_non_nullable
-as DrivingScenario,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as Failure?,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
 
 class DashboardConnecting implements DashboardState {
-  const DashboardConnecting({required this.scenario});
+  const DashboardConnecting();
   
 
-@override final  DrivingScenario scenario;
 
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$DashboardConnectingCopyWith<DashboardConnecting> get copyWith => _$DashboardConnectingCopyWithImpl<DashboardConnecting>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardConnecting&&(identical(other.scenario, scenario) || other.scenario == scenario));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardConnecting);
 }
 
 
 @override
-int get hashCode {
-    return Object.hash(runtimeType,scenario);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'DashboardState.connecting(scenario: $scenario)';
+    return 'DashboardState.connecting()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $DashboardConnectingCopyWith<$Res> implements $DashboardStateCopyWith<$Res> {
-  factory $DashboardConnectingCopyWith(DashboardConnecting value, $Res Function(DashboardConnecting) _then) = _$DashboardConnectingCopyWithImpl;
-@override @useResult
-$Res call({
- DrivingScenario scenario
-});
 
 
-
-
-}
-/// @nodoc
-class _$DashboardConnectingCopyWithImpl<$Res>
-    implements $DashboardConnectingCopyWith<$Res> {
-  _$DashboardConnectingCopyWithImpl(this._self, this._then);
-
-  final DashboardConnecting _self;
-  final $Res Function(DashboardConnecting) _then;
-
-/// Create a copy of DashboardState
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scenario = null,}) {
-  return _then(DashboardConnecting(
-scenario: null == scenario ? _self.scenario : scenario // ignore: cast_nullable_to_non_nullable
-as DrivingScenario,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
 
 class DashboardConnected implements DashboardState {
-  const DashboardConnected({required this.scenario, required this.info, this.telemetry, this.readFailure});
+  const DashboardConnected({required this.source, required this.info, this.telemetry, this.readFailure});
   
 
-@override final  DrivingScenario scenario;
+ final  VehicleSourceType source;
  final  VehicleInfo info;
  final  Telemetry? telemetry;
  final  Failure? readFailure;
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $DashboardConnectedCopyWith<DashboardConnected> get copyWith => _$DashboardConnectedCopyWithImpl<DashboardConnected>(this, _$identity);
 
@@ -374,18 +270,18 @@ $DashboardConnectedCopyWith<DashboardConnected> get copyWith => _$DashboardConne
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardConnected&&(identical(other.scenario, scenario) || other.scenario == scenario)&&(identical(other.info, info) || other.info == info)&&(identical(other.telemetry, telemetry) || other.telemetry == telemetry)&&(identical(other.readFailure, readFailure) || other.readFailure == readFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardConnected&&(identical(other.source, source) || other.source == source)&&(identical(other.info, info) || other.info == info)&&(identical(other.telemetry, telemetry) || other.telemetry == telemetry)&&(identical(other.readFailure, readFailure) || other.readFailure == readFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scenario,info,telemetry,readFailure);
+    return Object.hash(runtimeType,source,info,telemetry,readFailure);
 }
 
 @override
 String toString() {
-    return 'DashboardState.connected(scenario: $scenario, info: $info, telemetry: $telemetry, readFailure: $readFailure)';
+    return 'DashboardState.connected(source: $source, info: $info, telemetry: $telemetry, readFailure: $readFailure)';
 }
 
 
@@ -394,9 +290,9 @@ String toString() {
 /// @nodoc
 abstract mixin class $DashboardConnectedCopyWith<$Res> implements $DashboardStateCopyWith<$Res> {
   factory $DashboardConnectedCopyWith(DashboardConnected value, $Res Function(DashboardConnected) _then) = _$DashboardConnectedCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
- DrivingScenario scenario, VehicleInfo info, Telemetry? telemetry, Failure? readFailure
+ VehicleSourceType source, VehicleInfo info, Telemetry? telemetry, Failure? readFailure
 });
 
 
@@ -413,13 +309,106 @@ class _$DashboardConnectedCopyWithImpl<$Res>
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scenario = null,Object? info = null,Object? telemetry = freezed,Object? readFailure = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? source = null,Object? info = null,Object? telemetry = freezed,Object? readFailure = freezed,}) {
   return _then(DashboardConnected(
-scenario: null == scenario ? _self.scenario : scenario // ignore: cast_nullable_to_non_nullable
-as DrivingScenario,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as VehicleSourceType,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
 as VehicleInfo,telemetry: freezed == telemetry ? _self.telemetry : telemetry // ignore: cast_nullable_to_non_nullable
 as Telemetry?,readFailure: freezed == readFailure ? _self.readFailure : readFailure // ignore: cast_nullable_to_non_nullable
 as Failure?,
+  ));
+}
+
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VehicleInfoCopyWith<$Res> get info {
+  
+  return $VehicleInfoCopyWith<$Res>(_self.info, (value) {
+    return _then(_self.copyWith(info: value));
+  });
+}/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TelemetryCopyWith<$Res>? get telemetry {
+    if (_self.telemetry == null) {
+    return null;
+  }
+
+  return $TelemetryCopyWith<$Res>(_self.telemetry!, (value) {
+    return _then(_self.copyWith(telemetry: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class DashboardLost implements DashboardState {
+  const DashboardLost({required this.source, required this.info, this.telemetry});
+  
+
+ final  VehicleSourceType source;
+ final  VehicleInfo info;
+ final  Telemetry? telemetry;
+
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DashboardLostCopyWith<DashboardLost> get copyWith => _$DashboardLostCopyWithImpl<DashboardLost>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardLost&&(identical(other.source, source) || other.source == source)&&(identical(other.info, info) || other.info == info)&&(identical(other.telemetry, telemetry) || other.telemetry == telemetry));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,source,info,telemetry);
+}
+
+@override
+String toString() {
+    return 'DashboardState.lost(source: $source, info: $info, telemetry: $telemetry)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DashboardLostCopyWith<$Res> implements $DashboardStateCopyWith<$Res> {
+  factory $DashboardLostCopyWith(DashboardLost value, $Res Function(DashboardLost) _then) = _$DashboardLostCopyWithImpl;
+@useResult
+$Res call({
+ VehicleSourceType source, VehicleInfo info, Telemetry? telemetry
+});
+
+
+$VehicleInfoCopyWith<$Res> get info;$TelemetryCopyWith<$Res>? get telemetry;
+
+}
+/// @nodoc
+class _$DashboardLostCopyWithImpl<$Res>
+    implements $DashboardLostCopyWith<$Res> {
+  _$DashboardLostCopyWithImpl(this._self, this._then);
+
+  final DashboardLost _self;
+  final $Res Function(DashboardLost) _then;
+
+/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? source = null,Object? info = null,Object? telemetry = freezed,}) {
+  return _then(DashboardLost(
+source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as VehicleSourceType,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+as VehicleInfo,telemetry: freezed == telemetry ? _self.telemetry : telemetry // ignore: cast_nullable_to_non_nullable
+as Telemetry?,
   ));
 }
 

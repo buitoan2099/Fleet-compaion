@@ -1,5 +1,5 @@
 import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
-import 'package:fleet_companion/features/dashboard/presentation/widgets/connect_view.dart';
+import 'package:fleet_companion/features/dashboard/presentation/widgets/disconnected_view.dart';
 import 'package:fleet_companion/features/dashboard/presentation/widgets/live_view.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:flutter/material.dart';
@@ -18,9 +18,29 @@ class DashboardPage extends StatelessWidget {
         top: false,
         child: BlocBuilder<DashboardCubit, DashboardState>(
           builder: (context, state) => switch (state) {
-            DashboardDisconnected() ||
-            DashboardConnecting() => ConnectView(state: state),
-            DashboardConnected() => LiveView(state: state),
+            DashboardDisconnected() => const DisconnectedView(),
+            DashboardConnecting() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            DashboardConnected(
+              :final source,
+              :final info,
+              :final telemetry,
+              :final readFailure,
+            ) =>
+              LiveView(
+                source: source,
+                info: info,
+                telemetry: telemetry,
+                readFailure: readFailure,
+              ),
+            DashboardLost(:final source, :final info, :final telemetry) =>
+              LiveView(
+                source: source,
+                info: info,
+                telemetry: telemetry,
+                lost: true,
+              ),
           },
         ),
       ),

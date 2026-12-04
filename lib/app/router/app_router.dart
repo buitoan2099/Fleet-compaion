@@ -1,5 +1,7 @@
 import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/features/alerts/presentation/pages/alerts_page.dart';
+import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart';
+import 'package:fleet_companion/features/connection/presentation/pages/connection_page.dart';
 import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import 'package:fleet_companion/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fleet_companion/features/history/presentation/pages/history_page.dart';
@@ -31,6 +33,15 @@ GoRouter createRouter() => GoRouter(
         _branch(RoutePaths.history, const HistoryPage()),
         _branch(RoutePaths.settings, const SettingsPage()),
       ],
+    ),
+    // Ngoài khung tab: màn tác vụ (làm xong rồi quay về), nằm trên navigator
+    // gốc → push che cả thanh điều hướng.
+    GoRoute(
+      path: RoutePaths.connection,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<ConnectionCubit>(),
+        child: const ConnectionPage(),
+      ),
     ),
   ],
 );

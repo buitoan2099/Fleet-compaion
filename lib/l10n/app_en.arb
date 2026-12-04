@@ -129,6 +129,7 @@
   "vehicleScenarioHighwayHint": "80–110 km/h",
   "vehicleScenarioIncident": "With incidents",
   "vehicleScenarioIncidentHint": "Harsh braking + fault code P0301",
+  "vehicleBleNotSupported": "Bluetooth OBD isn't supported in this build yet – use the Simulator.",
   "vehicleNearbyDevices": "Nearby BLE devices",
   "vehicleNotPaired": "Not paired",
   "vehicleSignal": "{rssi} dBm",

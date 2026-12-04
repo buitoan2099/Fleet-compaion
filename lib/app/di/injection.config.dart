@@ -13,6 +13,8 @@
 import 'package:dio/dio.dart' as _i361;
 import 'package:fleet_companion/app/config/app_config.dart' as _i333;
 import 'package:fleet_companion/app/di/register_module.dart' as _i223;
+import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart'
+    as _i133;
 import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart'
     as _i1009;
 import 'package:fleet_companion/modules/vehicle/data/repositories/vehicle_repository_impl.dart'
@@ -57,6 +59,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i610.AppCubit>(
       () => _i610.AppCubit(gh<_i301.AppPrefsStore>()),
+    );
+    gh.factory<_i133.ConnectionCubit>(
+      () => _i133.ConnectionCubit(gh<_i625.VehicleRepository>()),
     );
     gh.factory<_i1009.DashboardCubit>(
       () => _i1009.DashboardCubit(gh<_i625.VehicleRepository>()),

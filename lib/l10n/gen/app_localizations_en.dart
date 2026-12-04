@@ -279,6 +279,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleScenarioIncidentHint => 'Harsh braking + fault code P0301';
 
   @override
+  String get vehicleBleNotSupported =>
+      'Bluetooth OBD isn\'t supported in this build yet – use the Simulator.';
+
+  @override
   String get vehicleNearbyDevices => 'Nearby BLE devices';
 
   @override

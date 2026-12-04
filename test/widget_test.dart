@@ -17,7 +17,11 @@ void main() {
       const AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://localhost'),
     );
     final repo = _MockVehicleRepository();
-    when(() => repo.connectionChanges).thenAnswer((_) => const Stream.empty());
+    when(() => repo.connection)
+        .thenReturn(const VehicleConnection.disconnected());
+    when(
+      repo.watchConnection,
+    ).thenAnswer((_) => Stream.value(const VehicleConnection.disconnected()));
     getIt
       ..unregister<VehicleRepository>()
       ..registerSingleton<VehicleRepository>(repo);
