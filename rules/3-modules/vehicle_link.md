@@ -48,7 +48,7 @@ Chữ ký Pigeon 30 sinh ra:
 | `NOT_SUPPORTED` | Nguồn chưa hỗ trợ (BLE) | `NotSupportedFailure` |
 | `PERMISSION_DENIED` | Thiếu quyền native | `PermissionFailure` |
 
-Thêm code mới → thêm luôn nhánh trong `lib/core/utils/failure/failure_mapper.dart` của app.
+Thêm code mới → thêm luôn nhánh trong `lib/shared/error/failure_mapper.dart` của app.
 
 ## Luồng, vòng đời, coroutine
 

@@ -33,7 +33,7 @@ Môi trường: Flutter 3.47.6, Xcode, Android Studio đủ mới để sync AGP
 | `assets/illustrations/` | Hình minh hoạ: chưa có chuyến, xin quyền vị trí, không có cảnh báo, kết nối xe |
 | `assets/images/` | `logo.svg`, `app_icon.png` (1024), `app_icon_foreground.png` (adaptive Android), `splash_logo.png` |
 
-Code: `lib/core/ui/base/app_assets.dart` (hằng số đường dẫn), `lib/core/ui/base/app_icon.dart` (widget `AppIcon`).
+Code: `lib/shared/ui/base/app_assets.dart` (hằng số đường dẫn), `lib/shared/ui/base/app_icon.dart` (widget `AppIcon`).
 
 ```bash
 flutter pub add flutter_svg

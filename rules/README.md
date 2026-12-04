@@ -5,13 +5,15 @@ Chia 4 tầng; tầng càng cụ thể càng được ưu tiên khi mâu thuẫn
 ```
 rules/
 ├── 1-global/global.md          Tầng 1 · mọi repo: ngôn ngữ, cách làm việc, an toàn, báo cáo
-├── 2-project/project.md        Tầng 2 · repo này: lệnh, kiến trúc, quy ước, "xong khi", lỗi hay gặp
+├── 2-project/project.md        Tầng 2 · repo này: lệnh, quy ước, "xong khi", lỗi hay gặp
+├── 2-project/architecture.md   Tầng 2 · kiến trúc 5 loại, quy tắc import, sở hữu dữ liệu (test: test/architecture_test.dart)
 └── 3-modules/
     └── vehicle_link.md         Tầng 3 · chỉ khi sửa packages/vehicle_link/
 
 .claude/skills/                 Tầng 4 · skill gọi theo việc (vị trí chuẩn của Claude Code)
-├── verify/SKILL.md             /verify – sinh code nếu cần, format, analyze, test, báo kết quả
-└── gen/SKILL.md                /gen    – pigeon, l10n, build_runner
+├── onboard/SKILL.md            /onboard – giới thiệu project cho người mới (đọc, không sửa)
+├── verify/SKILL.md             /verify  – sinh code nếu cần, format, analyze, test, báo kết quả
+└── gen/SKILL.md                /gen     – pigeon, l10n, build_runner
 ```
 
 `docs/` là tài liệu cá nhân, **không đưa lên git** (`.gitignore`). Rule phải tự đủ: quy tắc nào bắt buộc thì ghi thẳng trong `rules/`, chỉ trỏ sang `docs/` để đọc thêm.

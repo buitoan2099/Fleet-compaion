@@ -77,18 +77,17 @@ See [`mock_server/README.md`](mock_server/README.md).
 Clean Architecture "lite", feature-first. BLoC/Cubit act as view models; the native plugin is just another data source.
 
 ```
-lib/app/        composition root: DI, router, AppCubit, flavor config
-lib/core/       shared, feature-agnostic: Result/Failure, storage, theme, UI kit, responsive
-lib/features/<feature>/
-  domain/       pure Dart: entities, repository interfaces (no Flutter, Dio, Drift, plugin imports)
-  data/         repository implementations, DTOs, data sources
-  presentation/ pages, widgets, Cubit/Bloc
+lib/app/        composition root: bootstrap, DI, router, flavor config (nothing imports app/)
+lib/features/   screens only – presentation (pages, widgets, Cubit/Bloc); no domain/data
+lib/modules/    business modules – domain (pure Dart) + data, no UI; public API = modules/<m>/<m>.dart
+lib/shared/     infrastructure with Flutter: error mappers, extensions, navigation, preferences (theme/locale AppCubit), storage, theme, UI kit
+lib/core/       pure Dart: Result / Failure
 packages/vehicle_link/   native plugin (Pigeon) – Kotlin + Swift
 mock_server/             Dart shelf server for local development
 rules/                   rules for AI coding agents (see below)
 ```
 
-- Dependencies point one way: `app → features → core`.
+- Dependencies: `app` → everything; `features` → `shared`, `core`, module barrels; `modules/*/domain` → `core` only; module ↔ module one way (`auth ← vehicle ← location ← trip ← alert · evidence ← sync`). Enforced by `test/architecture_test.dart`.
 - Exceptions never leave the data layer: Dio / platform exceptions are mapped to a sealed `Failure` and returned as `Result<T>` (`Ok` / `Err`). `Failure.isRetryable` drives the sync queue's retry policy.
 - UI strings come from ARB files (vi + en); the domain never holds user-facing text.
 
@@ -121,6 +120,8 @@ Channel-level tests feed the exact bytes native code would return (success, `[co
 ## Working with AI coding agents
 
 All agent rules live in [`rules/`](rules/README.md), split into layers: global → project → module (→ workflow skills in `.claude/skills/`). `AGENTS.md` and `CLAUDE.md` at the root and in `packages/vehicle_link/` are thin entry points that point there.
+
+New to the project? With Claude Code, run **`/onboard`** – it reads the README, rules, code layout and git history, checks your toolchain, walks one real request through every layer, and suggests first tasks. Other skills: `/verify` (generate, analyze, test), `/gen` (code generation).
 
 ## Pinned versions
 

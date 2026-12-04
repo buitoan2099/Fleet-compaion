@@ -23,9 +23,12 @@ Flutter 3.47.6 · Dart 3.13.5 · BLoC/Cubit · get_it + injectable · go_router 
 ## Cấu trúc
 
 ```
-lib/app/       lắp ráp: DI, router, AppCubit, config flavor (được import mọi thứ)
-lib/core/      dùng chung, không biết feature nào: utils/result, utils/failure, storage, theme, ui, extensions
-lib/features/<f>/{domain,data,presentation}
+lib/app/       lắp ráp: bootstrap, DI, router, config flavor (import được mọi thứ, không ai import app/)
+lib/features/<f>/presentation/   MÀN HÌNH: page, widget, Cubit/Bloc (bloc/)
+lib/modules/<m>/                 NGHIỆP VỤ: domain/, data/, barrel <m>.dart (API công khai)
+lib/shared/    hạ tầng có Flutter: error (failure_mapper, failure_message), extensions, navigation, preferences (AppCubit: theme + ngôn ngữ), storage, theme, ui
+lib/core/      Dart thuần: result/ (Result, Ok, Err, Unit, Failure)
+lib/l10n/      ARB + gen
 packages/vehicle_link/   plugin native – rule riêng: rules/3-modules/vehicle_link.md
 mock_server/   Dart shelf
 docs/          tài liệu cá nhân, chỉ có ở máy local – KHÔNG có trên git
@@ -33,21 +36,54 @@ docs/          tài liệu cá nhân, chỉ có ở máy local – KHÔNG có tr
 
 ## Quy tắc kiến trúc (bắt buộc)
 
-1. Phụ thuộc một chiều: `app → features → core`. `features` không import `app`; `core` không import `features`.
-2. `domain/` là Dart thuần: **không** import `flutter`, `dio`, `drift`, `vehicle_link`.
-3. Lỗi: lớp data đổi exception → `Failure` (`core/utils/failure/failure_mapper.dart`, `guardApi` / `guardNative`) và trả `Result<T>` (`Ok` / `Err`). Cubit và UI **không** `try/catch` exception từ data. UI hiện lỗi bằng `failure.message(context)`.
-4. `Failure` là `sealed`: thêm loại mới phải xử lý ở mọi `switch` (gồm `failure_message.dart`). Không đưa câu thông báo người dùng vào `Failure`.
-5. State: mặc định **Cubit**; dùng **Bloc** khi cần transformer cho event (debounce, droppable, restartable). State dùng `sealed` hoặc freezed.
-6. DI: annotation injectable. Cubit theo màn → `@injectable`; dùng chung toàn app → `@lazySingleton`. Đổi annotation → chạy build_runner.
-7. Feature cần dữ liệu của feature khác → phụ thuộc vào **domain** (interface repository) của feature đó, không vào data/presentation. (Chi tiết: `docs/00_cau_truc.md` mục 9, nếu có.)
+Chi tiết: **`rules/2-project/architecture.md`** – đọc trước khi tạo thư mục / module hoặc thêm phụ thuộc giữa module. Kiểm tra tự động: `test/architecture_test.dart`.
+
+1. Năm loại: `app/` (lắp ráp) · `features/` (mọi màn hình) · `modules/` (nghiệp vụ, không UI) · `shared/` (hạ tầng có Flutter) · `core/` (Dart thuần).
+2. Feature chỉ import `core/`, `shared/`, barrel `modules/<m>/<m>.dart`. Không import feature khác, `data/`, `app/`.
+3. `modules/<m>/domain/` Dart thuần (chỉ `core/`, `meta`, barrel module khác theo đồ thị). `data/` không dùng widget.
+4. Lỗi: `data/` bọc lời gọi bằng `guardNative` / `guardApi` (`shared/error/failure_mapper.dart`) → `Result<T>` (`Ok` / `Err`, `core/result/`). Cubit và UI **không** `try/catch` exception từ data; UI hiện lỗi bằng `failure.message(context)`.
+5. `Failure` là `sealed`: thêm loại mới phải xử lý ở mọi `switch` (gồm `shared/error/failure_message.dart`). Không đưa câu thông báo người dùng vào `Failure`.
+6. State: mặc định **Cubit**; dùng **Bloc** khi cần transformer cho event (debounce, droppable, restartable, sequential). Chọn `sealed` viết tay hay freezed theo mục "freezed hay viết tay" bên dưới. Thư mục giữ tên `bloc/` (build.yaml chỉ sinh freezed ở `bloc/`, `models/`, `entities/`).
+7. DI: annotation injectable. Cubit theo màn → `@injectable`, cấp ở `app/router`; dùng chung toàn app → `@lazySingleton`. Đổi annotation → tự chạy build_runner (mục "Sinh code").
+8. Trạng thái nghiệp vụ dùng chung (vd kết nối xe) → `Stream` trong interface domain của module sở hữu; Cubit từng màn tự nghe.
+
+## freezed hay viết tay
+
+| Dùng **freezed** khi | Dùng **`sealed` viết tay** khi |
+| --- | --- |
+| State nhiều field, cập nhật từng phần bằng `copyWith` (form, list + lọc + phân trang) | **Event của Bloc** (chỉ gửi vào rồi xử lý, không cần `==` / `copyWith`) |
+| Cần `copyWith` đặt field về `null` | State ít trường hợp, ít field, không cần `copyWith` (`Loading` / `Loaded` / `Error`) |
+| Có field `List` / `Map` cần so sánh theo nội dung | Class 1–2 field, không so sánh (vd `ConnectionStatus`) |
+| Union ≥ 3 trường hợp, mỗi trường hợp nhiều field | |
+| DTO đọc/ghi JSON (`@freezed` + `@JsonSerializable`) | |
+
+- Class freezed **phải** nằm trong thư mục `build.yaml` cho phép: `lib/**/bloc/**`, `lib/**/models/**`, `lib/**/entities/**`. Nằm chỗ khác → không sinh file.
+- Cú pháp freezed 4: `@freezed sealed class X with _$X { const factory X.a(...) = A; }` (union) hoặc `@freezed abstract class X with _$X { const factory X(...) = _X; }` (1 trường hợp); thêm `part 'x.freezed.dart';` (+ `part 'x.g.dart';` nếu có JSON).
+- Không nâng `freezed` / `freezed_annotation` để sửa lỗi sinh code (đang ghim, xem "Không được").
+
+## Sinh code: tự chạy, không cần hỏi
+
+Agent **tự chạy** lệnh sinh code ngay sau khi sửa (không đợi người dùng bảo), rồi mới chạy analyze / test:
+
+| Vừa sửa | Tự chạy |
+| --- | --- |
+| Thêm / sửa / xoá `@freezed`, `@JsonSerializable`, `@injectable`, `@lazySingleton`, `@singleton`, `@module`, `@preResolve`, bảng Drift, hoặc đổi `part '….freezed.dart'` / `'….g.dart'` | `dart run build_runner build -d` |
+| File `lib/l10n/*.arb` | `flutter gen-l10n` |
+| `packages/vehicle_link/pigeons/*.dart` | `cd packages/vehicle_link && dart run pigeon --input pigeons/vehicle_link_api.dart` |
+
+- Lỗi build_runner lạ / sinh sai → `dart run build_runner clean` rồi `build -d` lại; vẫn lỗi → dừng, báo log (không nâng phiên bản thư viện).
+- Không chạy được lệnh (môi trường không có Flutter/Dart) → nói rõ trong báo cáo "chưa chạy build_runner", liệt kê file cần sinh.
+- File sinh ra (`*.freezed.dart`, `*.g.dart`, `injection.config.dart`, `lib/l10n/gen/`) được commit cùng thay đổi.
 
 ## Quy ước UI
 
 - Không viết chuỗi cứng: thêm key vào **cả** `lib/l10n/app_en.arb` (template) và `app_vi.arb`, dùng `context.lang.<key>`.
 - Màu: `ColorScheme` + `AppColors` (ThemeExtension). Không mã màu cứng trong widget.
+- Extension dùng chung: chỉ import `shared/extensions/extensions.dart` (gom `context.lang`, `context.appColors`, `context.windowSize`). Extension mới → file trong `shared/extensions/` + `export` vào `extensions.dart`.
+- Khoảng cách: khoảng đều trong Column/Row → tham số `spacing:`; khoảng lẻ → `const SizedBox(height: …)`; lề → `Padding` (không dùng `Container` chỉ để có margin). **Không** viết extension kiểu `.paddingAll()`, `.marginOnly()`, `12.sizeHeight` (không `const` được, giấu cây widget). Giá trị **theo design spec** (`docs/05_design_spec.md`: `AppSpacing` + số đo từng component, vd StatCard cách 10, chấm–chữ 6); spec không ghi / không có bản local → thang 4 / 8 / 12 / 16 / 20 / 24 / 40.
 - Icon: `AppIcon(AppIcons.x)`; icon mới thêm SVG vào `assets/icons/` + hằng số trong `AppIcons`.
 - Responsive theo độ rộng cửa sổ (600 / 840), không theo loại thiết bị; khung điều hướng là `AdaptiveScaffold`.
-- Route khai báo trong `lib/app/router/`, tên route ở `app_routes.dart`.
+- Route ghép trong `lib/app/router/app_router.dart`; đường dẫn ở `shared/navigation/route_paths.dart` (`RoutePaths`) để feature điều hướng mà không import `app/`.
 - Thiết kế: `docs/05_design_spec.md` nếu có (số đo, trạng thái, hành vi). Biểu đồ luôn có giá trị + đơn vị.
 
 ## Quy ước code
@@ -68,7 +104,7 @@ docs/          tài liệu cá nhân, chỉ có ở máy local – KHÔNG có tr
 
 1. `flutter analyze` không còn lỗi/cảnh báo mới (và trong `packages/vehicle_link` nếu có sửa).
 2. Test liên quan xanh; logic mới có test (domain, Cubit bằng `bloc_test`, repository).
-3. Đổi annotation → đã chạy build_runner; đổi ARB → đủ cả vi và en.
+3. Đổi annotation → đã **tự chạy** build_runner và không còn lỗi; đổi ARB → đủ cả vi và en, đã chạy `flutter gen-l10n`.
 4. Có thư mục `docs/` (local) → cập nhật doc liên quan: plugin → `docs/07_plugin_pigeon.md`; giao diện → `docs/05_design_spec.md`. Không có → bỏ qua.
 5. Báo lại: đã sửa file nào, đã chạy lệnh nào và kết quả, lệnh nào chưa chạy được (vd cần máy thật).
 
