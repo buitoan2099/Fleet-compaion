@@ -32,6 +32,7 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
             throw PigeonError(code: "NOT_SUPPORTED", message: "BLE chưa hỗ trợ", details: nil)
         }
         try await Task.sleep(nanoseconds: 600_000_000)
+        self.source?.disconnect()
         let sim = SimulatorSource()
         sim.connect(scenario: scenario)
         self.source = sim

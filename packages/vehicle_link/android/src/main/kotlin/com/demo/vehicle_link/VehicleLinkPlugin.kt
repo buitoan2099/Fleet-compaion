@@ -46,6 +46,7 @@ class VehicleLinkPlugin :
             throw FlutterError("NOT_SUPPORTED", "BLE chưa hỗ trợ", null)
         }
         delay(600.milliseconds)
+        this.source?.disconnect()
         val sim = SimulatorSource().apply { connect(scenario) }
         this.source = sim
         notifyConnection(true, null)
