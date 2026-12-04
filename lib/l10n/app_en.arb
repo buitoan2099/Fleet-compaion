@@ -150,6 +150,14 @@
       }
     }
   },
+  "vehicleVin": "VIN {vin}",
+  "@vehicleVin": {
+    "placeholders": {
+      "vin": {
+        "type": "String"
+      }
+    }
+  },
   "vehicleDisconnected": "Disconnected",
   "vehicleConnectFailed": "Connection failed",
   "vehicleBluetoothOff": "Bluetooth is off",
@@ -435,5 +443,14 @@
       }
     }
   },
-  "settingsVersion": "Version"
+  "settingsVersion": "Version",
+  "dashboardUpdatedAt": "Updated {time}",
+  "@dashboardUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardPollingNote": "Telemetry is polled every second (temporary). It will be streamed in a later version."
 }

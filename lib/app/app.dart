@@ -1,10 +1,10 @@
-import 'package:fleet_companion/app/bloc/app_cubit.dart';
-import 'package:fleet_companion/app/bloc/app_state.dart';
 import 'package:fleet_companion/app/di/injection.dart';
-import 'package:fleet_companion/core/extensions/lang_extension.dart';
 import 'package:fleet_companion/app/router/app_router.dart';
-import 'package:fleet_companion/core/theme/app_theme.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
+import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
+import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
+import 'package:fleet_companion/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

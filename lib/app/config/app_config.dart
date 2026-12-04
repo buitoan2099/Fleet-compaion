@@ -1,8 +1,7 @@
-enum Flavor {dev, prod}
+enum Flavor { dev, prod }
 
-class AppConfig{
-
-  const AppConfig({required this.flavor, required this.apiBaseUrl, });
+class AppConfig {
+  const AppConfig({required this.flavor, required this.apiBaseUrl});
   final Flavor flavor;
   final String apiBaseUrl;
 

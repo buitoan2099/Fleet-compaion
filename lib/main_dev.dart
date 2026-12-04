@@ -1,7 +1,7 @@
 import 'dart:io';
 
+import 'package:fleet_companion/app/bootstrap.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
-import 'package:fleet_companion/bootstrap.dart';
 
 /// Chạy trên máy thật: flutter run --dart-define=API_URL=http://192.168.x.x:8081
 const _apiOverride = String.fromEnvironment('API_URL');

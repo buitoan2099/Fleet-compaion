@@ -1,24 +1,35 @@
-import 'package:fleet_companion/app/router/app_routes.dart';
-import 'package:fleet_companion/core/ui/adaptive_scaffold.dart';
+import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/features/alerts/presentation/pages/alerts_page.dart';
+import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import 'package:fleet_companion/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fleet_companion/features/history/presentation/pages/history_page.dart';
 import 'package:fleet_companion/features/settings/presentation/pages/settings_page.dart';
 import 'package:fleet_companion/features/trip/presentation/pages/trip_page.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:fleet_companion/shared/navigation/route_paths.dart';
+import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 GoRouter createRouter() => GoRouter(
-  initialLocation: AppRoutes.dashboard,
+  initialLocation: RoutePaths.dashboard,
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AdaptiveScaffold(shell: shell),
       branches: [
-        _branch(AppRoutes.dashboard, const DashboardPage()),
-        _branch(AppRoutes.trip, const TripPage()),
-        _branch(AppRoutes.alerts, const AlertsPage()),
-        _branch(AppRoutes.history, const HistoryPage()),
-        _branch(AppRoutes.settings, const SettingsPage()),
+        // Cubit tạo ở lớp app (biết DI); feature chỉ đọc qua context.
+        // indexedStack giữ nhánh sống → Cubit và kết nối xe không mất khi đổi tab.
+        _branch(
+          RoutePaths.dashboard,
+          BlocProvider(
+            create: (_) => getIt<DashboardCubit>(),
+            child: const DashboardPage(),
+          ),
+        ),
+        _branch(RoutePaths.trip, const TripPage()),
+        _branch(RoutePaths.alerts, const AlertsPage()),
+        _branch(RoutePaths.history, const HistoryPage()),
+        _branch(RoutePaths.settings, const SettingsPage()),
       ],
     ),
   ],

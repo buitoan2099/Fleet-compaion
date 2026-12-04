@@ -303,6 +303,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String vehicleVin(String vin) {
+    return 'VIN $vin';
+  }
+
+  @override
   String get vehicleDisconnected => 'Mất kết nối';
 
   @override
@@ -689,4 +694,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Phiên bản';
+
+  @override
+  String dashboardUpdatedAt(String time) {
+    return 'Cập nhật lúc $time';
+  }
+
+  @override
+  String get dashboardPollingNote =>
+      'Đang đọc dữ liệu mỗi giây (bản tạm). Bản sau sẽ nhận dữ liệu trực tiếp từ xe.';
 }

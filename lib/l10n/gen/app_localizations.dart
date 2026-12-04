@@ -620,6 +620,12 @@ abstract class AppLocalizations {
   /// **'Connected · {source}'**
   String vehicleConnectedVia(String source);
 
+  /// No description provided for @vehicleVin.
+  ///
+  /// In en, this message translates to:
+  /// **'VIN {vin}'**
+  String vehicleVin(String vin);
+
   /// No description provided for @vehicleDisconnected.
   ///
   /// In en, this message translates to:
@@ -1171,6 +1177,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get settingsVersion;
+
+  /// No description provided for @dashboardUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String dashboardUpdatedAt(String time);
+
+  /// No description provided for @dashboardPollingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Telemetry is polled every second (temporary). It will be streamed in a later version.'**
+  String get dashboardPollingNote;
 }
 
 class _AppLocalizationsDelegate

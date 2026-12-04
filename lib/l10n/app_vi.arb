@@ -87,6 +87,7 @@
   "vehicleConnecting": "Đang kết nối…",
   "vehicleDisconnect": "Ngắt kết nối",
   "vehicleConnectedVia": "Đã kết nối · {source}",
+  "vehicleVin": "VIN {vin}",
   "vehicleDisconnected": "Mất kết nối",
   "vehicleConnectFailed": "Lỗi kết nối",
   "vehicleBluetoothOff": "Bluetooth đang tắt",
@@ -178,5 +179,7 @@
   "settingsVehicleSource": "Nguồn dữ liệu xe",
   "settingsTelemetryInterval": "Tần suất telemetry",
   "telemetryIntervalMs": "{ms} ms",
-  "settingsVersion": "Phiên bản"
+  "settingsVersion": "Phiên bản",
+  "dashboardUpdatedAt": "Cập nhật lúc {time}",
+  "dashboardPollingNote": "Đang đọc dữ liệu mỗi giây (bản tạm). Bản sau sẽ nhận dữ liệu trực tiếp từ xe."
 }

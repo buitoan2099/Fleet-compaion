@@ -1,16 +1,29 @@
-import 'package:fleet_companion/core/extensions/lang_extension.dart';
-import 'package:fleet_companion/core/ui/base/app_assets.dart';
-import 'package:fleet_companion/core/ui/coming_soon_page.dart';
+import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
+import 'package:fleet_companion/features/dashboard/presentation/widgets/connect_view.dart';
+import 'package:fleet_companion/features/dashboard/presentation/widgets/live_view.dart';
+import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// Bảng điều khiển (bản tạm). [DashboardCubit] được cấp ở router (lớp app),
+/// để feature không phải import DI.
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ComingSoonPage(
-      icon: AppIcons.gauge,
-      title: context.lang.navDashboard,
+    return Scaffold(
+      appBar: AppBar(title: Text(context.lang.navDashboard)),
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<DashboardCubit, DashboardState>(
+          builder: (context, state) => switch (state) {
+            DashboardDisconnected() ||
+            DashboardConnecting() => ConnectView(state: state),
+            DashboardConnected() => LiveView(state: state),
+          },
+        ),
+      ),
     );
   }
 }

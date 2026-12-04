@@ -304,6 +304,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String vehicleVin(String vin) {
+    return 'VIN $vin';
+  }
+
+  @override
   String get vehicleDisconnected => 'Disconnected';
 
   @override
@@ -695,4 +700,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Version';
+
+  @override
+  String dashboardUpdatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get dashboardPollingNote =>
+      'Telemetry is polled every second (temporary). It will be streamed in a later version.';
 }

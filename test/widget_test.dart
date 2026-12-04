@@ -1,29 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:fleet_companion/app/app.dart';
-import 'package:flutter/material.dart';
+import 'package:fleet_companion/app/config/app_config.dart';
+import 'package:fleet_companion/app/di/injection.dart';
+import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+class _MockVehicleRepository extends Mock implements VehicleRepository;
+
+/// Smoke test: DI thật + router + theme + l10n dựng được, mở vào Bảng điều khiển.
+/// Chỉ thay [VehicleRepository] bằng mock để không gọi xuống native.
 void main() {
-  testWidgets('Counter increments smoke test', (tester) async {
-    // Build our app and trigger a frame.
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await configureDependencies(
+      const AppConfig(flavor: Flavor.dev, apiBaseUrl: 'http://localhost'),
+    );
+    final repo = _MockVehicleRepository();
+    when(() => repo.connectionChanges).thenAnswer((_) => const Stream.empty());
+    getIt
+      ..unregister<VehicleRepository>()
+      ..registerSingleton<VehicleRepository>(repo);
+  });
+
+  tearDown(getIt.reset);
+
+  testWidgets('app starts on the dashboard, not connected', (tester) async {
     await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Dashboard'), findsWidgets); // tiêu đề + mục điều hướng
+    expect(find.text('Connect'), findsOneWidget);
   });
 }
