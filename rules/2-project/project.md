@@ -26,8 +26,8 @@ Flutter 3.47.6 · Dart 3.13.5 · BLoC/Cubit · get_it + injectable · go_router 
 lib/app/       lắp ráp: bootstrap, DI, router, config flavor (import được mọi thứ, không ai import app/)
 lib/features/<f>/presentation/   MÀN HÌNH: page, widget, Cubit/Bloc (bloc/)
 lib/modules/<m>/                 NGHIỆP VỤ: domain/, data/, barrel <m>.dart (API công khai)
-lib/shared/    hạ tầng có Flutter: error (failure_mapper, failure_message), extensions, navigation, preferences (AppCubit: theme + ngôn ngữ), storage, theme, ui
-lib/core/      Dart thuần: result/ (Result, Ok, Err, Unit, Failure)
+lib/shared/    hạ tầng có Flutter: error (failure_mapper, failure_message), extensions, navigation, network (Dio, interceptor, TokenProvider), preferences (AppCubit: theme + ngôn ngữ), storage (SharedPreferences, SecureStore), theme, ui
+lib/core/      Dart thuần: result/ (Result, Ok, Err, Unit, Failure), validation/ (PhoneValidator), datetime/ (khi cần)
 lib/l10n/      ARB + gen
 packages/vehicle_link/   plugin native – rule riêng: rules/3-modules/vehicle_link.md
 mock_server/   Dart shelf
@@ -41,7 +41,7 @@ Chi tiết: **`rules/2-project/architecture.md`** – đọc trước khi tạo 
 1. Năm loại: `app/` (lắp ráp) · `features/` (mọi màn hình) · `modules/` (nghiệp vụ, không UI) · `shared/` (hạ tầng có Flutter) · `core/` (Dart thuần).
 2. Feature chỉ import `core/`, `shared/`, barrel `modules/<m>/<m>.dart`. Không import feature khác, `data/`, `app/`.
 3. `modules/<m>/domain/` Dart thuần (chỉ `core/`, `meta`, barrel module khác theo đồ thị). `data/` không dùng widget.
-4. Lỗi: `data/` bọc lời gọi bằng `guardNative` / `guardApi` (`shared/error/failure_mapper.dart`) → `Result<T>` (`Ok` / `Err`, `core/result/`). Cubit và UI **không** `try/catch` exception từ data; UI hiện lỗi bằng `failure.message(context)`.
+4. Lỗi: `data/` bọc lời gọi bằng `guardNative` / `guardApi` (`shared/error/failure_mapper.dart`) → `Result<T>` (`Ok` / `Err`, `core/result/`). Cubit và UI **không** `try/catch` exception từ data; UI hiện lỗi bằng `failure.message(context)`. Không thêm interceptor / exception lỗi riêng (`ApiException`…) – một mô hình lỗi duy nhất là `Failure`. Không có interceptor tự gửi lại chung: request ghi dữ liệu chỉ gửi lại khi có idempotency key (hàng đợi đồng bộ).
 5. `Failure` là `sealed`: thêm loại mới phải xử lý ở mọi `switch` (gồm `shared/error/failure_message.dart`). Không đưa câu thông báo người dùng vào `Failure`.
 6. State: mặc định **Cubit**; dùng **Bloc** khi cần transformer cho event (debounce, droppable, restartable, sequential). Chọn `sealed` viết tay hay freezed theo mục "freezed hay viết tay" bên dưới. Thư mục giữ tên `bloc/` (build.yaml chỉ sinh freezed ở `bloc/`, `models/`, `entities/`).
 7. DI: annotation injectable. Cubit theo màn → `@injectable`, cấp ở `app/router`; dùng chung toàn app → `@lazySingleton`. Đổi annotation → tự chạy build_runner (mục "Sinh code").

@@ -9,8 +9,8 @@
 | Application Composition | `lib/app/`, `lib/main*.dart` | bootstrap, DI, router (ghép page + cấp Cubit), config flavor | mọi thứ. **Không ai import `app/`** (trừ `main*.dart`) |
 | Presentation Feature | `lib/features/<f>/presentation/` | page, widget, Cubit/Bloc, state của màn | `core/`, `shared/`, barrel `modules/<m>/<m>.dart`. **Không** feature khác, **không** `data/`, **không** `app/` |
 | Business Module | `lib/modules/<m>/` | `domain/` (entity, interface repository, stream trạng thái), `data/` (impl, mapper, datasource), barrel `<m>.dart` | xem mục 3 |
-| Shared Infrastructure | `lib/shared/` | error mapper, extensions, navigation (route path), preferences (`AppCubit`: theme + ngôn ngữ), storage, theme, ui; sau: network, database, notifications | Flutter, thư viện ngoài, `core/`. **Không** `modules/`, `features/`, `app/` |
-| Core Abstraction | `lib/core/` | `result/` (Result, Ok, Err, Unit, Failure); sau: interface hạ tầng Dart thuần (`TokenProvider`, `CrashReporter`…) – bản cài đặt ở `shared/` hoặc `modules/*/data` | **chỉ** `core/` + package Dart thuần (`meta`). Không Flutter, Dio, Drift, plugin |
+| Shared Infrastructure | `lib/shared/` | error mapper, extensions, navigation (route path), network (`DioClient`, `AuthInterceptor`, `LoggingInterceptor`, contract `TokenProvider` – module `auth` cài đặt); interface hạ tầng đặt ở `shared/<mảng>/contracts/`, preferences (`AppCubit`: theme + ngôn ngữ), storage (`KeyValueStore`, `SecureStore` – bí mật, key theo tiền tố module), theme, ui; sau: database, notifications | Flutter, thư viện ngoài, `core/`. **Không** `modules/`, `features/`, `app/` |
+| Core | `lib/core/` | `result/` (Result, Ok, Err, Unit, Failure), `validation/`, `datetime/` – xem mục 3a | **chỉ** `dart:*`, `meta`, `core/`. Không Flutter, Dio, Drift, plugin, `shared/`, `modules/`, `features/`, `app/` |
 
 `lib/l10n/` là tài nguyên dùng chung (coi như `shared/`). Không tạo thư mục trước khi xác định được nó thuộc loại nào và sở hữu dữ liệu gì.
 
@@ -34,6 +34,21 @@
 ```
 auth ← vehicle ← location ← trip ← alert · evidence ← sync
 ```
+
+## 3a. Core
+
+Chỉ chứa thứ **Dart thuần, không thuộc nghiệp vụ nào, dùng được ở nhiều nơi**. Thư mục được phép (kiểm tra trong `architecture_test.dart`):
+
+| Thư mục | Chứa | Quy tắc |
+| --- | --- | --- |
+| `result/` | `Result`, `Ok`, `Err`, `Unit`, `Failure` | `Failure` không chứa câu thông báo người dùng |
+| `validation/` | Validator định dạng dùng chung (vd `PhoneValidator`) | Regex **private** trong validator, nơi dùng gọi validator, không tự viết regex. Trả `bool` (hoặc `enum` mã lỗi khi cần phân biệt) – **không** trả câu thông báo; UI đổi sang chữ bằng `context.lang`. Không thay cho kiểm tra ở server |
+| `datetime/` | So sánh / khoảng thời gian / `DateRange` (tạo khi có nhu cầu) | Hàm cần "bây giờ" nhận `now` / clock từ ngoài, không gọi `DateTime.now()` bên trong (test được). Lưu và trao đổi bằng UTC; không tự đổi UTC ↔ local trong hàm dùng chung. Định dạng hiển thị theo locale thuộc presentation |
+
+- Định dạng thông dụng, có khả năng nhiều nơi dùng (số điện thoại, email…) → tách vào `core/validation/` ngay. Quy tắc riêng một nghiệp vụ (biển số xe, chính sách mật khẩu) → `modules/<m>/domain/`.
+- Không có `core/extensions/`, `core/utils/`: extension đặt ở `shared/extensions/` (hoặc trong module nếu gắn nghiệp vụ); hàm tiện ích đặt cạnh nơi dùng, ưu tiên `package:collection`.
+- Không đặt trong core: widget, `BuildContext`, l10n, Dio, Drift, secure storage, SharedPreferences, platform channel, entity / repository của module, interface hạ tầng (→ `shared/<mảng>/contracts/`).
+- Chỉ tạo file / thư mục khi có nơi dùng thật. Thêm thư mục mới vào core → sửa bảng trên + `allowedDirs` trong test.
 
 ## 4. Sở hữu dữ liệu
 

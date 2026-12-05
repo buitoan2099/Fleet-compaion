@@ -11,7 +11,7 @@ description: Giới thiệu project Fleet Companion cho người mới – đọ
 
 - **Chỉ đọc.** Không sửa file, không `pub get`, không build, không cài gì – trừ khi người dùng đồng ý ở bước 6.
 - Nguồn tin theo thứ tự tin cậy: **code** > `rules/` > `README.md` / `SETUP.md` > lịch sử git. `docs/` là ghi chú cá nhân, không có trên git – có thì được đọc thêm, **không** dựa vào.
-- Thấy chỗ mâu thuẫn (README ghi "Done" mà code chưa có, rule nói một đằng code làm một nẻo) → nêu ra, đừng giấu.
+- Thấy chỗ mâu thuẫn (README mô tả thứ code chưa có, rule nói một đằng code làm một nẻo) → nêu ra, đừng giấu.
 - Dẫn chứng bằng đường dẫn file (kèm dòng nếu cần), không dán nguyên file dài. Bản tổng quan ≤ ~150 dòng.
 
 ## 1. Đọc (song song)
@@ -43,7 +43,7 @@ Lệnh không có / không chạy được → ghi "chưa có" vào checklist, k
 ## 4. Trình bày tổng quan (theo đúng thứ tự)
 
 1. **Project là gì** – 2–3 câu + bảng 4 bài toán trọng tâm A–D (lấy từ README).
-2. **Đang ở đâu** – bảng trạng thái (README) đối chiếu với code thực tế + 5 commit gần nhất.
+2. **Đang ở đâu** – suy ra từ code thực tế (thư mục `features/`, `modules/`, plugin) + 5 commit gần nhất. README không ghi tiến độ.
 3. **Kiến trúc** – sơ đồ `app → features → core`, plugin native. Sau đó **lần theo một luồng thật**, mỗi bước kèm file:
    `features/dashboard` (`DashboardPage`, nút Kết nối) → `DashboardCubit.connect` → `VehicleRepository` (`modules/vehicle` domain, qua barrel `vehicle.dart`) → `VehicleRepositoryImpl` + `guardNative` (`modules/vehicle/data`, `shared/error`) → `VehicleLinkClient` → Pigeon `VehicleLinkHostApi` → `VehicleLinkPlugin.kt` / `.swift` → `SimulatorSource` → kết quả quay về dạng `Result` (`Ok` / `Err(Failure)`) → UI dịch lỗi bằng `failure.message(context)`.
    Nếu luồng này đã đổi trong code → lần theo luồng hiện tại, nói rõ.
@@ -68,7 +68,7 @@ Sau tổng quan, hỏi **một câu**: muốn đi sâu phần nào?
 | State + DI (Cubit, freezed, injectable) | `lib/features/dashboard/presentation/bloc/`, `lib/app/di/`, `lib/app/router/` |
 | UI, theme, l10n, responsive | `lib/shared/theme/`, `lib/shared/ui/`, `lib/l10n/` |
 | Test | `test/`, `packages/vehicle_link/test/` |
-| Lộ trình tiếp theo | bảng Status trong README |
+| Lộ trình tiếp theo | 4 bài toán A–D trong README, đối chiếu với phần code đã có |
 
 Giải thích bằng code thật (trích ngắn), nói *vì sao* thiết kế vậy, đánh đổi gì.
 

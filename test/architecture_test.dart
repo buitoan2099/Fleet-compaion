@@ -12,7 +12,7 @@ const _pkg = 'package:fleet_companion/';
 /// Đồ thị phụ thuộc giữa module nghiệp vụ: module → các module nó được dùng.
 /// Phải là đồ thị không vòng. Thứ tự dự kiến:
 /// auth ← vehicle ← location ← trip ← alert · evidence ← sync
-const Map<String, Set<String>> _moduleDeps = {'vehicle': {}};
+const Map<String, Set<String>> _moduleDeps = {'auth': {}, 'vehicle': {}};
 
 /// Ngoại lệ đã duyệt: (file nguồn, import đích) – để trống càng lâu càng tốt.
 const Set<(String, String)> _allowed = {};
@@ -97,13 +97,30 @@ void main() {
     expect(imports, isNotEmpty);
   });
 
-  test('core/ là Dart thuần: không Flutter, không thư viện hạ tầng, chỉ import core/', () {
+  test('core/ là Dart thuần: chỉ import dart:*, meta và core/', () {
     expectNone('core/ vi phạm', (i) {
       if (!i.from.startsWith('core/')) return false;
       final local = i.local;
       if (local != null) return !local.startsWith('core/');
-      return _isFlutterAny(i.target) || _isInfraPackage(i.target);
+      // Danh sách cho phép (không phải danh sách cấm): package mới vào core/
+      // phải được duyệt ở đây.
+      return !(i.target.startsWith('dart:') ||
+          i.target.startsWith('package:meta/'));
     });
+  });
+
+  test('core/ chỉ có các thư mục đã duyệt', () {
+    const allowedDirs = {'result', 'validation', 'datetime'};
+    final dirs = Directory('lib/core')
+        .listSync()
+        .whereType<Directory>()
+        .map((d) => d.path.replaceAll(r'\', '/').split('/').last)
+        .toSet();
+    expect(
+      dirs.difference(allowedDirs),
+      isEmpty,
+      reason: 'Thư mục mới trong core/ → duyệt và thêm vào rules trước',
+    );
   });
 
   test('shared/ không phụ thuộc modules/, features/, app/', () {
