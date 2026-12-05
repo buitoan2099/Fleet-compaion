@@ -14,23 +14,23 @@ Port 8081 is the app's default (`8080` is often taken by other local tools). Rea
 | iOS Simulator | `http://localhost:8081` |
 | Physical device (same Wi-Fi) | `http://<your-LAN-IP>:8081` – pass with `--dart-define=API_URL=…` |
 
-## Status
+## Endpoints
 
-Currently only a skeleton (`GET /`, `GET /echo/<message>`). Planned endpoints:
+Errors are `{"error": "<code>"}` JSON.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /auth/login` | Sign-in, returns a token |
-| `POST /trips` (idempotent by trip id), `GET /trips` | Trip sync |
-| `WS /telemetry` | Optional live telemetry |
-| `POST /uploads`, `HEAD /uploads/{id}`, `PATCH /uploads/{id}`, `POST /uploads/{id}/complete` | Resumable chunked evidence upload (tus-style), SHA-256 verification |
-| `POST /devices` | Store FCM tokens |
+| `GET /health` | Liveness |
+| `POST /auth/login` | `{phone, password}` → `{accessToken, refreshToken, expiresIn, user}`; `401 invalid_credentials` |
+| `POST /auth/refresh` | Rotates the refresh token. Reusing an old one → `401 refresh_token_reused` and revokes the whole session |
+| `POST /auth/logout` | Revokes the session of the given refresh token (`204`) |
+| `GET /me` | Requires `Authorization: Bearer <access>`; `401 unauthorized` when missing or expired |
 
-Planned fault-injection flags (environment variables) to test retry and resume logic: `FAIL_RATE`, `LATENCY_MS`, `DROP_AFTER_BYTES`, `ACK_LOSS`.
+Test accounts: `0901234567` / `123456`, `0912345678` / `123456`. State is in memory only – restarting the server signs everyone out.
 
-## Docker
+| Env var | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8081` | Listen port |
+| `ACCESS_TTL_SEC` | `300` | Access token lifetime (set e.g. `30` to exercise refresh) |
 
-```bash
-docker build . -t fleet-mock-server
-docker run -it -p 8081:8081 -e PORT=8081 fleet-mock-server
-```
+Tests call the handler in-process (no port): `dart test`.
