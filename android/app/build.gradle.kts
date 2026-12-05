@@ -53,4 +53,7 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // local_auth: Android ≤ 8 tự vẽ hộp thoại vân tay, cần Activity dùng Theme.AppCompat
+    // (styles.xml). Khai báo trực tiếp thay vì dựa vào bản kéo theo của androidx.biometric.
+    implementation("androidx.appcompat:appcompat:1.8.0")
 }

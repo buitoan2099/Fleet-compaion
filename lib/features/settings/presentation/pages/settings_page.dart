@@ -1,3 +1,4 @@
+import 'package:fleet_companion/features/settings/presentation/widgets/security_section.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
@@ -53,6 +54,8 @@ class SettingsPage extends StatelessWidget {
               onSelectionChanged: (v) =>
                   cubit.setLocale(v.first == 'system' ? null : Locale(v.first)),
             ),
+            const SizedBox(height: 24),
+            const SecuritySection(),
           ],
         ),
       ),

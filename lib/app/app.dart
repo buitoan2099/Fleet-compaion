@@ -1,6 +1,8 @@
 import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/app/router/app_router.dart';
+import 'package:fleet_companion/app/router/stream_listenable.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
+import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
@@ -17,7 +19,16 @@ class App extends StatefulWidget {
 }
 
 class _AppWidgetState extends State<App> {
-  final GoRouter _router = createRouter();
+  final AuthRepository _auth = getIt<AuthRepository>();
+  late final _refresh = StreamListenable(_auth.watchSession());
+  late final GoRouter _router = createRouter(_auth, _refresh);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _refresh.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

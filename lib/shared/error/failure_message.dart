@@ -21,6 +21,11 @@ extension FailureMessage on Failure {
       TimeoutFailure() => lang.errorTimeout,
       UnauthorizedFailure() => lang.errorUnauthorized,
       ServerFailure(:final statusCode) => lang.errorServer(statusCode),
+      BiometricFailure(:final reason) => switch (reason) {
+        BiometricFailureReason.unavailable => lang.authBiometricUnavailable,
+        BiometricFailureReason.notEnrolled => lang.authBiometricNotEnrolled,
+        BiometricFailureReason.lockedOut => lang.authBiometricLockedOut,
+      },
       // Liệt kê đủ để sealed kiểm tra; thêm loại Failure mới → chỗ này báo lỗi biên dịch.
       NativeFailure() ||
       RequestFailure() ||

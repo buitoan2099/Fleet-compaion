@@ -210,6 +210,57 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authSignOutConfirm => 'Đăng xuất khỏi thiết bị này?';
 
   @override
+  String get authSignIn => 'Đăng nhập';
+
+  @override
+  String authSignInWith(String method) {
+    return 'Đăng nhập bằng $method';
+  }
+
+  @override
+  String get authBiometricFace => 'Face ID';
+
+  @override
+  String get authBiometricFingerprint => 'vân tay';
+
+  @override
+  String authHello(String name) {
+    return 'Xin chào, $name';
+  }
+
+  @override
+  String get authOtherAccount => 'Đăng nhập tài khoản khác';
+
+  @override
+  String get authForgotPasswordUnavailable => 'Chưa hỗ trợ đặt lại mật khẩu';
+
+  @override
+  String get authBiometricUnavailable =>
+      'Thiết bị không hỗ trợ đăng nhập bằng sinh trắc học';
+
+  @override
+  String get authBiometricNotEnrolled =>
+      'Hãy cài đặt Face ID hoặc vân tay trong cài đặt máy trước';
+
+  @override
+  String get authBiometricLockedOut =>
+      'Thử sai quá nhiều lần. Hãy đăng nhập bằng mật khẩu';
+
+  @override
+  String get authBiometricEnableReason =>
+      'Xác thực để bật đăng nhập bằng sinh trắc học';
+
+  @override
+  String get authBiometricToggleHint => 'Cần quét để bật. Tự tắt khi đăng xuất';
+
+  @override
+  String get authSignOutBody =>
+      'Lần sau cần nhập mật khẩu và đăng nhập bằng sinh trắc học sẽ bị tắt.';
+
+  @override
+  String get settingsSecurity => 'Bảo mật';
+
+  @override
   String get permissionTitle => 'Cho phép truy cập vị trí';
 
   @override

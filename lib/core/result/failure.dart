@@ -141,6 +141,29 @@ final class StorageFailure extends Failure {
   String toString() => 'StorageFailure($detail)';
 }
 
+// ---- Sinh trắc học ----
+
+/// Lý do không xác thực được bằng sinh trắc học (người dùng huỷ → [CancelledFailure]).
+enum BiometricFailureReason {
+  /// Máy không có phần cứng / tạm thời không dùng được.
+  unavailable,
+
+  /// Máy chưa cài vân tay / khuôn mặt (hoặc chưa đặt mã khoá màn hình).
+  notEnrolled,
+
+  /// Sai quá nhiều lần, hệ điều hành tạm khoá sinh trắc học.
+  lockedOut,
+}
+
+final class BiometricFailure extends Failure {
+  const BiometricFailure(this.reason);
+
+  final BiometricFailureReason reason;
+
+  @override
+  String toString() => 'BiometricFailure($reason)';
+}
+
 // ---- Khác ----
 
 /// Lỗi chưa phân loại. Giữ lại error + stackTrace để ghi Crashlytics.

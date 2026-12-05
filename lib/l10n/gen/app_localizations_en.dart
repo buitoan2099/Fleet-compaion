@@ -210,6 +210,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignOutConfirm => 'Sign out of this device?';
 
   @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String authSignInWith(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String get authBiometricFace => 'Face ID';
+
+  @override
+  String get authBiometricFingerprint => 'fingerprint';
+
+  @override
+  String authHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get authOtherAccount => 'Sign in with another account';
+
+  @override
+  String get authForgotPasswordUnavailable =>
+      'Password reset isn\'t available yet';
+
+  @override
+  String get authBiometricUnavailable =>
+      'Biometric sign-in isn\'t available on this device';
+
+  @override
+  String get authBiometricNotEnrolled =>
+      'Set up Face ID or fingerprint in your device settings first';
+
+  @override
+  String get authBiometricLockedOut =>
+      'Too many attempts. Sign in with your password';
+
+  @override
+  String get authBiometricEnableReason =>
+      'Confirm to turn on biometric sign-in';
+
+  @override
+  String get authBiometricToggleHint =>
+      'Scan to turn on. Turned off when you sign out';
+
+  @override
+  String get authSignOutBody =>
+      'You\'ll need your password next time, and biometric sign-in will be turned off.';
+
+  @override
+  String get settingsSecurity => 'Security';
+
+  @override
   String get permissionTitle => 'Allow location access';
 
   @override

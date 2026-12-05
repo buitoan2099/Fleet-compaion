@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:flutter/services.dart';
+import 'package:local_auth/local_auth.dart';
 
 /// "Dịch" exception của từng nguồn sang [Failure]. Chỉ dùng ở lớp **data**
 /// (repository impl / datasource) – domain và UI không import file này.
@@ -69,6 +70,37 @@ Failure failureFromPlatform(PlatformException e) {
 }
 
 // ============================================================================
+// Sinh trắc học (local_auth)
+// ============================================================================
+
+/// Người dùng / hệ thống huỷ, hoặc người dùng chọn "dùng mật khẩu" trên hộp
+/// thoại hệ điều hành → [CancelledFailure] (UI không báo lỗi, ở lại ô mật khẩu);
+/// lỗi cần báo → [BiometricFailure] theo lý do.
+/// Liệt kê đủ mã (không dùng `_`): plugin thêm mã mới → báo lỗi biên dịch.
+Failure failureFromLocalAuth(LocalAuthExceptionCode code) => switch (code) {
+  LocalAuthExceptionCode.userCanceled ||
+  LocalAuthExceptionCode.systemCanceled ||
+  LocalAuthExceptionCode.timeout ||
+  LocalAuthExceptionCode.authInProgress ||
+  LocalAuthExceptionCode.userRequestedFallback => const CancelledFailure(),
+  LocalAuthExceptionCode.noBiometricsEnrolled ||
+  LocalAuthExceptionCode.noCredentialsSet => const BiometricFailure(
+    BiometricFailureReason.notEnrolled,
+  ),
+  LocalAuthExceptionCode.temporaryLockout ||
+  LocalAuthExceptionCode.biometricLockout => const BiometricFailure(
+    BiometricFailureReason.lockedOut,
+  ),
+  LocalAuthExceptionCode.uiUnavailable ||
+  LocalAuthExceptionCode.noBiometricHardware ||
+  LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable ||
+  LocalAuthExceptionCode.deviceError ||
+  LocalAuthExceptionCode.unknownError => const BiometricFailure(
+    BiometricFailureReason.unavailable,
+  ),
+};
+
+// ============================================================================
 // Bọc lời gọi
 // ============================================================================
 
@@ -91,5 +123,26 @@ Future<Result<T>> guardNative<T>(Future<T> Function() call) async {
     return Ok(await call());
   } on PlatformException catch (e) {
     return Err(failureFromPlatform(e));
+  }
+}
+
+/// Gọi `local_auth`, đổi [LocalAuthException] (và [PlatformException] lọt ra
+/// từ plugin) sang [Failure].
+Future<Result<T>> guardBiometric<T>(Future<T> Function() call) async {
+  try {
+    return Ok(await call());
+  } on LocalAuthException catch (e) {
+    return Err(failureFromLocalAuth(e.code));
+  } on PlatformException catch (e) {
+    return Err(failureFromPlatform(e));
+  }
+}
+
+/// Ghi Keychain / Keystore, đổi [PlatformException] sang [StorageFailure].
+Future<Result<T>> guardStorage<T>(Future<T> Function() call) async {
+  try {
+    return Ok(await call());
+  } on PlatformException catch (e) {
+    return Err(StorageFailure(e.code));
   }
 }

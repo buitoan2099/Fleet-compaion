@@ -79,6 +79,11 @@
 	<string>Fleet Companion connects to your vehicle's Bluetooth OBD device.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Fleet Companion detects harsh braking using motion sensors.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to sign in quickly.</string>
 	<key>UIBackgroundModes</key>

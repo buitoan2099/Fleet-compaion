@@ -1,6 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
+import 'package:fleet_companion/shared/network/clients/dio_client.dart';
+import 'package:fleet_companion/shared/network/contracts/token_provider.dart';
+import 'package:fleet_companion/shared/network/interceptors/auth_interceptor.dart';
+import 'package:fleet_companion/shared/network/interceptors/logging_interceptor.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vehicle_link/vehicle_link.dart';
 
@@ -10,14 +16,39 @@ abstract class RegisterModule {
   @preResolve
   Future<SharedPreferences> get prefs => SharedPreferences.getInstance();
 
+  /// Dio cho API nghiệp vụ: tự gắn token, gặp 401 thì làm mới rồi gửi lại.
+  /// Log chỉ ở dev, đặt sau cùng để thấy cả header Authorization (đã che).
   @lazySingleton
-  Dio dio(AppConfig config) => Dio(
-    BaseOptions(
-      baseUrl: config.apiBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 30),
+  Dio dio(
+    AppConfig config,
+    TokenProvider tokens,
+    @Named(DioClient.bareName) Dio bare,
+  ) => DioClient.create(
+    baseUrl: config.apiBaseUrl,
+    interceptors: [
+      AuthInterceptor(tokens, bare),
+      if (config.isDev) LoggingInterceptor(),
+    ],
+  );
+
+  /// Dio trần cho `/auth/*`, 1 số api ko cần token và để gửi lại request sau khi làm mới token.
+  @lazySingleton
+  @Named(DioClient.bareName)
+  Dio bareDio(AppConfig config) => DioClient.create(
+    baseUrl: config.apiBaseUrl,
+    interceptors: [if (config.isDev) LoggingInterceptor()],
+  );
+
+  /// Token chỉ trên máy
+  @lazySingleton
+  FlutterSecureStorage get secureStorage => const FlutterSecureStorage(
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
   );
+
+  @lazySingleton
+  LocalAuthentication get localAuth => LocalAuthentication();
 
   @lazySingleton
   VehicleLinkClient get vehicleLink => VehicleLinkClient();

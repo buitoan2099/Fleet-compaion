@@ -18,7 +18,10 @@ abstract final class AppIcons {
   static const clock = '$_p/clock.svg';
   static const close = '$_p/close.svg';
   static const cloudOff = '$_p/cloud_off.svg';
+  static const eye = '$_p/eye.svg';
+  static const eyeOff = '$_p/eye_off.svg';
   static const faceId = '$_p/face_id.svg';
+  static const fingerprint = '$_p/fingerprint.svg';
   static const fuel = '$_p/fuel.svg';
   static const gauge = '$_p/gauge.svg';
   static const geofence = '$_p/geofence.svg';

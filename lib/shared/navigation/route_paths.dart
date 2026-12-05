@@ -1,4 +1,7 @@
 abstract class RoutePaths {
+  /// Ngoài khung tab; router tự chuyển tới khi chưa đăng nhập.
+  static const login = '/login';
+
   static const dashboard = '/dashboard';
   static const trip = '/trip';
   static const alerts = '/alerts';

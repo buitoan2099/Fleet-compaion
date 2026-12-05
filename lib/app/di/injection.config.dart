@@ -17,18 +17,42 @@ import 'package:fleet_companion/features/connection/presentation/bloc/connection
     as _i133;
 import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart'
     as _i1009;
+import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart'
+    as _i927;
+import 'package:fleet_companion/features/settings/presentation/bloc/security_cubit.dart'
+    as _i702;
+import 'package:fleet_companion/modules/auth/auth.dart' as _i101;
+import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart'
+    as _i218;
+import 'package:fleet_companion/modules/auth/data/datasources/auth_token_provider.dart'
+    as _i370;
+import 'package:fleet_companion/modules/auth/data/datasources/biometric_auth.dart'
+    as _i915;
+import 'package:fleet_companion/modules/auth/data/datasources/token_refresher.dart'
+    as _i413;
+import 'package:fleet_companion/modules/auth/data/datasources/token_storage.dart'
+    as _i978;
+import 'package:fleet_companion/modules/auth/data/repositories/auth_repository_impl.dart'
+    as _i828;
+import 'package:fleet_companion/modules/auth/domain/repositories/auth_repository.dart'
+    as _i462;
 import 'package:fleet_companion/modules/vehicle/data/repositories/vehicle_repository_impl.dart'
     as _i980;
 import 'package:fleet_companion/modules/vehicle/domain/repositories/vehicle_repository.dart'
     as _i820;
 import 'package:fleet_companion/modules/vehicle/vehicle.dart' as _i625;
+import 'package:fleet_companion/shared/network/contracts/token_provider.dart'
+    as _i355;
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart'
     as _i610;
 import 'package:fleet_companion/shared/storage/app_prefs_store.dart' as _i301;
+import 'package:fleet_companion/shared/storage/secure_storage.dart' as _i358;
 import 'package:fleet_companion/shared/storage/shared_prefs_store.dart'
     as _i239;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:local_auth/local_auth.dart' as _i152;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:vehicle_link/vehicle_link.dart' as _i682;
 
@@ -44,15 +68,32 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.prefs,
       preResolve: true,
     );
+    gh.lazySingleton<_i558.FlutterSecureStorage>(
+      () => registerModule.secureStorage,
+    );
+    gh.lazySingleton<_i152.LocalAuthentication>(() => registerModule.localAuth);
     gh.lazySingleton<_i682.VehicleLinkClient>(() => registerModule.vehicleLink);
     gh.lazySingleton<_i239.KeyValueStore>(
       () => _i239.SharedPrefsStore(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i361.Dio>(
-      () => registerModule.dio(gh<_i333.AppConfig>()),
+      () => registerModule.bareDio(gh<_i333.AppConfig>()),
+      instanceName: 'bareDio',
+    );
+    gh.lazySingleton<_i358.SecureStore>(
+      () => _i358.FlutterSecureStore(
+        gh<_i558.FlutterSecureStorage>(),
+        gh<_i239.KeyValueStore>(),
+      ),
+    );
+    gh.lazySingleton<_i218.AuthApi>(
+      () => _i218.AuthApi(gh<_i361.Dio>(instanceName: 'bareDio')),
     );
     gh.lazySingleton<_i820.VehicleRepository>(
       () => _i980.VehicleRepositoryImpl(gh<_i682.VehicleLinkClient>()),
+    );
+    gh.lazySingleton<_i915.BiometricAuth>(
+      () => _i915.BiometricAuth(gh<_i152.LocalAuthentication>()),
     );
     gh.lazySingleton<_i301.AppPrefsStore>(
       () => _i301.AppPrefsStore(gh<_i239.KeyValueStore>()),
@@ -65,6 +106,40 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1009.DashboardCubit>(
       () => _i1009.DashboardCubit(gh<_i625.VehicleRepository>()),
+    );
+    gh.lazySingleton<_i978.TokenStorage>(
+      () => _i978.TokenStorage(gh<_i358.SecureStore>()),
+    );
+    gh.lazySingleton<_i413.TokenRefresher>(
+      () => _i413.TokenRefresher(gh<_i218.AuthApi>(), gh<_i978.TokenStorage>()),
+      dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i462.AuthRepository>(
+      () => _i828.AuthRepositoryImpl(
+        gh<_i218.AuthApi>(),
+        gh<_i978.TokenStorage>(),
+        gh<_i915.BiometricAuth>(),
+        gh<_i413.TokenRefresher>(),
+      ),
+    );
+    gh.lazySingleton<_i355.TokenProvider>(
+      () => _i370.AuthTokenProvider(
+        gh<_i978.TokenStorage>(),
+        gh<_i413.TokenRefresher>(),
+      ),
+    );
+    gh.factory<_i927.LoginCubit>(
+      () => _i927.LoginCubit(gh<_i101.AuthRepository>()),
+    );
+    gh.factory<_i702.SecurityCubit>(
+      () => _i702.SecurityCubit(gh<_i101.AuthRepository>()),
+    );
+    gh.lazySingleton<_i361.Dio>(
+      () => registerModule.dio(
+        gh<_i333.AppConfig>(),
+        gh<_i355.TokenProvider>(),
+        gh<_i361.Dio>(instanceName: 'bareDio'),
+      ),
     );
     return this;
   }

@@ -5,17 +5,36 @@ import 'package:fleet_companion/features/connection/presentation/pages/connectio
 import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import 'package:fleet_companion/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fleet_companion/features/history/presentation/pages/history_page.dart';
+import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart';
+import 'package:fleet_companion/features/login/presentation/pages/login_page.dart';
+import 'package:fleet_companion/features/settings/presentation/bloc/security_cubit.dart';
 import 'package:fleet_companion/features/settings/presentation/pages/settings_page.dart';
 import 'package:fleet_companion/features/trip/presentation/pages/trip_page.dart';
+import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-GoRouter createRouter() => GoRouter(
+/// [auth] quyết định vào app hay về màn đăng nhập; [refresh] báo router chạy
+/// lại `redirect` khi phiên đổi (đăng nhập, đăng xuất, phiên hết hạn).
+GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
   initialLocation: RoutePaths.dashboard,
+  refreshListenable: refresh,
+  redirect: (context, state) {
+    final atLogin = state.matchedLocation == RoutePaths.login;
+    if (auth.session is! AuthSignedIn) return atLogin ? null : RoutePaths.login;
+    return atLogin ? RoutePaths.dashboard : null;
+  },
   routes: [
+    GoRoute(
+      path: RoutePaths.login,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<LoginCubit>(),
+        child: const LoginPage(),
+      ),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AdaptiveScaffold(shell: shell),
       branches: [
@@ -31,7 +50,13 @@ GoRouter createRouter() => GoRouter(
         _branch(RoutePaths.trip, const TripPage()),
         _branch(RoutePaths.alerts, const AlertsPage()),
         _branch(RoutePaths.history, const HistoryPage()),
-        _branch(RoutePaths.settings, const SettingsPage()),
+        _branch(
+          RoutePaths.settings,
+          BlocProvider(
+            create: (_) => getIt<SecurityCubit>(),
+            child: const SettingsPage(),
+          ),
+        ),
       ],
     ),
     // Ngoài khung tab: màn tác vụ (làm xong rồi quay về), nằm trên navigator

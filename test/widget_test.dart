@@ -1,6 +1,7 @@
 import 'package:fleet_companion/app/app.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
+import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -8,9 +9,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockVehicleRepository extends Mock implements VehicleRepository;
 
-/// Smoke test: DI thật + router + theme + l10n dựng được, mở vào Bảng điều khiển.
-/// Chỉ thay [VehicleRepository] bằng mock để không gọi xuống native.
+class _MockAuthRepository extends Mock implements AuthRepository;
+
+const _user = AuthUser(id: 'u1', phone: '0901234567', name: 'An');
+
+/// Smoke test: DI thật + router + theme + l10n dựng được.
+/// Chỉ thay [VehicleRepository], [AuthRepository] bằng mock (không gọi native,
+/// không gọi mạng).
 void main() {
+  late _MockAuthRepository auth;
+
+  void sessionIs(AuthSession session) {
+    when(() => auth.session).thenReturn(session);
+    when(auth.watchSession).thenAnswer((_) => Stream.value(session));
+  }
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await configureDependencies(
@@ -22,18 +35,32 @@ void main() {
     when(
       repo.watchConnection,
     ).thenAnswer((_) => Stream.value(const VehicleConnection.disconnected()));
+    auth = _MockAuthRepository();
+    when(auth.availableBiometric).thenAnswer((_) async => null);
     getIt
       ..unregister<VehicleRepository>()
-      ..registerSingleton<VehicleRepository>(repo);
+      ..registerSingleton<VehicleRepository>(repo)
+      ..unregister<AuthRepository>()
+      ..registerSingleton<AuthRepository>(auth);
   });
 
   tearDown(getIt.reset);
 
-  testWidgets('app starts on the dashboard, not connected', (tester) async {
+  testWidgets('signed in → dashboard, not connected', (tester) async {
+    sessionIs(const AuthSession.signedIn(user: _user));
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
 
     expect(find.text('Dashboard'), findsWidgets); // tiêu đề + mục điều hướng
     expect(find.text('Connect'), findsOneWidget);
+  });
+
+  testWidgets('signed out → login screen', (tester) async {
+    sessionIs(const AuthSession.signedOut());
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Dashboard'), findsNothing);
   });
 }

@@ -446,6 +446,90 @@ abstract class AppLocalizations {
   /// **'Sign out of this device?'**
   String get authSignOutConfirm;
 
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignIn;
+
+  /// No description provided for @authSignInWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {method}'**
+  String authSignInWith(String method);
+
+  /// No description provided for @authBiometricFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID'**
+  String get authBiometricFace;
+
+  /// No description provided for @authBiometricFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'fingerprint'**
+  String get authBiometricFingerprint;
+
+  /// No description provided for @authHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String authHello(String name);
+
+  /// No description provided for @authOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with another account'**
+  String get authOtherAccount;
+
+  /// No description provided for @authForgotPasswordUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset isn\'t available yet'**
+  String get authForgotPasswordUnavailable;
+
+  /// No description provided for @authBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric sign-in isn\'t available on this device'**
+  String get authBiometricUnavailable;
+
+  /// No description provided for @authBiometricNotEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Face ID or fingerprint in your device settings first'**
+  String get authBiometricNotEnrolled;
+
+  /// No description provided for @authBiometricLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Sign in with your password'**
+  String get authBiometricLockedOut;
+
+  /// No description provided for @authBiometricEnableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn on biometric sign-in'**
+  String get authBiometricEnableReason;
+
+  /// No description provided for @authBiometricToggleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to turn on. Turned off when you sign out'**
+  String get authBiometricToggleHint;
+
+  /// No description provided for @authSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need your password next time, and biometric sign-in will be turned off.'**
+  String get authSignOutBody;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecurity;
+
   /// No description provided for @permissionTitle.
   ///
   /// In en, this message translates to:
