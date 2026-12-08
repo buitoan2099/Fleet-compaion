@@ -3,7 +3,7 @@ import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:flutter/material.dart';
 
 /// Thẻ một chỉ số: nhãn + icon, giá trị + đơn vị, thanh tiến độ hoặc dòng phụ.
-/// Bản tạm của `StatCard` trong design spec.
+/// Thẻ số liệu, bản tạm của `StatCard`.
 class StatTile extends StatelessWidget {
   const StatTile({
     required this.label,
@@ -80,11 +80,19 @@ class StatTile extends StatelessWidget {
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: progress!.clamp(0, 1),
-                minHeight: 6,
-                backgroundColor: colors.surfaceHigh,
-                color: progressColor ?? colors.primary,
+              // Đổi giá trị trượt 300 ms thay vì nhảy (tắt khi giảm chuyển động).
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: progress!.clamp(0, 1).toDouble()),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                builder: (context, value, _) => LinearProgressIndicator(
+                  value: value,
+                  minHeight: 6,
+                  backgroundColor: colors.surfaceHigh,
+                  color: progressColor ?? colors.primary,
+                ),
               ),
             ),
           ] else if (caption != null) ...[

@@ -6,6 +6,7 @@
 /// context.lang.navDashboard;   // LangExtension
 /// context.appColors.primary;   // ThemeX
 /// context.windowSize;          // WindowSizeX
+/// context.withLoading(task);   // LoadingX – lớp loading toàn app
 /// ```
 ///
 /// Không có extension margin/padding/khoảng cách: dùng `spacing:` của
@@ -17,6 +18,7 @@
 library;
 
 export 'package:fleet_companion/shared/extensions/lang_extension.dart';
+export 'package:fleet_companion/shared/extensions/loading_extension.dart';
 export 'package:fleet_companion/shared/theme/app_theme.dart' show ThemeX;
 export 'package:fleet_companion/shared/ui/responsive/window_size.dart'
     show WindowSize, WindowSizeX;

@@ -7,6 +7,7 @@ import 'package:fleet_companion/shared/network/interceptors/logging_interceptor.
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vehicle_link/vehicle_link.dart';
 
@@ -15,6 +16,11 @@ abstract class RegisterModule {
   /// @preResolve: chờ Future xong rồi mới đăng ký, các class khác nhận thẳng SharedPreferences
   @preResolve
   Future<SharedPreferences> get prefs => SharedPreferences.getInstance();
+
+  /// Phiên bản app (Cài đặt › Phiên bản). Đọc một lần lúc khởi động – nhanh,
+  /// nằm trong lúc splash native còn hiện.
+  @preResolve
+  Future<PackageInfo> get packageInfo => PackageInfo.fromPlatform();
 
   /// Dio cho API nghiệp vụ: tự gắn token, gặp 401 thì làm mới rồi gửi lại.
   /// Log chỉ ở dev, đặt sau cùng để thấy cả header Authorization (đã che).

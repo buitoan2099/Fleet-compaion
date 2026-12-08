@@ -7,17 +7,23 @@ part of 'auth_tokens_dto.dart';
 // **************************************************************************
 
 _AuthTokensDto _$AuthTokensDtoFromJson(Map<String, dynamic> json) =>
-    _AuthTokensDto(
-      accessToken: json['access_token'] as String,
-      refreshToken: json['refresh_token'] as String,
-      expiresIn: (json['expires_in'] as num).toInt(),
-      user: UserDto.fromJson(json['user'] as Map<String, dynamic>),
-    );
+    $checkedCreate('_AuthTokensDto', json, ($checkedConvert) {
+      final val = _AuthTokensDto(
+        accessToken: $checkedConvert('accessToken', (v) => v as String),
+        refreshToken: $checkedConvert('refreshToken', (v) => v as String),
+        expiresIn: $checkedConvert('expiresIn', (v) => (v as num).toInt()),
+        user: $checkedConvert(
+          'user',
+          (v) => UserDto.fromJson(v as Map<String, dynamic>),
+        ),
+      );
+      return val;
+    });
 
 Map<String, dynamic> _$AuthTokensDtoToJson(_AuthTokensDto instance) =>
     <String, dynamic>{
-      'access_token': instance.accessToken,
-      'refresh_token': instance.refreshToken,
-      'expires_in': instance.expiresIn,
+      'accessToken': instance.accessToken,
+      'refreshToken': instance.refreshToken,
+      'expiresIn': instance.expiresIn,
       'user': instance.user.toJson(),
     };

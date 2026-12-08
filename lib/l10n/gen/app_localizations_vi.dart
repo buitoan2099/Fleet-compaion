@@ -55,6 +55,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonSave => 'Lưu';
 
   @override
+  String get splashSlow => 'Đang tải lâu hơn bình thường…';
+
+  @override
+  String get splashRetrying => 'Đang thử lại…';
+
+  @override
   String get commonLoading => 'Đang tải…';
 
   @override
@@ -90,6 +96,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get unitKmh => 'km/h';
+
+  @override
+  String get unitDtc => 'DTC';
 
   @override
   String get unitKm => 'km';
@@ -173,10 +182,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authTagline => 'Theo dõi xe và hành trình theo thời gian thực';
 
   @override
-  String get authPhoneHint => 'Số điện thoại';
+  String get authPhoneLabel => 'Số điện thoại';
 
   @override
-  String get authPasswordHint => 'Mật khẩu';
+  String get authPasswordLabel => 'Mật khẩu';
+
+  @override
+  String get authPhoneHint => 'VD: 0901234567';
+
+  @override
+  String get authPasswordHint => 'Nhập mật khẩu';
 
   @override
   String get authShowPassword => 'Hiện mật khẩu';
@@ -198,10 +213,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authBiometricReason => 'Xác thực để đăng nhập';
-
-  @override
-  String get authSecureNote =>
-      'Thông tin đăng nhập được lưu an toàn trên thiết bị';
 
   @override
   String get authSignOut => 'Đăng xuất';
@@ -737,6 +748,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsApp => 'Ứng dụng';
 
   @override
+  String get settingsVehicleSourceNone => 'Chưa kết nối';
+
+  @override
   String get settingsVehicleSource => 'Nguồn dữ liệu xe';
 
   @override
@@ -749,13 +763,4 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Phiên bản';
-
-  @override
-  String dashboardUpdatedAt(String time) {
-    return 'Cập nhật lúc $time';
-  }
-
-  @override
-  String get dashboardPollingNote =>
-      'Đang đọc dữ liệu mỗi giây (bản tạm). Bản sau sẽ nhận dữ liệu trực tiếp từ xe.';
 }

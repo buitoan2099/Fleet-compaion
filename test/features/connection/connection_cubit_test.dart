@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fleet_companion/core/result/result.dart';
-import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart';
+import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

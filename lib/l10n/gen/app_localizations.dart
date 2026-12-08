@@ -188,6 +188,18 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get commonSave;
 
+  /// No description provided for @splashSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking longer than usual…'**
+  String get splashSlow;
+
+  /// No description provided for @splashRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying…'**
+  String get splashRetrying;
+
   /// No description provided for @commonLoading.
   ///
   /// In en, this message translates to:
@@ -247,6 +259,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'km/h'**
   String get unitKmh;
+
+  /// No description provided for @unitDtc.
+  ///
+  /// In en, this message translates to:
+  /// **'DTC'**
+  String get unitDtc;
 
   /// No description provided for @unitKm.
   ///
@@ -374,16 +392,28 @@ abstract class AppLocalizations {
   /// **'Track your vehicle and trips in real time'**
   String get authTagline;
 
-  /// No description provided for @authPhoneHint.
+  /// No description provided for @authPhoneLabel.
   ///
   /// In en, this message translates to:
   /// **'Phone number'**
+  String get authPhoneLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0901234567'**
   String get authPhoneHint;
 
   /// No description provided for @authPasswordHint.
   ///
   /// In en, this message translates to:
-  /// **'Password'**
+  /// **'Enter your password'**
   String get authPasswordHint;
 
   /// No description provided for @authShowPassword.
@@ -427,12 +457,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm your identity to sign in'**
   String get authBiometricReason;
-
-  /// No description provided for @authSecureNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your sign-in is stored securely on this device'**
-  String get authSecureNote;
 
   /// No description provided for @authSignOut.
   ///
@@ -1244,6 +1268,12 @@ abstract class AppLocalizations {
   /// **'App'**
   String get settingsApp;
 
+  /// No description provided for @settingsVehicleSourceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get settingsVehicleSourceNone;
+
   /// No description provided for @settingsVehicleSource.
   ///
   /// In en, this message translates to:
@@ -1267,18 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get settingsVersion;
-
-  /// No description provided for @dashboardUpdatedAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Updated {time}'**
-  String dashboardUpdatedAt(String time);
-
-  /// No description provided for @dashboardPollingNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Telemetry is polled every second (temporary). It will be streamed in a later version.'**
-  String get dashboardPollingNote;
 }
 
 class _AppLocalizationsDelegate

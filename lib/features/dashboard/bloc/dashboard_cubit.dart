@@ -1,43 +1,40 @@
 import 'dart:async';
 
-import 'package:fleet_companion/core/result/result.dart';
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_state.dart';
+import 'package:fleet_companion/features/dashboard/bloc/dashboard_state.dart';
+import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:meta/meta.dart';
 
-export 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_state.dart';
+export 'package:fleet_companion/features/dashboard/bloc/dashboard_state.dart';
 
-/// Bảng điều khiển – **bản polling**: nghe trạng thái kết nối của
-/// [VehicleRepository]; khi connected thì đọc telemetry mỗi [pollInterval].
-/// Kết nối / ngắt nằm ở màn 03 (`ConnectionCubit`).
+/// Bảng điều khiển: nghe trạng thái kết nối và stream telemetry của
+/// [VehicleRepository] (native đẩy lên theo chu kỳ của nó, mặc định 200 ms).
+/// Kết nối ở màn Kết nối xe (`ConnectionCubit`); ngắt được cả ở đây.
 @injectable
 class DashboardCubit extends Cubit<DashboardState> {
-  DashboardCubit(VehicleRepository repository)
-    : this._(repository, const Duration(seconds: 1));
-
-  /// Cho test: đổi chu kỳ đọc để test chạy nhanh.
-  @visibleForTesting
-  DashboardCubit.withInterval(
-    VehicleRepository repository,
-    Duration pollInterval,
-  ) : this._(repository, pollInterval);
-
-  DashboardCubit._(this._repository, this.pollInterval)
+  DashboardCubit(this._repository, this._auth)
     : super(const DashboardState.disconnected()) {
     _connectionSub = _repository.watchConnection().listen(_onConnection);
+    _telemetrySub = _repository.watchTelemetry().listen(_onWatchTelemetry);
   }
 
   final VehicleRepository _repository;
-  final Duration pollInterval;
+  final AuthRepository _auth;
+
+  /// Tên gọi trong lời chào: từ cuối của họ tên ("Nguyễn Văn Toàn" → "Toàn"),
+  /// vì người Việt gọi nhau bằng tên. `null` khi chưa đăng nhập (router chặn
+  /// nên không xảy ra ở Bảng ĐK, nhưng UI vẫn xử lý).
+  /// Không đưa vào state: phiên không đổi khi đang ở Bảng ĐK (đăng xuất →
+  /// rời khung tab → Cubit bị huỷ).
+  String? get driverName => switch (_auth.session) {
+    AuthSignedIn(:final user) ||
+    AuthLocked(:final user) => user.name.trim().split(RegExp(r'\s+')).last,
+    _ => null,
+  };
 
   StreamSubscription<VehicleConnection>? _connectionSub;
-  Timer? _poller;
-
-  /// Đang chờ một lần đọc → bỏ qua nhịp timer kế tiếp, tránh chồng lời gọi
-  /// khi native trả chậm hơn [pollInterval].
-  bool _reading = false;
+  StreamSubscription<Telemetry>? _telemetrySub;
 
   void _onConnection(VehicleConnection connection) {
     if (isClosed) return;
@@ -45,12 +42,9 @@ class DashboardCubit extends Cubit<DashboardState> {
       case VehicleConnected(:final source, :final info):
         if (state is DashboardConnected) return; // đang đọc rồi
         emit(DashboardState.connected(source: source, info: info));
-        _startPolling();
       case VehicleConnecting():
-        _stopPolling();
         emit(const DashboardState.connecting());
       case VehicleDisconnected(:final lost):
-        _stopPolling();
         final s = state;
         if (lost && s is DashboardConnected) {
           emit(
@@ -67,44 +61,23 @@ class DashboardCubit extends Cubit<DashboardState> {
     }
   }
 
-  void _startPolling() {
-    _stopPolling();
-    unawaited(_read()); // đọc ngay, không đợi nhịp đầu
-    _poller = Timer.periodic(pollInterval, (_) => unawaited(_read()));
-  }
-
-  void _stopPolling() {
-    _poller?.cancel();
-    _poller = null;
-  }
-
-  Future<void> _read() async {
-    if (_reading) return;
-    _reading = true;
-    try {
-      final result = await _repository.readTelemetry();
-      final s = state;
-      if (isClosed || s is! DashboardConnected) return;
-
-      switch (result) {
-        case Ok(:final value):
-          emit(s.copyWith(telemetry: value, readFailure: null));
-        case Err(failure: NotConnectedFailure()):
-          // Chỉ repository ghi trạng thái kết nối: nó tự chuyển sang
-          // disconnected(lost) → _onConnection xử lý.
-          return;
-        case Err(:final failure):
-          // Lỗi tạm thời: giữ kết nối, hiện cảnh báo, nhịp sau đọc lại.
-          emit(s.copyWith(readFailure: failure));
-      }
-    } finally {
-      _reading = false;
+  void _onWatchTelemetry(Telemetry snapshot) {
+    if (isClosed) return;
+    if (state case final DashboardConnected s) {
+      emit(s.copyWith(telemetry: snapshot));
     }
+  }
+
+  /// Ngắt ngay từ Bảng ĐK. Repository đổi trạng thái trước khi gọi native →
+  /// [_onConnection] đưa màn về disconnected; lỗi native (nếu có) bỏ qua vì
+  /// phía Dart đã coi là ngắt (giống màn Kết nối xe).
+  Future<void> disconnect() async {
+    await _repository.disconnect();
   }
 
   @override
   Future<void> close() async {
-    _stopPolling();
+    await _telemetrySub?.cancel();
     await _connectionSub?.cancel();
     await super.close();
   }

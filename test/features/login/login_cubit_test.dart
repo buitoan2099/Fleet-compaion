@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fleet_companion/core/result/result.dart';
-import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart';
+import 'package:fleet_companion/features/login/bloc/login_cubit.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
+import 'package:fleet_companion/shared/loading/loading_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,9 +13,14 @@ const _an = AuthUser(id: 'u1', phone: '0901234567', name: 'An');
 
 void main() {
   late _MockAuth auth;
+  // Loading thật (không mock): kiểm được bật / tắt qua state của cubit.
+  late LoadingCubit loadingCubit;
+  late LoadingController loading;
 
   setUp(() {
     auth = _MockAuth();
+    loadingCubit = LoadingCubit();
+    loading = LoadingController(loadingCubit);
     when(() => auth.session).thenReturn(const AuthSession.signedOut());
     when(
       () => auth.login(
@@ -32,7 +39,7 @@ void main() {
         const AuthSession.locked(user: _an, kind: BiometricKind.fingerprint),
       );
 
-      final s = LoginCubit(auth).state;
+      final s = LoginCubit(auth, loading).state;
 
       expect(s.phone, _an.phone);
       expect(s.lockedUser, _an);
@@ -44,13 +51,16 @@ void main() {
         () => auth.session,
       ).thenReturn(const AuthSession.signedOut(reason: UnauthorizedFailure()));
 
-      expect(LoginCubit(auth).state.failure, isA<UnauthorizedFailure>());
+      expect(
+        LoginCubit(auth, loading).state.failure,
+        isA<UnauthorizedFailure>(),
+      );
     });
   });
 
   blocTest<LoginCubit, LoginState>(
     'ô trống → không gửi',
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) => c.submit(),
     expect: () => <LoginState>[],
     verify: (_) => verifyNever(
@@ -63,7 +73,7 @@ void main() {
 
   blocTest<LoginCubit, LoginState>(
     'SĐT sai định dạng → hiện lỗi, không gọi API; sửa SĐT → ẩn lỗi',
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) async {
       c
         ..phoneChanged('09012')
@@ -96,7 +106,7 @@ void main() {
         password: any(named: 'password'),
       ),
     ).thenAnswer((_) async => const Err(UnauthorizedFailure())),
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) async {
       c
         ..phoneChanged(_an.phone)
@@ -116,7 +126,7 @@ void main() {
 
   blocTest<LoginCubit, LoginState>(
     'bấm Đăng nhập 2 lần liên tiếp → chỉ gọi API 1 lần',
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) async {
       c
         ..phoneChanged(_an.phone)
@@ -137,7 +147,7 @@ void main() {
       when(() => auth.unlockWithBiometrics(reason: any(named: 'reason')))
           .thenAnswer((_) async => const Err(CancelledFailure()));
     },
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) => c.unlockWithBiometrics('r'),
     expect: () => [
       isA<LoginState>().having((s) => s.submitting, 'submitting', true),
@@ -152,9 +162,63 @@ void main() {
     setUp: () => when(
       () => auth.session,
     ).thenReturn(const AuthSession.locked(user: _an, kind: BiometricKind.face)),
-    build: () => LoginCubit(auth),
+    build: () => LoginCubit(auth, loading),
     act: (c) => c.useAnotherAccount(),
     expect: () => [const LoginState()],
     verify: (_) => verify(() => auth.logout()).called(1),
   );
+
+  group('loading toàn app', () {
+    tearDown(() => loadingCubit.close());
+
+    test('submit: bật trong lúc gọi API, tắt khi xong', () async {
+      final seen = <bool>[];
+      when(
+        () => auth.login(
+          phone: any(named: 'phone'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async {
+        seen.add(loadingCubit.state);
+        return const Ok(unit);
+      });
+      final cubit = LoginCubit(auth, loading)
+        ..phoneChanged('0901234567')
+        ..passwordChanged('123456');
+
+      await cubit.submit();
+      expect(seen, [true]);
+      expect(loadingCubit.state, isFalse);
+      await cubit.close();
+    });
+
+    test('submit lỗi → vẫn tắt loading', () async {
+      when(
+        () => auth.login(
+          phone: any(named: 'phone'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async => const Err(UnauthorizedFailure()));
+      final cubit = LoginCubit(auth, loading)
+        ..phoneChanged('0901234567')
+        ..passwordChanged('123456');
+
+      await cubit.submit();
+      expect(loadingCubit.state, isFalse);
+      await cubit.close();
+    });
+
+    test('SĐT sai định dạng → không bật loading', () async {
+      final cubit = LoginCubit(auth, loading)
+        ..phoneChanged('09012')
+        ..passwordChanged('123456');
+      final states = <bool>[];
+      final sub = loadingCubit.stream.listen(states.add);
+
+      await cubit.submit();
+      await sub.cancel();
+      expect(states, isEmpty);
+      await cubit.close();
+    });
+  });
 }

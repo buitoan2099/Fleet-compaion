@@ -8,8 +8,8 @@ import 'package:injectable/injectable.dart';
 
 /// Lấy access token mới bằng refresh token – **một lần cho nhiều request**.
 ///
-/// 5 request cùng nhận 401 → chỉ 1 lời gọi `/auth/refresh`, 4 cái còn lại chờ
-/// chung kết quả. Gọi 5 lần thì server (xoay vòng refresh token) sẽ coi 4 lần
+/// nhiều request cùng nhận 401 → chỉ 1 lời gọi `/auth/refresh`, các cái còn lại chờ
+/// chung kết quả. Gọi nhiều lần thì server (xoay vòng refresh token) sẽ coi lần
 /// sau là dùng lại token cũ và huỷ cả phiên.
 @lazySingleton
 class TokenRefresher {

@@ -1,49 +1,151 @@
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
-import 'package:fleet_companion/features/dashboard/presentation/widgets/disconnected_view.dart';
-import 'package:fleet_companion/features/dashboard/presentation/widgets/live_view.dart';
+import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart';
+import 'package:fleet_companion/features/dashboard/widgets/dashboard_header.dart';
+import 'package:fleet_companion/features/dashboard/widgets/disconnected_view.dart';
+import 'package:fleet_companion/features/dashboard/widgets/live_view.dart';
+import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:fleet_companion/shared/theme/app_dimens.dart';
+import 'package:fleet_companion/shared/theme/tone.dart';
+import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Bảng điều khiển (bản tạm). [DashboardCubit] được cấp ở router (lớp app),
-/// để feature không phải import DI.
+/// Bảng điều khiển. [DashboardCubit] được cấp ở router (lớp app), để feature
+/// không phải import DI.
+///
+/// Không có AppBar: đầu màn là lời chào + tên xe ([DashboardHeader]), dưới là
+/// chip trạng thái. Chip GPS, nút đồng bộ, nút "Bắt đầu chuyến đi" chưa hiện
+/// – chờ tính năng tương ứng.
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.screenH,
+    AppSpacing.lg,
+    AppSpacing.screenH,
+    AppSpacing.xxl,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final lang = context.lang;
+    final name = context.read<DashboardCubit>().driverName;
     return Scaffold(
-      appBar: AppBar(title: Text(context.lang.navDashboard)),
       body: SafeArea(
-        top: false,
         child: BlocBuilder<DashboardCubit, DashboardState>(
+          buildWhen: (prev, next) {
+            switch ((prev, next)) {
+              case (final DashboardConnected p, final DashboardConnected n):
+                return p.info != n.info || p.source != n.source;
+              default:
+                return prev.runtimeType != next.runtimeType;
+            }
+          },
           builder: (context, state) => switch (state) {
-            DashboardDisconnected() => const DisconnectedView(),
-            DashboardConnecting() => const Center(
-              child: CircularProgressIndicator(),
+            DashboardDisconnected() => _Shell(
+              header: DashboardHeader(title: lang.navDashboard, name: name),
+              child: const DisconnectedView(),
+            ),
+            DashboardConnecting() => _Shell(
+              header: DashboardHeader(title: lang.navDashboard, name: name),
+              child: const Center(child: CircularProgressIndicator()),
             ),
             DashboardConnected(
               :final source,
               :final info,
-              :final telemetry,
               :final readFailure,
             ) =>
-              LiveView(
-                source: source,
-                info: info,
-                telemetry: telemetry,
-                readFailure: readFailure,
+              ListView(
+                padding: _padding,
+                children: [
+                  DashboardHeader(title: _vehicleTitle(info), name: name),
+                  const SizedBox(height: AppSpacing.lg),
+                  _Chips(
+                    children: [
+                      StatusChip(
+                        label: lang.vehicleConnectedVia(
+                          _sourceLabel(context, source),
+                        ),
+                        tone: Tone.success,
+                        showDot: true,
+                        pulse: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  LiveView(readFailure: readFailure),
+                ],
               ),
-            DashboardLost(:final source, :final info, :final telemetry) =>
-              LiveView(
-                source: source,
-                info: info,
-                telemetry: telemetry,
-                lost: true,
-              ),
+            DashboardLost(:final info) => ListView(
+              padding: _padding,
+              children: [
+                DashboardHeader(title: _vehicleTitle(info), name: name),
+                const SizedBox(height: AppSpacing.lg),
+                _Chips(
+                  children: [
+                    StatusChip(
+                      label: lang.vehicleDisconnected,
+                      tone: Tone.error,
+                      showDot: true,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const LiveView(lost: true),
+              ],
+            ),
           },
         ),
       ),
     );
   }
+
+  static String _vehicleTitle(VehicleInfo info) =>
+      '${info.model} · ${info.plate}';
+
+  static String _sourceLabel(BuildContext context, VehicleSourceType source) =>
+      switch (source) {
+        VehicleSourceType.simulator => context.lang.vehicleSourceSimulator,
+        VehicleSourceType.ble => context.lang.vehicleSourceBluetooth,
+      };
+}
+
+/// Chưa có xe: đầu màn cố định, phần dưới chiếm chỗ còn lại (EmptyState /
+/// spinner tự căn giữa).
+class _Shell extends StatelessWidget {
+  const _Shell({required this.header, required this.child});
+
+  final Widget header;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.lg,
+          AppSpacing.screenH,
+          0,
+        ),
+        child: header,
+      ),
+      Expanded(child: child),
+    ],
+  );
+}
+
+/// Hàng chip trạng thái: tự xuống dòng khi hẹp / chữ to (không cắt "…").
+class _Chips extends StatelessWidget {
+  const _Chips({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.sm,
+    children: children,
+  );
 }

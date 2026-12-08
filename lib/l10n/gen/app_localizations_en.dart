@@ -55,6 +55,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSave => 'Save';
 
   @override
+  String get splashSlow => 'Taking longer than usual…';
+
+  @override
+  String get splashRetrying => 'Retrying…';
+
+  @override
   String get commonLoading => 'Loading…';
 
   @override
@@ -91,6 +97,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitKmh => 'km/h';
+
+  @override
+  String get unitDtc => 'DTC';
 
   @override
   String get unitKm => 'km';
@@ -174,10 +183,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authTagline => 'Track your vehicle and trips in real time';
 
   @override
-  String get authPhoneHint => 'Phone number';
+  String get authPhoneLabel => 'Phone number';
 
   @override
-  String get authPasswordHint => 'Password';
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPhoneHint => 'e.g. 0901234567';
+
+  @override
+  String get authPasswordHint => 'Enter your password';
 
   @override
   String get authShowPassword => 'Show password';
@@ -199,9 +214,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authBiometricReason => 'Confirm your identity to sign in';
-
-  @override
-  String get authSecureNote => 'Your sign-in is stored securely on this device';
 
   @override
   String get authSignOut => 'Sign out';
@@ -745,6 +757,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsApp => 'App';
 
   @override
+  String get settingsVehicleSourceNone => 'Not connected';
+
+  @override
   String get settingsVehicleSource => 'Vehicle data source';
 
   @override
@@ -757,13 +772,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Version';
-
-  @override
-  String dashboardUpdatedAt(String time) {
-    return 'Updated $time';
-  }
-
-  @override
-  String get dashboardPollingNote =>
-      'Telemetry is polled every second (temporary). It will be streamed in a later version.';
 }

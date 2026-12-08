@@ -7,9 +7,9 @@
 | Loại | Vị trí | Chứa | Được import |
 | --- | --- | --- | --- |
 | Application Composition | `lib/app/`, `lib/main*.dart` | bootstrap, DI, router (ghép page + cấp Cubit), config flavor | mọi thứ. **Không ai import `app/`** (trừ `main*.dart`) |
-| Presentation Feature | `lib/features/<f>/presentation/` | page, widget, Cubit/Bloc, state của màn | `core/`, `shared/`, barrel `modules/<m>/<m>.dart`. **Không** feature khác, **không** `data/`, **không** `app/` |
+| Feature | `lib/features/<f>/` (`pages/`, `widgets/`, `bloc/`) | page, widget, Cubit/Bloc, state của màn – chỉ UI nên không có tầng `presentation/` | `core/`, `shared/`, barrel `modules/<m>/<m>.dart`. **Không** feature khác, **không** `data/`, **không** `app/` |
 | Business Module | `lib/modules/<m>/` | `domain/` (entity, interface repository, stream trạng thái), `data/` (impl, mapper, datasource), barrel `<m>.dart` | xem mục 3 |
-| Shared Infrastructure | `lib/shared/` | error mapper, extensions, navigation (route path), network (`DioClient`, `AuthInterceptor`, `LoggingInterceptor`, contract `TokenProvider` – module `auth` cài đặt); interface hạ tầng đặt ở `shared/<mảng>/contracts/`, preferences (`AppCubit`: theme + ngôn ngữ), storage (`KeyValueStore`, `SecureStore` – bí mật, key theo tiền tố module), theme, ui; sau: database, notifications | Flutter, thư viện ngoài, `core/`. **Không** `modules/`, `features/`, `app/` |
+| Shared Infrastructure | `lib/shared/` | error mapper, extensions, loading (loading toàn app), navigation (route path), network (`DioClient`, `AuthInterceptor`, `LoggingInterceptor`, contract `TokenProvider` – module `auth` cài đặt); interface hạ tầng đặt ở `shared/<mảng>/contracts/`, preferences (`AppCubit`: theme + ngôn ngữ), storage (`KeyValueStore`, `SecureStore` – bí mật, key theo tiền tố module), theme, ui; sau: database, notifications | Flutter, thư viện ngoài, `core/`. **Không** `modules/`, `features/`, `app/` |
 | Core | `lib/core/` | `result/` (Result, Ok, Err, Unit, Failure), `validation/`, `datetime/` – xem mục 3a | **chỉ** `dart:*`, `meta`, `core/`. Không Flutter, Dio, Drift, plugin, `shared/`, `modules/`, `features/`, `app/` |
 
 `lib/l10n/` là tài nguyên dùng chung (coi như `shared/`). Không tạo thư mục trước khi xác định được nó thuộc loại nào và sở hữu dữ liệu gì.

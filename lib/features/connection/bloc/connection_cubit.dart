@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:fleet_companion/features/connection/presentation/bloc/connection_state.dart';
+import 'package:fleet_companion/features/connection/bloc/connection_state.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-export 'package:fleet_companion/features/connection/presentation/bloc/connection_state.dart';
+export 'package:fleet_companion/features/connection/bloc/connection_state.dart';
 
-/// Màn 03: giữ lựa chọn nguồn + kịch bản, gọi connect / disconnect.
+/// Màn Kết nối xe: giữ lựa chọn nguồn + kịch bản, gọi connect / disconnect.
 /// Trạng thái kết nối thật lấy từ [VehicleRepository.watchConnection].
 ///
 /// Cubit (không Bloc): chỉ có hàm người dùng gọi + 1 stream; bấm "Kết nối"

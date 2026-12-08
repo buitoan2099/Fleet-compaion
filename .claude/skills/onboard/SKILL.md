@@ -65,7 +65,7 @@ Sau tổng quan, hỏi **một câu**: muốn đi sâu phần nào?
 | Plugin native (Pigeon, Kotlin, Swift) | `rules/3-modules/vehicle_link.md`, `packages/vehicle_link/README.md`, code plugin |
 | Kiến trúc 5 loại + quy tắc import | `rules/2-project/architecture.md`, `test/architecture_test.dart` |
 | Mô hình lỗi Result / Failure | `lib/core/result/`, `lib/shared/error/` |
-| State + DI (Cubit, freezed, injectable) | `lib/features/dashboard/presentation/bloc/`, `lib/app/di/`, `lib/app/router/` |
+| State + DI (Cubit, freezed, injectable) | `lib/features/dashboard/bloc/`, `lib/app/di/`, `lib/app/router/` |
 | UI, theme, l10n, responsive | `lib/shared/theme/`, `lib/shared/ui/`, `lib/l10n/` |
 | Test | `test/`, `packages/vehicle_link/test/` |
 | Lộ trình tiếp theo | 4 bài toán A–D trong README, đối chiếu với phần code đã có |

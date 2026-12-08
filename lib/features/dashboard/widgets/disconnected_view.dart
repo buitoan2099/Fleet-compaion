@@ -8,7 +8,7 @@ import 'package:fleet_companion/shared/ui/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Bảng ĐK khi chưa kết nối (spec 04): EmptyState + nút mở màn 03.
+/// Bảng ĐK khi chưa kết nối: EmptyState + nút mở màn Kết nối xe.
 class DisconnectedView extends StatelessWidget {
   const DisconnectedView({super.key});
 

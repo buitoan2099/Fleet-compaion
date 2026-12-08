@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:flutter/services.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:local_auth/local_auth.dart';
 
 /// "Dịch" exception của từng nguồn sang [Failure]. Chỉ dùng ở lớp **data**
@@ -104,7 +105,7 @@ Failure failureFromLocalAuth(LocalAuthExceptionCode code) => switch (code) {
 // Bọc lời gọi
 // ============================================================================
 
-/// Gọi API, đổi [DioException] sang [Failure].
+/// Gọi API, đổi [DioException] sang [Failure]; body sai dạng → [UnknownFailure].
 ///
 /// Cố ý **không** bắt lỗi khác (TypeError, lỗi parse JSON do code sai...):
 /// lỗi lập trình phải lộ ra để sửa và để Crashlytics ghi lại, không bị giấu
@@ -114,6 +115,12 @@ Future<Result<T>> guardApi<T>(Future<T> Function() call) async {
     return Ok(await call());
   } on DioException catch (e) {
     return Err(failureFromDio(e));
+  } on CheckedFromJsonException catch (e, st) {
+    // Body sai dạng (thiếu field, sai kiểu) – build.yaml bật `checked: true`.
+    // Thành Failure để Cubit trả lại trạng thái, không ném lên UI làm kẹt màn.
+    return Err(UnknownFailure(e, st));
+  } on FormatException catch (e, st) {
+    return Err(UnknownFailure(e, st));
   }
 }
 

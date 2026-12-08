@@ -1,4 +1,4 @@
-/// Thang khoảng cách (design spec A2). Dùng thay số rời trong widget.
+/// Thang khoảng cách. Dùng thay số rời trong widget.
 abstract final class AppSpacing {
   static const xs = 4.0;
   static const sm = 8.0;
@@ -12,7 +12,7 @@ abstract final class AppSpacing {
   static const screenH = 20.0;
 }
 
-/// Bo góc (design spec A2).
+/// Bo góc.
 abstract final class AppRadius {
   static const sm = 12.0; // ô icon, nút icon
   static const md = 16.0; // nút, ô nhập, list item

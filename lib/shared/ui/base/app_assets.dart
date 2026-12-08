@@ -7,6 +7,7 @@ abstract final class AppFonts {
 abstract final class AppIcons {
   static const _p = 'assets/icons';
 
+  static const alertCircle = '$_p/alert_circle.svg';
   static const alertTriangle = '$_p/alert_triangle.svg';
   static const bell = '$_p/bell.svg';
   static const bluetooth = '$_p/bluetooth.svg';
@@ -51,6 +52,9 @@ abstract final class AppIcons {
 abstract final class AppImages {
   static const logo = 'assets/images/logo.svg';
   static const appIcon = 'assets/images/app_icon.png';
+
+  /// Cùng ảnh với splash native (`flutter_native_splash` trong pubspec).
+  static const splashLogo = 'assets/images/splash_logo.png';
 }
 
 abstract final class AppIllustrations {

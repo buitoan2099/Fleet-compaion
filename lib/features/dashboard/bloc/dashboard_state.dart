@@ -20,7 +20,7 @@ sealed class DashboardState with _$DashboardState {
     Failure? readFailure,
   }) = DashboardConnected;
 
-  /// Mất kết nối giữa chừng: giữ số cuối để UI làm mờ (spec 04).
+  /// Mất kết nối giữa chừng: giữ số cuối để UI làm mờ.
   const factory DashboardState.lost({
     required VehicleSourceType source,
     required VehicleInfo info,

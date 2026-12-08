@@ -1,4 +1,4 @@
-import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart';
+import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
@@ -9,6 +9,7 @@ import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_segmented.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
 import 'package:fleet_companion/shared/ui/widgets/list_item_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/radio_card.dart';
@@ -19,7 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 03 · Kết nối xe. [ConnectionCubit] được cấp ở router.
+/// Màn Kết nối xe. [ConnectionCubit] được cấp ở router.
 class ConnectionPage extends StatelessWidget {
   const ConnectionPage({super.key});
 
@@ -34,10 +35,13 @@ class ConnectionPage extends StatelessWidget {
       listener: (context, state) {
         final connection = state.connection;
         if (connection is VehicleConnected) {
-          context.go(RoutePaths.dashboard); // spec 03: thành công → Bảng ĐK
+          context.go(RoutePaths.dashboard); // Kết nối thành công → về Bảng ĐK
         } else if (connection case VehicleDisconnected(:final failure?)) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(failure.message(context))));
+          AppToast.show(
+            context,
+            title: failure.message(context),
+            tone: Tone.error,
+          );
         }
       },
       child: Scaffold(
@@ -286,7 +290,7 @@ class _ActionButton extends StatelessWidget {
       height: 56,
       child: switch (connection) {
         VehicleConnected() => FilledButton(
-          // Nút "nguy hiểm" theo spec: nền error, chữ trắng.
+          // Nút "nguy hiểm": nền error, chữ trắng.
           style: FilledButton.styleFrom(
             backgroundColor: colors.error,
             foregroundColor: context.colorScheme.onError,

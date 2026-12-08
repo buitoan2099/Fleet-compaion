@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Thanh chọn 2–4 mục (Simulator / Bluetooth). Tự viết để giống mockup
 /// (SegmentedButton của Material khác hình). Nền mục đang chọn đổi màu 200 ms.
-/// Spec muốn nền trượt sang mục mới – chưa làm (cần AnimatedAlign + LayoutBuilder).
+/// Nền trượt sang mục mới – chưa làm (cần AnimatedAlign + LayoutBuilder).
 class AppSegmented extends StatelessWidget {
   const AppSegmented({
     required this.items,

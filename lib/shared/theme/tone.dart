@@ -1,7 +1,7 @@
 import 'package:fleet_companion/shared/theme/app_colors.dart';
 import 'package:flutter/widgets.dart';
 
-/// Tông màu cho chip, avatar, thanh tiến độ (design spec A1).
+/// Tông màu cho chip, avatar, thanh tiến độ.
 /// Enum có phương thức → không cần extension riêng.
 enum Tone {
   neutral,

@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fleet_companion/core/result/result.dart';
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
+import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart';
+import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements VehicleRepository;
+
+class _MockAuth extends Mock implements AuthRepository;
 
 const _info = VehicleInfo(
   vin: 'MHFXW42G8M4000001',
@@ -22,6 +25,17 @@ const _connected = VehicleConnection.connected(
   info: _info,
 );
 
+const _connectedState = DashboardState.connected(
+  source: VehicleSourceType.simulator,
+  info: _info,
+);
+
+DashboardState _withTelemetry(Telemetry t) => DashboardState.connected(
+  source: VehicleSourceType.simulator,
+  info: _info,
+  telemetry: t,
+);
+
 Telemetry _telemetry(double speed) => Telemetry(
   speedKmh: speed,
   rpm: 1760,
@@ -33,55 +47,90 @@ Telemetry _telemetry(double speed) => Telemetry(
 
 void main() {
   late _MockRepo repo;
+  late _MockAuth auth;
   late StreamController<VehicleConnection> connection;
+  late StreamController<Telemetry> telemetry;
 
   setUp(() {
     repo = _MockRepo();
+    auth = _MockAuth();
+    when(() => auth.session).thenReturn(const AuthSession.signedOut());
     connection = StreamController<VehicleConnection>.broadcast();
+    telemetry = StreamController<Telemetry>.broadcast();
     when(() => repo.watchConnection()).thenAnswer((_) => connection.stream);
-    when(() => repo.readTelemetry())
-        .thenAnswer((_) async => Ok(_telemetry(30)));
+    when(() => repo.watchTelemetry()).thenAnswer((_) => telemetry.stream);
   });
 
-  tearDown(() => connection.close());
+  tearDown(() async {
+    await connection.close();
+    await telemetry.close();
+  });
 
-  // Chu kỳ dài: chỉ có lần đọc ngay khi connected (không phụ thuộc timer).
-  DashboardCubit build() =>
-      DashboardCubit.withInterval(repo, const Duration(hours: 1));
+  DashboardCubit build() => DashboardCubit(repo, auth);
 
+  /// Cho stream giao sự kiện (broadcast giao bất đồng bộ).
   Future<void> tick() => Future<void>.delayed(Duration.zero);
 
-  test('state đầu: disconnected', () {
-    expect(build().state, const DashboardState.disconnected());
+  test('state đầu: disconnected; nghe cả 2 stream ngay khi tạo', () async {
+    final cubit = build();
+    expect(cubit.state, const DashboardState.disconnected());
+    verify(() => repo.watchConnection()).called(1);
+    verify(() => repo.watchTelemetry()).called(1);
+    await cubit.close();
   });
 
   blocTest<DashboardCubit, DashboardState>(
-    'connected → đọc telemetry ngay',
-    build: build,
-    act: (_) => connection.add(_connected),
-    wait: Duration.zero,
-    expect: () => [
-      const DashboardState.connected(
-        source: VehicleSourceType.simulator,
-        info: _info,
-      ),
-      DashboardState.connected(
-        source: VehicleSourceType.simulator,
-        info: _info,
-        telemetry: _telemetry(30),
-      ),
-    ],
-  );
-
-  blocTest<DashboardCubit, DashboardState>(
-    'mất kết nối → lost, giữ info + số cuối, dừng đọc',
+    'connected → chờ mẫu đầu, rồi nhận telemetry từng mẫu',
     build: build,
     act: (_) async {
       connection.add(_connected);
       await tick();
-      connection.add(const VehicleConnection.disconnected(lost: true));
+      telemetry
+        ..add(_telemetry(30))
+        ..add(_telemetry(31));
     },
-    wait: Duration.zero,
+    expect: () => [
+      _connectedState,
+      _withTelemetry(_telemetry(30)),
+      _withTelemetry(_telemetry(31)),
+    ],
+  );
+
+  blocTest<DashboardCubit, DashboardState>(
+    'chưa kết nối → bỏ qua telemetry',
+    build: build,
+    act: (_) => telemetry.add(_telemetry(30)),
+    expect: () => <DashboardState>[],
+  );
+
+  blocTest<DashboardCubit, DashboardState>(
+    'đang connecting → bỏ qua telemetry',
+    build: build,
+    act: (_) async {
+      connection.add(
+        const VehicleConnection.connecting(
+          source: VehicleSourceType.simulator,
+          scenario: DrivingScenario.city,
+        ),
+      );
+      await tick();
+      telemetry.add(_telemetry(30));
+    },
+    expect: () => [const DashboardState.connecting()],
+  );
+
+  blocTest<DashboardCubit, DashboardState>(
+    'mất kết nối → lost giữ số cuối; mẫu đến trễ sau đó bị bỏ',
+    build: build,
+    act: (_) async {
+      connection.add(_connected);
+      await tick();
+      telemetry.add(_telemetry(30));
+      await tick();
+      connection.add(const VehicleConnection.disconnected(lost: true));
+      await tick();
+      telemetry.add(_telemetry(99));
+    },
     skip: 2,
     expect: () => [
       DashboardState.lost(
@@ -90,7 +139,6 @@ void main() {
         telemetry: _telemetry(30),
       ),
     ],
-    verify: (_) => verify(() => repo.readTelemetry()).called(1),
   );
 
   blocTest<DashboardCubit, DashboardState>(
@@ -101,8 +149,7 @@ void main() {
       await tick();
       connection.add(const VehicleConnection.disconnected());
     },
-    wait: Duration.zero,
-    skip: 2,
+    skip: 1,
     expect: () => [const DashboardState.disconnected()],
   );
 
@@ -110,51 +157,62 @@ void main() {
     'phát disconnected khi đang disconnected → không emit thừa',
     build: build,
     act: (_) => connection.add(const VehicleConnection.disconnected()),
-    wait: Duration.zero,
     expect: () => <DashboardState>[],
   );
 
   blocTest<DashboardCubit, DashboardState>(
-    'đọc lỗi tạm thời → giữ kết nối, gắn readFailure',
-    setUp: () =>
-        when(() => repo.readTelemetry())
-            .thenAnswer((_) async => const Err(NativeFailure('IO'))),
+    'kết nối lại → connected mới (chưa có số), stream telemetry vẫn dùng tiếp',
     build: build,
-    act: (_) => connection.add(_connected),
-    wait: Duration.zero,
-    skip: 1,
-    expect: () => [
-      isA<DashboardConnected>().having(
-        (s) => s.readFailure,
-        'readFailure',
-        isA<NativeFailure>(),
-      ),
-    ],
+    act: (_) async {
+      connection.add(_connected);
+      await tick();
+      telemetry.add(_telemetry(30));
+      await tick();
+      connection.add(const VehicleConnection.disconnected());
+      await tick();
+      connection.add(_connected);
+      await tick();
+      telemetry.add(_telemetry(40));
+    },
+    skip: 3,
+    expect: () => [_connectedState, _withTelemetry(_telemetry(40))],
   );
 
-  blocTest<DashboardCubit, DashboardState>(
-    'đọc NOT_CONNECTED → không tự đổi state (chờ repository báo qua stream)',
-    setUp: () =>
-        when(() => repo.readTelemetry())
-            .thenAnswer((_) async => const Err(NotConnectedFailure())),
-    build: build,
-    act: (_) => connection.add(_connected),
-    wait: Duration.zero,
-    expect: () => [
-      const DashboardState.connected(
-        source: VehicleSourceType.simulator,
-        info: _info,
-      ),
-    ],
-  );
+  test('disconnect → gọi repository.disconnect', () async {
+    when(() => repo.disconnect()).thenAnswer((_) async => const Ok(unit));
+    final cubit = build();
+    await cubit.disconnect();
+    verify(() => repo.disconnect()).called(1);
+    await cubit.close();
+  });
 
-  blocTest<DashboardCubit, DashboardState>(
-    'đọc định kỳ theo chu kỳ',
-    build: () =>
-        DashboardCubit.withInterval(repo, const Duration(milliseconds: 20)),
-    act: (_) => connection.add(_connected),
-    wait: const Duration(milliseconds: 75),
-    verify: (_) =>
-        verify(() => repo.readTelemetry()).called(greaterThanOrEqualTo(3)),
-  );
+  group('driverName', () {
+    AuthSession signedIn(String name) => AuthSession.signedIn(
+      user: AuthUser(id: 'u1', phone: '0901234567', name: name),
+    );
+
+    test('lấy từ cuối của họ tên', () {
+      when(() => auth.session).thenReturn(signedIn('  Nguyễn Văn  Toàn '));
+      expect(build().driverName, 'Toàn');
+    });
+
+    test('tên một từ → giữ nguyên', () {
+      when(() => auth.session).thenReturn(signedIn('An'));
+      expect(build().driverName, 'An');
+    });
+
+    test('chưa đăng nhập → null', () {
+      expect(build().driverName, isNull);
+    });
+  });
+
+  test('close → huỷ nghe cả 2 stream', () async {
+    final cubit = build();
+    await tick();
+    expect(connection.hasListener, isTrue);
+    expect(telemetry.hasListener, isTrue);
+    await cubit.close();
+    expect(connection.hasListener, isFalse);
+    expect(telemetry.hasListener, isFalse);
+  });
 }

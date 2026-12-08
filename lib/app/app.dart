@@ -4,6 +4,9 @@ import 'package:fleet_companion/app/router/stream_listenable.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
+import 'package:fleet_companion/shared/loading/loading_controller.dart';
+import 'package:fleet_companion/shared/loading/loading_overlay.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
@@ -32,8 +35,14 @@ class _AppWidgetState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: getIt<AppCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: getIt<AppCubit>()),
+        // Loading toàn app: LoadingOverlay nghe cubit, màn gọi qua controller
+        // (context.showLoading / withLoading).
+        BlocProvider.value(value: getIt<LoadingCubit>()),
+        RepositoryProvider.value(value: getIt<LoadingController>()),
+      ],
       child: BlocBuilder<AppCubit, AppState>(
         builder: (context, state) => MaterialApp.router(
           debugShowCheckedModeBanner: false,
@@ -45,6 +54,8 @@ class _AppWidgetState extends State<App> {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
+          // Nằm trên Navigator → phủ cả dialog, sống qua mọi lần chuyển màn.
+          builder: (context, child) => LoadingOverlay(child: child!),
         ),
       ),
     );

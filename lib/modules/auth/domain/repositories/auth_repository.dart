@@ -10,8 +10,9 @@ abstract interface class AuthRepository {
   /// Phát ngay phiên hiện tại khi bắt đầu nghe, sau đó mọi thay đổi.
   Stream<AuthSession> watchSession();
 
-  /// Đọc phiên đã lưu khi mở app. Gọi một lần trước khi dựng UI.
-  Future<void> restore();
+  /// Đọc phiên đã lưu khi mở app (màn splash). Gọi lại được: lỗi đọc
+  /// Keychain / Keystore → `Err(StorageFailure)`, thử lại sau.
+  Future<Result<Unit>> restore();
 
   /// Sai SĐT / mật khẩu → `Err(UnauthorizedFailure())`.
   Future<Result<Unit>> login({required String phone, required String password});

@@ -52,28 +52,29 @@ class AuthRepositoryImpl implements AuthRepository {
   });
 
   @override
-  Future<void> restore() async {
+  Future<Result<Unit>> restore() => guardStorage(() async {
     await _storage.load();
     final user = await _storage.readUser();
     if (_storage.refreshToken == null || user == null) {
       _emit(const AuthSession.signedOut());
-      return;
+      return unit;
     }
     if (!await _storage.readBiometricEnabled()) {
       // Không bật sinh trắc học → vào thẳng app (như app thật: không bắt đăng
       // nhập lại mỗi lần mở). Access token hết hạn thì interceptor tự refresh.
       _emit(AuthSession.signedIn(user: user));
-      return;
+      return unit;
     }
     final kind = await _biometric.availableKind();
     if (kind == null) {
       // Đã bật nhưng máy không còn sinh trắc học (xoá vân tay, tắt Face ID)
       // → không mở khoá được → bắt đăng nhập lại bằng mật khẩu.
       await logout();
-      return;
+      return unit;
     }
     _emit(AuthSession.locked(user: user, kind: kind));
-  }
+    return unit;
+  });
 
   @override
   Future<Result<Unit>> login({

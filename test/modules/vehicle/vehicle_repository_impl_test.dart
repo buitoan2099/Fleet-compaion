@@ -208,4 +208,61 @@ void main() {
     expect(t.dtcCodes, ['P0301']);
     expect(t.readAt, DateTime.fromMillisecondsSinceEpoch(1796368800000));
   });
+
+  group('watchTelemetry', () {
+    late StreamController<link.TelemetrySnapshot> snapshots;
+
+    link.TelemetrySnapshot snapshot(double speed) => link.TelemetrySnapshot(
+      speedKmh: speed,
+      rpm: 2544,
+      fuelPercent: 61,
+      coolantC: 80,
+      dtcCodes: ['P0301'],
+      timestampMs: 1796368800000,
+    );
+
+    setUp(() {
+      snapshots = StreamController<link.TelemetrySnapshot>.broadcast();
+      when(() => client.telemetry).thenAnswer((_) => snapshots.stream);
+    });
+
+    tearDown(() => snapshots.close());
+
+    test('map từng TelemetrySnapshot → Telemetry, đúng thứ tự', () async {
+      // Nghe trước rồi mới phát: broadcast bỏ sự kiện khi chưa có người nghe.
+      final got = repo.watchTelemetry().map((t) => t.speedKmh).take(2).toList();
+      snapshots
+        ..add(snapshot(54.5))
+        ..add(snapshot(55));
+      expect(await got, [54.5, 55]);
+    });
+
+    test('đọc chung một stream của client (không mở kênh mới)', () async {
+      final a = repo.watchTelemetry().listen((_) {});
+      final b = repo.watchTelemetry().listen((_) {});
+      await Future<void>.delayed(Duration.zero);
+      expect(snapshots.hasListener, isTrue);
+      await a.cancel();
+      await b.cancel();
+      // Hết người nghe → stream của client được huỷ → native onCancel.
+      expect(snapshots.hasListener, isFalse);
+    });
+  });
+
+  group('setTelemetryPeriod', () {
+    test('gọi client đúng chu kỳ → Ok', () async {
+      when(() => client.setTelemetryPeriod(500)).thenAnswer((_) async {});
+      final r = await repo.setTelemetryPeriod(500);
+      expect(r, const Ok(unit));
+      verify(() => client.setTelemetryPeriod(500)).called(1);
+    });
+
+    test('native lỗi → Err, không ném', () async {
+      when(
+        () => client.setTelemetryPeriod(any()),
+      ).thenAnswer((_) async => throw PlatformException(code: 'NOT_SUPPORTED'));
+      final r = await repo.setTelemetryPeriod(500);
+      expect(r, isA<Err<Unit>>());
+    });
+  });
 }

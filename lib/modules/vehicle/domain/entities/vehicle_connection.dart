@@ -12,7 +12,7 @@ part 'vehicle_connection.freezed.dart';
 sealed class VehicleConnection with _$VehicleConnection {
   /// Chưa kết nối.
   /// [lost] = mất kết nối ngoài ý muốn (Bảng ĐK: "Mất kết nối", giữ số cuối mờ đi).
-  /// [failure] = lần kết nối gần nhất bị lỗi (màn 03: chip "Lỗi kết nối").
+  /// [failure] = lần kết nối gần nhất bị lỗi (UI hiện chip "Lỗi kết nối").
   const factory VehicleConnection.disconnected({
     @Default(false) bool lost,
     Failure? failure,

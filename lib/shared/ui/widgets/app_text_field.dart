@@ -5,13 +5,16 @@ import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Ô nhập (design spec): cao 56, bo 16, nền `surface`, viền `outline` →
+/// Ô nhập: cao 56, bo 16, nền `surface`, viền `outline` →
 /// focus `primary` → lỗi `error` + dòng lỗi bên dưới. Icon đầu 20 `textMuted`.
+/// [label] (nếu có): tiêu đề phía trên ô, cách 8.
+/// Chạm ra ngoài ô → tắt bàn phím.
 ///
 /// [obscure] = ô mật khẩu: tự có nút hiện / ẩn ([toggleLabels] là nhãn a11y).
 class AppTextField extends StatefulWidget {
   const AppTextField({
     required this.hint,
+    this.label,
     this.icon,
     this.initialValue,
     this.onChanged,
@@ -28,6 +31,9 @@ class AppTextField extends StatefulWidget {
   });
 
   final String hint;
+
+  /// Tiêu đề phía trên ô (vd "Số điện thoại"). Đọc cùng ô cho trình đọc màn hình.
+  final String? label;
 
   /// Đường dẫn trong `AppIcons`.
   final String? icon;
@@ -64,10 +70,12 @@ class _AppTextFieldState extends State<AppTextField> {
         );
 
     final labels = widget.toggleLabels;
-    return TextFormField(
+    final field = TextFormField(
       initialValue: widget.initialValue,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmitted,
+      // Mặc định trên điện thoại chạm ra ngoài không bỏ focus → bàn phím vẫn mở.
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       enabled: widget.enabled,
       obscureText: _hidden,
       keyboardType: widget.keyboardType,
@@ -113,6 +121,20 @@ class _AppTextFieldState extends State<AppTextField> {
         focusedBorder: border(colors.primary, 1.5),
         errorBorder: border(colors.error),
         focusedErrorBorder: border(colors.error, 1.5),
+      ),
+    );
+
+    final label = widget.label;
+    if (label == null) return field;
+    // MergeSemantics: trình đọc màn hình đọc "Số điện thoại, ô nhập" một lần.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(label, style: text.titleMedium?.copyWith(color: colors.text)),
+          field,
+        ],
       ),
     );
   }

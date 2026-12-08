@@ -1,33 +1,52 @@
+import 'dart:async';
+
+import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
-import 'package:fleet_companion/features/alerts/presentation/pages/alerts_page.dart';
-import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart';
-import 'package:fleet_companion/features/connection/presentation/pages/connection_page.dart';
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart';
-import 'package:fleet_companion/features/dashboard/presentation/pages/dashboard_page.dart';
-import 'package:fleet_companion/features/history/presentation/pages/history_page.dart';
-import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart';
-import 'package:fleet_companion/features/login/presentation/pages/login_page.dart';
-import 'package:fleet_companion/features/settings/presentation/bloc/security_cubit.dart';
-import 'package:fleet_companion/features/settings/presentation/pages/settings_page.dart';
-import 'package:fleet_companion/features/trip/presentation/pages/trip_page.dart';
+import 'package:fleet_companion/features/alerts/pages/alerts_page.dart';
+import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart';
+import 'package:fleet_companion/features/connection/pages/connection_page.dart';
+import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart';
+import 'package:fleet_companion/features/dashboard/pages/dashboard_page.dart';
+import 'package:fleet_companion/features/history/pages/history_page.dart';
+import 'package:fleet_companion/features/login/bloc/login_cubit.dart';
+import 'package:fleet_companion/features/login/pages/login_page.dart';
+import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart';
+import 'package:fleet_companion/features/settings/pages/settings_page.dart';
+import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart';
+import 'package:fleet_companion/features/splash/pages/splash_page.dart';
+import 'package:fleet_companion/features/trip/pages/trip_page.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// [auth] quyết định vào app hay về màn đăng nhập; [refresh] báo router chạy
 /// lại `redirect` khi phiên đổi (đăng nhập, đăng xuất, phiên hết hạn).
 GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
-  initialLocation: RoutePaths.dashboard,
+  initialLocation: RoutePaths.splash,
   refreshListenable: refresh,
   redirect: (context, state) {
+    // Splash tự đi tiếp khi đọc xong phiên; trong lúc đó không chuyển hướng.
+    if (state.matchedLocation == RoutePaths.splash) return null;
     final atLogin = state.matchedLocation == RoutePaths.login;
     if (auth.session is! AuthSignedIn) return atLogin ? null : RoutePaths.login;
     return atLogin ? RoutePaths.dashboard : null;
   },
   routes: [
+    GoRoute(
+      path: RoutePaths.splash,
+      builder: (context, state) => BlocProvider(
+        create: (_) {
+          final cubit = getIt<SplashCubit>();
+          unawaited(cubit.start());
+          return cubit;
+        },
+        child: const SplashPage(),
+      ),
+    ),
     GoRoute(
       path: RoutePaths.login,
       builder: (context, state) => BlocProvider(
@@ -53,8 +72,9 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         _branch(
           RoutePaths.settings,
           BlocProvider(
-            create: (_) => getIt<SecurityCubit>(),
-            child: const SettingsPage(),
+            create: (_) => getIt<SettingsCubit>(),
+            // Ghép ở app/ → feature không phụ thuộc plugin / AppConfig.
+            child: SettingsPage(version: _versionLabel()),
           ),
         ),
       ],
@@ -74,3 +94,7 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
 StatefulShellBranch _branch(String path, Widget page) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (context, state) => page)],
 );
+
+/// "1.0.0 (dev)" – phiên bản từ pubspec + flavor.
+String _versionLabel() =>
+    '${getIt<PackageInfo>().version} (${getIt<AppConfig>().flavor.name})';

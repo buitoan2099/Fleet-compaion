@@ -20,7 +20,7 @@ const Set<(String, String)> _allowed = {};
 class _Import {
   _Import(this.from, this.target);
 
-  /// Đường dẫn tương đối trong lib/, vd `features/dashboard/presentation/pages/x.dart`.
+  /// Đường dẫn tương đối trong lib/, vd `features/dashboard/pages/x.dart`.
   final String from;
 
   /// URI gốc trong câu import / export.
@@ -225,5 +225,25 @@ void main() {
     for (final m in _moduleDeps.keys) {
       visit(m, []);
     }
+  });
+
+  test('toast chỉ đi qua AppToast', () {
+    expectNone(
+      'chỉ shared/ui/widgets/app_toast.dart được import flutter_styled_toast',
+      (i) =>
+          i.target.startsWith('package:flutter_styled_toast/') &&
+          i.from != 'shared/ui/widgets/app_toast.dart',
+    );
+    // SnackBar / ScaffoldMessenger: không bắt được qua import (cùng
+    // material.dart) → quét nội dung.
+    final snack = RegExp(r'\b(SnackBar|ScaffoldMessenger)\b');
+    final bad = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart') && !_isGenerated(f.path))
+        .where((f) => snack.hasMatch(f.readAsStringSync()))
+        .map((f) => f.path)
+        .toList();
+    expect(bad, isEmpty, reason: 'Dùng AppToast.show thay SnackBar');
   });
 }

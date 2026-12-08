@@ -3,12 +3,10 @@ import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:flutter/widgets.dart';
 
 /// Dịch [Failure] sang câu cho người dùng theo ngôn ngữ hiện tại.
-/// Chỉ dùng ở lớp presentation.
+/// Chỉ dùng ở UI (`features/`).
 ///
 /// ```dart
-/// ScaffoldMessenger.of(context).showSnackBar(
-///   SnackBar(content: Text(state.failure!.message(context))),
-/// );
+/// AppToast.show(context, title: failure.message(context), tone: Tone.error);
 /// ```
 extension FailureMessage on Failure {
   String message(BuildContext context) {

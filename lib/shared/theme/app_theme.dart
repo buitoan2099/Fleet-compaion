@@ -41,29 +41,60 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: c.background,
       fontFamily: AppFonts.family,
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(
+      // Bảng chữ của app – đủ 11 kiểu (thiếu kiểu nào → rơi về mặc
+      // định Material 3, lệch cỡ / độ đậm).
+      textTheme: TextTheme(
+        displayLarge: const TextStyle(
           fontSize: 64,
           fontWeight: FontWeight.w800,
           fontFeatures: [FontFeature.tabularFigures()],
-        ), // số tốc độ 68
-        headlineSmall: TextStyle(
+        ), // số tốc độ
+        headlineMedium: const TextStyle(
+          fontSize: 30,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.9,
+        ), // tên app ở màn đăng nhập
+        headlineSmall: const TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
         ), // tiêu đề màn
-        titleMedium: TextStyle(
+        titleLarge: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ), // giá trị thẻ chỉ số
+        titleMedium: const TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w600,
-        ), // tên mục
-        bodyMedium: TextStyle(
+        ), // tiêu đề dòng trong danh sách
+        bodyLarge: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
+        ), // chữ trong ô nhập
+        bodyMedium: const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
-        ), // nội dung
-        labelSmall: TextStyle(
+          height: 1.5,
+        ), // đoạn mô tả
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: c.textMuted,
+        ), // dòng phụ (meta), giờ
+        labelLarge: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ), // chữ trên nút
+        labelMedium: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ), // tiêu đề nhóm (VIẾT HOA), segment
+        labelSmall: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.6,
-        ), // nhãn nhỏ
+        ), // chip
       ),
       extensions: [c],
       appBarTheme: AppBarTheme(

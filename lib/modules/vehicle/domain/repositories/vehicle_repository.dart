@@ -24,5 +24,12 @@ abstract interface class VehicleRepository {
   /// Ngắt. Gọi lúc đang `connecting` → huỷ lần kết nối đó.
   Future<Result<Unit>> disconnect();
 
+  /// Phát telemetry **ngay** khi bắt đầu nghe, sau đó mọi thay đổi.
+  /// Ngắt kết nối → stream đóng.
+  Stream<Telemetry> watchTelemetry();
+
   Future<Result<Telemetry>> readTelemetry();
+
+  /// Đặt chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
+  Future<Result<Unit>> setTelemetryPeriod(int periodMs);
 }

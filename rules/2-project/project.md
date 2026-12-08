@@ -24,9 +24,9 @@ Flutter 3.47.6 · Dart 3.13.5 · BLoC/Cubit · get_it + injectable · go_router 
 
 ```
 lib/app/       lắp ráp: bootstrap, DI, router, config flavor (import được mọi thứ, không ai import app/)
-lib/features/<f>/presentation/   MÀN HÌNH: page, widget, Cubit/Bloc (bloc/)
+lib/features/<f>/                MÀN HÌNH: pages/, widgets/, bloc/ (Cubit/Bloc) – không có domain/data/presentation
 lib/modules/<m>/                 NGHIỆP VỤ: domain/, data/, barrel <m>.dart (API công khai)
-lib/shared/    hạ tầng có Flutter: error (failure_mapper, failure_message), extensions, navigation, network (Dio, interceptor, TokenProvider), preferences (AppCubit: theme + ngôn ngữ), storage (SharedPreferences, SecureStore), theme, ui
+lib/shared/    hạ tầng có Flutter: error (failure_mapper, failure_message), extensions, loading (LoadingCubit/Controller/Overlay), navigation, network (Dio, interceptor, TokenProvider), preferences (AppCubit: theme + ngôn ngữ), storage (SharedPreferences, SecureStore), theme, ui
 lib/core/      Dart thuần: result/ (Result, Ok, Err, Unit, Failure), validation/ (PhoneValidator), datetime/ (khi cần)
 lib/l10n/      ARB + gen
 packages/vehicle_link/   plugin native – rule riêng: rules/3-modules/vehicle_link.md
@@ -81,6 +81,8 @@ Agent **tự chạy** lệnh sinh code ngay sau khi sửa (không đợi ngườ
 - Màu: `ColorScheme` + `AppColors` (ThemeExtension). Không mã màu cứng trong widget.
 - Extension dùng chung: chỉ import `shared/extensions/extensions.dart` (gom `context.lang`, `context.appColors`, `context.windowSize`). Extension mới → file trong `shared/extensions/` + `export` vào `extensions.dart`.
 - Khoảng cách: khoảng đều trong Column/Row → tham số `spacing:`; khoảng lẻ → `const SizedBox(height: …)`; lề → `Padding` (không dùng `Container` chỉ để có margin). **Không** viết extension kiểu `.paddingAll()`, `.marginOnly()`, `12.sizeHeight` (không `const` được, giấu cây widget). Giá trị **theo design spec** (`docs/05_design_spec.md`: `AppSpacing` + số đo từng component, vd StatCard cách 10, chấm–chữ 6); spec không ghi / không có bản local → thang 4 / 8 / 12 / 16 / 20 / 24 / 40.
+- Toast / thông báo ngắn: **chỉ** `AppToast.show(context, title:, message:, tone:)` (`shared/ui/widgets/app_toast.dart`, icon mặc định theo tone). Không `SnackBar` / `ScaffoldMessenger`, không gọi `flutter_styled_toast` trực tiếp (`test/architecture_test.dart` kiểm).
+- Loading chặn cả màn khi gọi API (đăng nhập, gửi form): `await context.withLoading(() => cubit.x())` (tự tắt kể cả lỗi / đã rời màn); `final t = context.showLoading(); … context.hideLoading(t);` (theo vé) chỉ khi không có Future để bọc. Không gọi `hideLoading` bên trong task của `run`. Cubit / service cần thì inject `LoadingController`. Bộ ba ở `shared/loading/`: `LoadingCubit` (trạng thái, theo vé `LoadingTicket`, `reset()` khi đăng xuất) · `LoadingController` (API) · `LoadingOverlay` (hiển thị, gắn một lần ở `MaterialApp.router(builder:)`). Không tự dựng `Stack` + barrier riêng.
 - Icon: `AppIcon(AppIcons.x)`; icon mới thêm SVG vào `assets/icons/` + hằng số trong `AppIcons`.
 - Responsive theo độ rộng cửa sổ (600 / 840), không theo loại thiết bị; khung điều hướng là `AdaptiveScaffold`.
 - Route ghép trong `lib/app/router/app_router.dart`; đường dẫn ở `shared/navigation/route_paths.dart` (`RoutePaths`) để feature điều hướng mà không import `app/`.

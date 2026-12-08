@@ -23,6 +23,7 @@ class AuthApi {
   static const _users = {
     '0901234567': (id: 'u1', name: 'Nguyễn Văn An', password: '123456'),
     '0912345678': (id: 'u2', name: 'Trần Thị Bình', password: '123456'),
+    '0913216520': (id: 'u3', name: 'Văn Toàn', password: '123456'),
   };
 
   final _random = Random.secure();

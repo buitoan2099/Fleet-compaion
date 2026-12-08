@@ -26,7 +26,7 @@ Errors are `{"error": "<code>"}` JSON.
 | `POST /auth/logout` | Revokes the session of the given refresh token (`204`) |
 | `GET /me` | Requires `Authorization: Bearer <access>`; `401 unauthorized` when missing or expired |
 
-Test accounts: `0901234567` / `123456`, `0912345678` / `123456`. State is in memory only – restarting the server signs everyone out.
+Test accounts: `0901234567` / `123456`, `0912345678` / `123456`, `0913216520` / `123456`. State is in memory only – restarting the server signs everyone out.
 
 | Env var | Default | Meaning |
 | --- | --- | --- |

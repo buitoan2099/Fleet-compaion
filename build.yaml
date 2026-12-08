@@ -12,4 +12,8 @@ targets:
           - lib/**/models/**
         options:
           explicit_to_json: true
-          field_rename: snake
+          # Body sai dạng → CheckedFromJsonException (có tên khoá lỗi) thay vì
+          # TypeError → guardApi đổi được sang Failure.
+          checked: true
+          # Khoá JSON giữ nguyên tên field (camelCase) – khớp API mock_server
+          # (docs: accessToken, refreshToken, expiresIn) và body app tự gửi.

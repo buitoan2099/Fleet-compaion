@@ -1,19 +1,21 @@
 import 'dart:async';
 
 import 'package:fleet_companion/core/result/result.dart';
-import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart';
+import 'package:fleet_companion/features/login/bloc/login_cubit.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
+import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_text_field.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Màn 01 · Đăng nhập. [LoginCubit] được cấp ở router.
+/// Màn Đăng nhập. [LoginCubit] được cấp ở router.
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -53,20 +55,16 @@ class _LoginPageState extends State<LoginPage> {
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              // Form đọc: tối đa 480 trên màn rộng (design spec).
+              // Form đọc: tối đa 480 trên màn rộng.
               constraints: const BoxConstraints(maxWidth: 480),
-              child: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenH,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight,
-                    ),
-                    child: const IntrinsicHeight(child: _LoginForm()),
-                  ),
-                ),
+              // Không còn ghi chú dính đáy → không cần IntrinsicHeight/minHeight;
+              // cuộn được khi bàn phím mở.
+              child: const SingleChildScrollView(
+                // Kéo cuộn cũng tắt bàn phím.
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+                child: _LoginForm(),
               ),
             ),
           ),
@@ -84,9 +82,7 @@ class _LoginPageState extends State<LoginPage> {
     final message = loginAttempt && failure is UnauthorizedFailure
         ? lang.authInvalidCredentials
         : failure.message(context);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppToast.show(context, title: message, tone: Tone.error);
   }
 }
 
@@ -110,15 +106,19 @@ class _LoginForm extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl), // + spacing 20 = top 40
             const _Logo(),
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
-                Text(lang.appTitle, style: text.headlineMedium),
+                Text(
+                  lang.appTitle,
+                  style: text.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
                 Text(
                   locked == null
                       ? lang.authTagline
                       : lang.authHello(locked.name),
                   style: text.bodyMedium?.copyWith(color: colors.textMuted),
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -126,10 +126,11 @@ class _LoginForm extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.md,
+                spacing: AppSpacing.lg,
                 children: [
                   if (locked == null)
                     AppTextField(
+                      label: lang.authPhoneLabel,
                       hint: lang.authPhoneHint,
                       icon: AppIcons.phone,
                       initialValue: state.phone,
@@ -149,6 +150,7 @@ class _LoginForm extends StatelessWidget {
                   else
                     _LockedAccount(phone: locked.phone),
                   AppTextField(
+                    label: lang.authPasswordLabel,
                     hint: lang.authPasswordHint,
                     icon: AppIcons.lock,
                     obscure: true,
@@ -165,13 +167,10 @@ class _LoginForm extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () => ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(lang.authForgotPasswordUnavailable),
-                          ),
-                        ),
+                      onPressed: () => AppToast.show(
+                        context,
+                        title: lang.authForgotPasswordUnavailable,
+                      ),
                       child: Text(
                         lang.authForgotPassword,
                         style: text.labelLarge?.copyWith(
@@ -188,12 +187,8 @@ class _LoginForm extends StatelessWidget {
               height: 56,
               child: FilledButton(
                 onPressed: state.canSubmit ? cubit.submit : null,
-                child: state.submitting && kind == null
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(lang.authSignIn),
+                // Loading toàn app do LoginCubit bật, nút chỉ bị disable.
+                child: Text(lang.authSignIn),
               ),
             ),
             if (kind != null) ...[
@@ -227,18 +222,7 @@ class _LoginForm extends StatelessWidget {
                 child: Text(lang.authOtherAccount),
               ),
             ],
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
-              child: Text(
-                lang.authSecureNote,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(
-                  fontSize: 12,
-                  color: colors.textMuted,
-                ),
-              ),
-            ),
+            const SizedBox(height: AppSpacing.xl), // + spacing 20 = đáy 40
           ],
         );
       },
@@ -252,8 +236,7 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Align(
-      alignment: Alignment.centerLeft,
+    return Center(
       child: Container(
         width: 72,
         height: 72,

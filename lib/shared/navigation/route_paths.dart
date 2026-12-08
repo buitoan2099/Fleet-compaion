@@ -1,4 +1,7 @@
 abstract class RoutePaths {
+  /// Route đầu tiên: đọc phiên đã lưu, xong tự đi tiếp.
+  static const splash = '/splash';
+
   /// Ngoài khung tab; router tự chuyển tới khi chưa đăng nhập.
   static const login = '/login';
 
@@ -8,6 +11,6 @@ abstract class RoutePaths {
   static const history = '/history';
   static const settings = '/settings';
 
-  /// Màn 03 – ngoài khung tab (push đè lên thanh điều hướng).
+  /// Kết nối xe – ngoài khung tab (push đè lên thanh điều hướng).
   static const connection = '/connection';
 }

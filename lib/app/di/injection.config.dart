@@ -13,14 +13,15 @@
 import 'package:dio/dio.dart' as _i361;
 import 'package:fleet_companion/app/config/app_config.dart' as _i333;
 import 'package:fleet_companion/app/di/register_module.dart' as _i223;
-import 'package:fleet_companion/features/connection/presentation/bloc/connection_cubit.dart'
-    as _i133;
-import 'package:fleet_companion/features/dashboard/presentation/bloc/dashboard_cubit.dart'
-    as _i1009;
-import 'package:fleet_companion/features/login/presentation/bloc/login_cubit.dart'
-    as _i927;
-import 'package:fleet_companion/features/settings/presentation/bloc/security_cubit.dart'
-    as _i702;
+import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart'
+    as _i632;
+import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart'
+    as _i813;
+import 'package:fleet_companion/features/login/bloc/login_cubit.dart' as _i976;
+import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart'
+    as _i898;
+import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart'
+    as _i287;
 import 'package:fleet_companion/modules/auth/auth.dart' as _i101;
 import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart'
     as _i218;
@@ -41,6 +42,9 @@ import 'package:fleet_companion/modules/vehicle/data/repositories/vehicle_reposi
 import 'package:fleet_companion/modules/vehicle/domain/repositories/vehicle_repository.dart'
     as _i820;
 import 'package:fleet_companion/modules/vehicle/vehicle.dart' as _i625;
+import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart' as _i25;
+import 'package:fleet_companion/shared/loading/loading_controller.dart'
+    as _i786;
 import 'package:fleet_companion/shared/network/contracts/token_provider.dart'
     as _i355;
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart'
@@ -53,6 +57,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:local_auth/local_auth.dart' as _i152;
+import 'package:package_info_plus/package_info_plus.dart' as _i655;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import 'package:vehicle_link/vehicle_link.dart' as _i682;
 
@@ -68,11 +73,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.prefs,
       preResolve: true,
     );
+    await gh.factoryAsync<_i655.PackageInfo>(
+      () => registerModule.packageInfo,
+      preResolve: true,
+    );
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
     );
     gh.lazySingleton<_i152.LocalAuthentication>(() => registerModule.localAuth);
     gh.lazySingleton<_i682.VehicleLinkClient>(() => registerModule.vehicleLink);
+    gh.lazySingleton<_i25.LoadingCubit>(() => _i25.LoadingCubit());
+    gh.lazySingleton<_i786.LoadingController>(
+      () => _i786.LoadingController(gh<_i25.LoadingCubit>()),
+    );
     gh.lazySingleton<_i239.KeyValueStore>(
       () => _i239.SharedPrefsStore(gh<_i460.SharedPreferences>()),
     );
@@ -101,11 +114,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i610.AppCubit>(
       () => _i610.AppCubit(gh<_i301.AppPrefsStore>()),
     );
-    gh.factory<_i133.ConnectionCubit>(
-      () => _i133.ConnectionCubit(gh<_i625.VehicleRepository>()),
-    );
-    gh.factory<_i1009.DashboardCubit>(
-      () => _i1009.DashboardCubit(gh<_i625.VehicleRepository>()),
+    gh.factory<_i632.ConnectionCubit>(
+      () => _i632.ConnectionCubit(gh<_i625.VehicleRepository>()),
     );
     gh.lazySingleton<_i978.TokenStorage>(
       () => _i978.TokenStorage(gh<_i358.SecureStore>()),
@@ -128,11 +138,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i413.TokenRefresher>(),
       ),
     );
-    gh.factory<_i927.LoginCubit>(
-      () => _i927.LoginCubit(gh<_i101.AuthRepository>()),
+    gh.factory<_i813.DashboardCubit>(
+      () => _i813.DashboardCubit(
+        gh<_i625.VehicleRepository>(),
+        gh<_i101.AuthRepository>(),
+      ),
     );
-    gh.factory<_i702.SecurityCubit>(
-      () => _i702.SecurityCubit(gh<_i101.AuthRepository>()),
+    gh.factory<_i898.SettingsCubit>(
+      () => _i898.SettingsCubit(
+        gh<_i101.AuthRepository>(),
+        gh<_i625.VehicleRepository>(),
+      ),
+    );
+    gh.factory<_i287.SplashCubit>(
+      () => _i287.SplashCubit(gh<_i101.AuthRepository>()),
+    );
+    gh.factory<_i976.LoginCubit>(
+      () => _i976.LoginCubit(
+        gh<_i101.AuthRepository>(),
+        gh<_i786.LoadingController>(),
+      ),
     );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.dio(

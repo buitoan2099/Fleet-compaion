@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'security_state.dart';
+part of 'settings_state.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,48 +13,49 @@ part of 'security_state.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$SecurityState {
+mixin _$SettingsState {
 
-/// `null` → máy không có sinh trắc học → ẩn công tắc.
+/// Nguồn xe đang kết nối / đang nối; `null` = chưa kết nối.
+ VehicleSourceType? get vehicleSource;/// `null` → máy không có sinh trắc học → ẩn công tắc.
  BiometricKind? get biometricKind; bool get biometricEnabled;/// Đang hiện hộp thoại quét → khoá công tắc.
- bool get busy;/// Lỗi lần bật gần nhất → snackbar.
+ bool get busy;/// Lỗi lần bật gần nhất → toast.
  Failure? get failure;
-/// Create a copy of SecurityState
+/// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SecurityStateCopyWith<SecurityState> get copyWith => _$SecurityStateCopyWithImpl<SecurityState>(this as SecurityState, _$identity);
+$SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImpl<SettingsState>(this as SettingsState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as SecurityState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityState&&(identical(other.biometricKind, _this.biometricKind) || other.biometricKind == _this.biometricKind)&&(identical(other.biometricEnabled, _this.biometricEnabled) || other.biometricEnabled == _this.biometricEnabled)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  final _this = this as SettingsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.vehicleSource, _this.vehicleSource) || other.vehicleSource == _this.vehicleSource)&&(identical(other.biometricKind, _this.biometricKind) || other.biometricKind == _this.biometricKind)&&(identical(other.biometricEnabled, _this.biometricEnabled) || other.biometricEnabled == _this.biometricEnabled)&&(identical(other.busy, _this.busy) || other.busy == _this.busy)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as SecurityState;
-  return Object.hash(runtimeType,_this.biometricKind,_this.biometricEnabled,_this.busy,_this.failure);
+  final _this = this as SettingsState;
+  return Object.hash(runtimeType,_this.vehicleSource,_this.biometricKind,_this.biometricEnabled,_this.busy,_this.failure);
 }
 
 @override
 String toString() {
-  final _this = this as SecurityState;
-  return 'SecurityState(biometricKind: ${_this.biometricKind}, biometricEnabled: ${_this.biometricEnabled}, busy: ${_this.busy}, failure: ${_this.failure})';
+  final _this = this as SettingsState;
+  return 'SettingsState(vehicleSource: ${_this.vehicleSource}, biometricKind: ${_this.biometricKind}, biometricEnabled: ${_this.biometricEnabled}, busy: ${_this.busy}, failure: ${_this.failure})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SecurityStateCopyWith<$Res>  {
-  factory $SecurityStateCopyWith(SecurityState value, $Res Function(SecurityState) _then) = _$SecurityStateCopyWithImpl;
+abstract mixin class $SettingsStateCopyWith<$Res>  {
+  factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- BiometricKind? biometricKind, bool biometricEnabled, bool busy, Failure? failure
+ VehicleSourceType? vehicleSource, BiometricKind? biometricKind, bool biometricEnabled, bool busy, Failure? failure
 });
 
 
@@ -62,18 +63,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$SecurityStateCopyWithImpl<$Res>
-    implements $SecurityStateCopyWith<$Res> {
-  _$SecurityStateCopyWithImpl(this._self, this._then);
+class _$SettingsStateCopyWithImpl<$Res>
+    implements $SettingsStateCopyWith<$Res> {
+  _$SettingsStateCopyWithImpl(this._self, this._then);
 
-  final SecurityState _self;
-  final $Res Function(SecurityState) _then;
+  final SettingsState _self;
+  final $Res Function(SettingsState) _then;
 
-/// Create a copy of SecurityState
+/// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? biometricKind = freezed,Object? biometricEnabled = null,Object? busy = null,Object? failure = freezed,}) {
-  return _then(SecurityState(
-biometricKind: freezed == biometricKind ? _self.biometricKind : biometricKind // ignore: cast_nullable_to_non_nullable
+@pragma('vm:prefer-inline') @override $Res call({Object? vehicleSource = freezed,Object? biometricKind = freezed,Object? biometricEnabled = null,Object? busy = null,Object? failure = freezed,}) {
+  return _then(SettingsState(
+vehicleSource: freezed == vehicleSource ? _self.vehicleSource : vehicleSource // ignore: cast_nullable_to_non_nullable
+as VehicleSourceType?,biometricKind: freezed == biometricKind ? _self.biometricKind : biometricKind // ignore: cast_nullable_to_non_nullable
 as BiometricKind?,biometricEnabled: null == biometricEnabled ? _self.biometricEnabled : biometricEnabled // ignore: cast_nullable_to_non_nullable
 as bool,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
@@ -84,8 +86,8 @@ as Failure?,
 }
 
 
-/// Adds pattern-matching-related methods to [SecurityState].
-extension SecurityStatePatterns on SecurityState {
+/// Adds pattern-matching-related methods to [SettingsState].
+extension SettingsStatePatterns on SettingsState {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -98,10 +100,10 @@ extension SecurityStatePatterns on SecurityState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SecurityState value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SettingsState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _SecurityState() when $default != null:
+case _SettingsState() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -120,10 +122,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SecurityState value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SettingsState value)  $default,){
 final _that = this;
 switch (_that) {
-case _SecurityState():
+case _SettingsState():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -141,10 +143,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SecurityState value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SettingsState value)?  $default,){
 final _that = this;
 switch (_that) {
-case _SecurityState() when $default != null:
+case _SettingsState() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( VehicleSourceType? vehicleSource,  BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _SecurityState() when $default != null:
-return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
+case _SettingsState() when $default != null:
+return $default(_that.vehicleSource,_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.fail
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( VehicleSourceType? vehicleSource,  BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)  $default,) {final _that = this;
 switch (_that) {
-case _SecurityState():
-return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
+case _SettingsState():
+return $default(_that.vehicleSource,_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.fail
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( VehicleSourceType? vehicleSource,  BiometricKind? biometricKind,  bool biometricEnabled,  bool busy,  Failure? failure)?  $default,) {final _that = this;
 switch (_that) {
-case _SecurityState() when $default != null:
-return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
+case _SettingsState() when $default != null:
+return $default(_that.vehicleSource,_that.biometricKind,_that.biometricEnabled,_that.busy,_that.failure);case _:
   return null;
 
 }
@@ -217,51 +219,53 @@ return $default(_that.biometricKind,_that.biometricEnabled,_that.busy,_that.fail
 /// @nodoc
 
 
-class _SecurityState implements SecurityState {
-  const _SecurityState({this.biometricKind, this.biometricEnabled = false, this.busy = false, this.failure});
+class _SettingsState implements SettingsState {
+  const _SettingsState({this.vehicleSource, this.biometricKind, this.biometricEnabled = false, this.busy = false, this.failure});
   
 
+/// Nguồn xe đang kết nối / đang nối; `null` = chưa kết nối.
+@override final  VehicleSourceType? vehicleSource;
 /// `null` → máy không có sinh trắc học → ẩn công tắc.
 @override final  BiometricKind? biometricKind;
 @override@JsonKey() final  bool biometricEnabled;
 /// Đang hiện hộp thoại quét → khoá công tắc.
 @override@JsonKey() final  bool busy;
-/// Lỗi lần bật gần nhất → snackbar.
+/// Lỗi lần bật gần nhất → toast.
 @override final  Failure? failure;
 
-/// Create a copy of SecurityState
+/// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SecurityStateCopyWith<_SecurityState> get copyWith => __$SecurityStateCopyWithImpl<_SecurityState>(this, _$identity);
+_$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWithImpl<_SettingsState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityState&&(identical(other.biometricKind, biometricKind) || other.biometricKind == biometricKind)&&(identical(other.biometricEnabled, biometricEnabled) || other.biometricEnabled == biometricEnabled)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.vehicleSource, vehicleSource) || other.vehicleSource == vehicleSource)&&(identical(other.biometricKind, biometricKind) || other.biometricKind == biometricKind)&&(identical(other.biometricEnabled, biometricEnabled) || other.biometricEnabled == biometricEnabled)&&(identical(other.busy, busy) || other.busy == busy)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,biometricKind,biometricEnabled,busy,failure);
+    return Object.hash(runtimeType,vehicleSource,biometricKind,biometricEnabled,busy,failure);
 }
 
 @override
 String toString() {
-    return 'SecurityState(biometricKind: $biometricKind, biometricEnabled: $biometricEnabled, busy: $busy, failure: $failure)';
+    return 'SettingsState(vehicleSource: $vehicleSource, biometricKind: $biometricKind, biometricEnabled: $biometricEnabled, busy: $busy, failure: $failure)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SecurityStateCopyWith<$Res> implements $SecurityStateCopyWith<$Res> {
-  factory _$SecurityStateCopyWith(_SecurityState value, $Res Function(_SecurityState) _then) = __$SecurityStateCopyWithImpl;
+abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopyWith<$Res> {
+  factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- BiometricKind? biometricKind, bool biometricEnabled, bool busy, Failure? failure
+ VehicleSourceType? vehicleSource, BiometricKind? biometricKind, bool biometricEnabled, bool busy, Failure? failure
 });
 
 
@@ -269,18 +273,19 @@ $Res call({
 
 }
 /// @nodoc
-class __$SecurityStateCopyWithImpl<$Res>
-    implements _$SecurityStateCopyWith<$Res> {
-  __$SecurityStateCopyWithImpl(this._self, this._then);
+class __$SettingsStateCopyWithImpl<$Res>
+    implements _$SettingsStateCopyWith<$Res> {
+  __$SettingsStateCopyWithImpl(this._self, this._then);
 
-  final _SecurityState _self;
-  final $Res Function(_SecurityState) _then;
+  final _SettingsState _self;
+  final $Res Function(_SettingsState) _then;
 
-/// Create a copy of SecurityState
+/// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? biometricKind = freezed,Object? biometricEnabled = null,Object? busy = null,Object? failure = freezed,}) {
-  return _then(_SecurityState(
-biometricKind: freezed == biometricKind ? _self.biometricKind : biometricKind // ignore: cast_nullable_to_non_nullable
+@override @pragma('vm:prefer-inline') $Res call({Object? vehicleSource = freezed,Object? biometricKind = freezed,Object? biometricEnabled = null,Object? busy = null,Object? failure = freezed,}) {
+  return _then(_SettingsState(
+vehicleSource: freezed == vehicleSource ? _self.vehicleSource : vehicleSource // ignore: cast_nullable_to_non_nullable
+as VehicleSourceType?,biometricKind: freezed == biometricKind ? _self.biometricKind : biometricKind // ignore: cast_nullable_to_non_nullable
 as BiometricKind?,biometricEnabled: null == biometricEnabled ? _self.biometricEnabled : biometricEnabled // ignore: cast_nullable_to_non_nullable
 as bool,busy: null == busy ? _self.busy : busy // ignore: cast_nullable_to_non_nullable
 as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
