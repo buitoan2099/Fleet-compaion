@@ -419,6 +419,8 @@ private open class VehicleLinkApiPigeonCodec : StandardMessageCodec() {
   }
 }
 
+val VehicleLinkApiPigeonMethodCodec = StandardMethodCodec(VehicleLinkApiPigeonCodec())
+
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface VehicleLinkHostApi {
@@ -429,6 +431,8 @@ interface VehicleLinkHostApi {
   suspend fun getVehicleInfo(): VehicleInfo
   /**doc so lieu */
   suspend fun readTelemetry(): TelemetrySnapshot
+  /** Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay. */
+  fun setTelemetryPeriod(periodMs: Long)
 
   companion object {
     /** The codec used by VehicleLinkHostApi. */
@@ -525,6 +529,24 @@ interface VehicleLinkHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.setTelemetryPeriod$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val periodMsArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              api.setTelemetryPeriod(periodMsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              VehicleLinkApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -557,3 +579,85 @@ class VehicleLinkFlutterApi(private val binaryMessenger: BinaryMessenger, privat
     }
   }
 }
+
+private class VehicleLinkApiPigeonStreamHandler<T>(
+    val wrapper: VehicleLinkApiPigeonEventChannelWrapper<T>
+) : EventChannel.StreamHandler {
+  var pigeonSink: PigeonEventSink<T>? = null
+
+  override fun onListen(p0: Any?, sink: EventChannel.EventSink) {
+    pigeonSink = PigeonEventSink<T>(sink)
+    wrapper.onListen(p0, pigeonSink!!)
+  }
+
+  override fun onCancel(p0: Any?) {
+    pigeonSink = null
+    wrapper.onCancel(p0)
+  }
+}
+
+interface VehicleLinkApiPigeonEventChannelWrapper<T> {
+  fun onListen(p0: Any?, sink: PigeonEventSink<T>) {}
+
+  fun onCancel(p0: Any?) {}
+}
+
+class PigeonEventSink<T>(private val sink: EventChannel.EventSink) {
+  fun success(value: T) {
+    sink.success(value)
+  }
+
+  fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
+    sink.error(errorCode, errorMessage, errorDetails)
+  }
+
+  fun endOfStream() {
+    sink.endOfStream()
+  }
+}
+      
+/** A typed channel for communicating with the Flutter application using asynchronous event streams. */
+class StreamTelemetryEventChannel(messenger: BinaryMessenger, instanceName: String = "") {
+  private val channel: EventChannel
+
+  init {
+    var channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry"
+    if (instanceName.isNotEmpty()) {
+      channelName += ".$instanceName"
+    }
+    channel = EventChannel(messenger, channelName, VehicleLinkApiPigeonMethodCodec)
+  }
+
+  /**
+   * Sets the stream handler for this channel, replacing any previous handler.
+   *
+   * Pass `null` to remove the event channel registration.
+   */
+  fun setStreamHandler(streamHandler: StreamTelemetryStreamHandler?) {
+    val internalHandler = streamHandler?.let { VehicleLinkApiPigeonStreamHandler<TelemetrySnapshot>(it) }
+    channel.setStreamHandler(internalHandler)
+  }
+}
+
+abstract class StreamTelemetryStreamHandler : VehicleLinkApiPigeonEventChannelWrapper<TelemetrySnapshot> {
+  companion object {
+    /**
+     * Creates and returns a new event channel that calls the provided stream handler.
+     *
+     * The returned channel can be stored to allow changing or removing the stream handler.
+     * If the handler will not be changed for the lifetime of the engine associated with the messenger,
+     * the return value can be ignored.
+     */
+    fun register(messenger: BinaryMessenger, streamHandler: StreamTelemetryStreamHandler, instanceName: String = ""): StreamTelemetryEventChannel {
+      val channel = StreamTelemetryEventChannel(messenger, instanceName)
+      channel.setStreamHandler(streamHandler)
+      return channel
+    }
+  }
+
+  // Implement methods from VehicleLinkApiPigeonEventChannelWrapper
+  override fun onListen(p0: Any?, sink: PigeonEventSink<TelemetrySnapshot>) {}
+
+  override fun onCancel(p0: Any?) {}
+}
+      

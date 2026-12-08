@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -176,6 +178,32 @@ void main() {
       final reply = await _sendFromNative(true, null);
 
       expect(reply, isNull, reason: 'Không còn handler nào → native nhận reply null');
+    });
+  });
+  // ---------------------------------------------------------------------------
+  group('native -> Dart (EventChannel telemetry)', (){
+    test('telemetry gọi openTelemetry đúng một lần dù đọc nhiều lần', (){
+      var opened = 0;
+      final client = VehicleLinkClient(
+        hostApi: host,
+        openTelemetry: (){
+          opened++;
+          return const Stream.empty();
+        }
+      );
+      client.telemetry;
+      client.telemetry;
+      expect(opened, 1);
+    });
+
+    test('phát lại đúng snapshot từ nguồn', () async {
+      final source = StreamController<TelemetrySnapshot>.broadcast();
+      final client = VehicleLinkClient(hostApi: host, openTelemetry: () => source.stream);
+      final snap = TelemetrySnapshot(speedKmh: 42, rpm: 2100, fuelPercent: 61,
+          coolantC: 90, dtcCodes: const [], timestampMs: 1);
+      final got = client.telemetry.first;
+      source.add(snap);
+      expect(await got, snap);
     });
   });
 }

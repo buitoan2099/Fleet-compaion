@@ -393,6 +393,8 @@ class VehicleLinkApiPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendabl
   static let shared = VehicleLinkApiPigeonCodec(readerWriter: VehicleLinkApiPigeonCodecReaderWriter())
 }
 
+var vehicleLinkApiPigeonMethodCodec = FlutterStandardMethodCodec(readerWriter: VehicleLinkApiPigeonCodecReaderWriter());
+
 
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol VehicleLinkHostApi {
@@ -403,6 +405,8 @@ protocol VehicleLinkHostApi {
   func getVehicleInfo() async throws -> VehicleInfo
   ///doc so lieu
   func readTelemetry() async throws -> TelemetrySnapshot
+  /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
+  func setTelemetryPeriod(periodMs: Int64) throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -487,6 +491,22 @@ class VehicleLinkHostApiSetup {
     } else {
       readTelemetryChannel.setMessageHandler(nil)
     }
+    /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
+    let setTelemetryPeriodChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.setTelemetryPeriod\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setTelemetryPeriodChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let periodMsArg = args[0] as! Int64
+        do {
+          try api.setTelemetryPeriod(periodMs: periodMsArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setTelemetryPeriodChannel.setMessageHandler(nil)
+    }
   }
 }
 
@@ -527,3 +547,91 @@ class VehicleLinkFlutterApi: VehicleLinkFlutterApiProtocol {
     }
   }
 }
+
+private class PigeonStreamHandler<ReturnType>: NSObject, FlutterStreamHandler {
+  private let wrapper: PigeonEventChannelWrapper<ReturnType>
+  private var pigeonSink: PigeonEventSink<ReturnType>? = nil
+
+  init(wrapper: PigeonEventChannelWrapper<ReturnType>) {
+    self.wrapper = wrapper
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink)
+    -> FlutterError?
+  {
+    pigeonSink = PigeonEventSink<ReturnType>(events)
+    wrapper.onListen(withArguments: arguments, sink: pigeonSink!)
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    pigeonSink = nil
+    wrapper.onCancel(withArguments: arguments)
+    return nil
+  }
+}
+
+class PigeonEventChannelWrapper<ReturnType> {
+  func onListen(withArguments arguments: Any?, sink: PigeonEventSink<ReturnType>) {}
+  func onCancel(withArguments arguments: Any?) {}
+}
+
+class PigeonEventSink<ReturnType> {
+  private let sink: FlutterEventSink
+
+  init(_ sink: @escaping FlutterEventSink) {
+    self.sink = sink
+  }
+
+  func success(_ value: ReturnType) {
+    sink(value)
+  }
+
+  func error(code: String, message: String?, details: Any?) {
+    sink(FlutterError(code: code, message: message, details: details))
+  }
+
+  func endOfStream() {
+    sink(FlutterEndOfEventStream)
+  }
+
+}
+
+/// A typed channel for communicating with the Flutter application using asynchronous event streams.
+class StreamTelemetryEventChannel {
+  private let channel: FlutterEventChannel
+
+  init(messenger: FlutterBinaryMessenger, instanceName: String = "") {
+    var channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry"
+    if !instanceName.isEmpty {
+      channelName += ".\(instanceName)"
+    }
+    channel = FlutterEventChannel(name: channelName, binaryMessenger: messenger, codec: vehicleLinkApiPigeonMethodCodec)
+  }
+
+  /// Sets the stream handler for this channel, replacing any previous handler.
+  /// 
+  /// Pass `nil` to remove the event channel registration.
+  func setStreamHandler(_ streamHandler: StreamTelemetryStreamHandler?) {
+    let internalHandler = streamHandler.map({ PigeonStreamHandler<TelemetrySnapshot>(wrapper: $0) })
+    channel.setStreamHandler(internalHandler)
+  }
+}
+
+class StreamTelemetryStreamHandler: PigeonEventChannelWrapper<TelemetrySnapshot> {
+  /// Creates and returns a new event channel that calls the provided stream handler.
+  /// 
+  /// The returned channel can be stored to allow changing or removing the stream handler.
+  /// If the handler will not be changed for the lifetime of the engine associated with the messenger,
+  /// the return value can be ignored.
+  @discardableResult static func register(
+    with messenger: FlutterBinaryMessenger,
+    instanceName: String = "",
+    streamHandler: StreamTelemetryStreamHandler
+  ) -> StreamTelemetryEventChannel {
+    let channel = StreamTelemetryEventChannel(messenger: messenger, instanceName: instanceName)
+    channel.setStreamHandler(streamHandler)
+    return channel
+  }
+}
+      

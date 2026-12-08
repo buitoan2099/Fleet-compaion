@@ -315,6 +315,8 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
+const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
+
 class VehicleLinkHostApi {
   /// Constructor for [VehicleLinkHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -421,6 +423,24 @@ class VehicleLinkHostApi {
     ;
     return pigeonVar_replyValue! as TelemetrySnapshot;
   }
+
+  /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
+  Future<void> setTelemetryPeriod(int periodMs) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.setTelemetryPeriod$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[periodMs]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
 }
 
 abstract class VehicleLinkFlutterApi {
@@ -459,3 +479,21 @@ abstract class VehicleLinkFlutterApi {
     }
   }
 }
+
+/// Returns a broadcast [Stream] of events from the `streamTelemetry` event channel.
+///
+/// Each call to this method creates a new [EventChannel], so it should
+/// not be called multiple times for the same `instanceName`. To deliver
+/// events to multiple listeners, call this method once and listen to the
+/// returned broadcast stream multiple times instead.
+Stream<TelemetrySnapshot> streamTelemetry( {String instanceName = ''}) {
+  if (instanceName.isNotEmpty) {
+    instanceName = '.$instanceName';
+  }
+  final EventChannel streamTelemetryChannel =
+      EventChannel('dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry$instanceName', pigeonMethodCodec);
+  return streamTelemetryChannel.receiveBroadcastStream().map((dynamic event) {
+    return event as TelemetrySnapshot;
+  });
+}
+    

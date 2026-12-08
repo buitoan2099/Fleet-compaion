@@ -5,15 +5,14 @@ import 'package:pigeon/pigeon.dart';
     dartPackageName: 'vehicle_link',
     dartOut: 'lib/src/vehicle_link_api.g.dart',
     dartOptions: DartOptions(),
-    kotlinOut: 'android/src/main/kotlin/com/demo/vehicle_link/VehicleLinkApi.g.kt',
+    kotlinOut:
+        'android/src/main/kotlin/com/demo/vehicle_link/VehicleLinkApi.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.demo.vehicle_link'),
     swiftOut: 'ios/vehicle_link/Sources/vehicle_link/VehicleLinkApi.g.swift',
     swiftOptions: SwiftOptions(),
   ),
 )
-
 // ---------- Kiểu dữ liệu ----------
-
 /// Nguồn dữ liệu xe.
 enum SourceType {
   /// Bộ giả lập viết bằng Kotlin/Swift – chạy được trên simulator, không cần phần cứng.
@@ -109,10 +108,18 @@ abstract class VehicleLinkHostApi {
   ///doc so lieu
   @async
   TelemetrySnapshot readTelemetry();
+
+  /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
+  void setTelemetryPeriod(int periodMs);
 }
 
 @FlutterApi()
 abstract class VehicleLinkFlutterApi {
   ///Bao trang thai ket noi thay doi
   void onConnectionChanged(bool connected, String? reason);
+}
+
+@EventChannelApi()
+abstract class VehicleLinkEventApi {
+  TelemetrySnapshot streamTelemetry();
 }
