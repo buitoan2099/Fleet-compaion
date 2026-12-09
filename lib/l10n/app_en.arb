@@ -135,7 +135,7 @@
   "permissionStepAlways": "Step 2 · Always allow",
   "permissionStepAlwaysHint": "Needed to record trips in the background",
   "permissionNotifications": "Notifications",
-  "permissionNotificationsHint": "Harsh braking and geofence alerts",
+  "permissionNotificationsHint": "Trip recording status, harsh braking and geofence alerts",
   "permissionAllowed": "Allowed",
   "permissionDenied": "Denied – open Settings to enable",
   "permissionPreciseOff": "Precise location is off",
@@ -504,5 +504,6 @@
   "tripInterruptedError": "Could not save the route (storage may be full).",
   "tripInterruptedUnknown": "Recording stopped unexpectedly.",
   "tripNotificationText": "Your route is being recorded",
+  "tripInterruptedNotificationText": "Route recording has stopped. Open the app to see why.",
   "tripNotificationStop": "Stop"
 }

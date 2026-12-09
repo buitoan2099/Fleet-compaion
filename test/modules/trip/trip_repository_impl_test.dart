@@ -32,6 +32,8 @@ const _settings = TripSettings(
   notificationTitle: 'Recording',
   notificationText: 'Trip in progress',
   stopLabel: 'Stop',
+  interruptedTitle: 'Trip interrupted',
+  interruptedText: 'Recording stopped',
 );
 
 void main() {
@@ -51,6 +53,8 @@ void main() {
         notificationTitle: '',
         notificationText: '',
         stopLabel: '',
+        interruptedTitle: '',
+        interruptedText: '',
       ),
     );
   });
@@ -137,6 +141,8 @@ void main() {
               as link.TripConfig;
       expect(config.intervalMs, 1000);
       expect(config.stopLabel, 'Stop');
+      expect(config.interruptedTitle, 'Trip interrupted');
+      expect(config.interruptedText, 'Recording stopped');
     });
 
     for (final (code, failure) in [

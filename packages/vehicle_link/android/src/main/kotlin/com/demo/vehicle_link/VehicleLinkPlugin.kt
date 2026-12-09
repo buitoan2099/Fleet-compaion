@@ -10,6 +10,7 @@ import com.demo.vehicle_link.source.SimulatorSource
 import com.demo.vehicle_link.source.TelemetryStreamHandler
 import com.demo.vehicle_link.source.VehicleSource
 import com.demo.vehicle_link.trip.LocationPermissions
+import com.demo.vehicle_link.trip.NotificationPermissions
 import com.demo.vehicle_link.trip.TrackPointStreamHandler
 import com.demo.vehicle_link.trip.TripRecorder
 import com.demo.vehicle_link.trip.TripRecordingService
@@ -41,6 +42,7 @@ class VehicleLinkPlugin :
     private lateinit var context: Context
     private var activity: ActivityPluginBinding? = null
     private var pendingPermission: CancellableContinuation<LocationPermissionStatus>? = null
+    private var pendingNotification: CancellableContinuation<NotificationAccess>? = null
     private val trackPointHandler = TrackPointStreamHandler()
     private var trackPointChannel: StreamTrackPointsEventChannel? = null
 
@@ -138,16 +140,48 @@ class VehicleLinkPlugin :
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray,
-    ): Boolean {
-        if (requestCode != LocationPermissions.REQUEST_CODE) return false
-        finishPermissionRequest()
-        return true
+    ): Boolean = when (requestCode) {
+        LocationPermissions.REQUEST_CODE -> {
+            finishPermissionRequest()
+            true
+        }
+        NotificationPermissions.REQUEST_CODE -> {
+            finishNotificationRequest()
+            true
+        }
+        else -> false
     }
 
     private fun finishPermissionRequest() {
         val cont = pendingPermission ?: return
         pendingPermission = null
         if (cont.isActive) cont.resume(LocationPermissions.afterRequest(context, activity?.activity))
+    }
+
+    // ---------- Quyền thông báo ----------
+
+    override suspend fun checkNotificationPermission(): NotificationAccess =
+        NotificationPermissions.status(context)
+
+    override suspend fun requestNotificationPermission(): NotificationAccess {
+        val permissions = NotificationPermissions.permissionsToRequest(context)
+            ?: return NotificationPermissions.status(context)
+        val binding = activity ?: throw FlutterError("NO_ACTIVITY", "Không có Activity để xin quyền", null)
+        if (pendingNotification != null) {
+            throw FlutterError("REQUEST_IN_PROGRESS", "Đang chờ kết quả xin quyền", null)
+        }
+        // Đã bị chặn: hệ thống trả kết quả ngay, không hiện hộp thoại → gọi lại vô hại.
+        return suspendCancellableCoroutine { cont ->
+            pendingNotification = cont
+            cont.invokeOnCancellation { pendingNotification = null }
+            ActivityCompat.requestPermissions(binding.activity, permissions, NotificationPermissions.REQUEST_CODE)
+        }
+    }
+
+    private fun finishNotificationRequest() {
+        val cont = pendingNotification ?: return
+        pendingNotification = null
+        if (cont.isActive) cont.resume(NotificationPermissions.afterRequest(context, activity?.activity))
     }
 
     override fun openAppSettings() {
@@ -242,6 +276,7 @@ class VehicleLinkPlugin :
         activity?.removeRequestPermissionsResultListener(this)
         activity = null
         finishPermissionRequest() // không để Dart chờ mãi
+        finishNotificationRequest()
     }
 
     private fun requireSource(): VehicleSource {

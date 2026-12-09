@@ -132,6 +132,13 @@ enum LocationAccess {
   always;
 }
 
+/// denied: chưa cấp, còn hỏi được. deniedForever: chỉ còn mở Cài đặt.
+enum NotificationAccess {
+  granted,
+  denied,
+  deniedForever;
+}
+
 enum TripState {
   recording,
   interrupted;
@@ -346,6 +353,8 @@ class TripConfig {
     required this.notificationTitle,
     required this.notificationText,
     required this.stopLabel,
+    required this.interruptedTitle,
+    required this.interruptedText,
   });
 
   /// Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian).
@@ -361,6 +370,11 @@ class TripConfig {
 
   String stopLabel;
 
+  /// Thông báo khi chuyến bị gián đoạn lúc app không mở (Android). iOS bỏ qua.
+  String interruptedTitle;
+
+  String interruptedText;
+
   List<Object?> _toList() {
     return <Object?>[
       intervalMs,
@@ -368,6 +382,8 @@ class TripConfig {
       notificationTitle,
       notificationText,
       stopLabel,
+      interruptedTitle,
+      interruptedText,
     ];
   }
 
@@ -382,6 +398,8 @@ class TripConfig {
       notificationTitle: result[2]! as String,
       notificationText: result[3]! as String,
       stopLabel: result[4]! as String,
+      interruptedTitle: result[5]! as String,
+      interruptedText: result[6]! as String,
     );
   }
 
@@ -394,7 +412,7 @@ class TripConfig {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(intervalMs, other.intervalMs) && _deepEquals(distanceFilterM, other.distanceFilterM) && _deepEquals(notificationTitle, other.notificationTitle) && _deepEquals(notificationText, other.notificationText) && _deepEquals(stopLabel, other.stopLabel);
+    return _deepEquals(intervalMs, other.intervalMs) && _deepEquals(distanceFilterM, other.distanceFilterM) && _deepEquals(notificationTitle, other.notificationTitle) && _deepEquals(notificationText, other.notificationText) && _deepEquals(stopLabel, other.stopLabel) && _deepEquals(interruptedTitle, other.interruptedTitle) && _deepEquals(interruptedText, other.interruptedText);
   }
 
   @override
@@ -403,7 +421,7 @@ class TripConfig {
 
   @override
   String toString() {
-    return 'TripConfig(intervalMs: $intervalMs, distanceFilterM: $distanceFilterM, notificationTitle: $notificationTitle, notificationText: $notificationText, stopLabel: $stopLabel)';
+    return 'TripConfig(intervalMs: $intervalMs, distanceFilterM: $distanceFilterM, notificationTitle: $notificationTitle, notificationText: $notificationText, stopLabel: $stopLabel, interruptedTitle: $interruptedTitle, interruptedText: $interruptedText)';
   }
 }
 
@@ -567,26 +585,29 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is LocationAccess) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is TripState) {
+    }    else if (value is NotificationAccess) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    }    else if (value is VehicleInfo) {
+    }    else if (value is TripState) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    }    else if (value is TelemetrySnapshot) {
+      writeValue(buffer, value.index);
+    }    else if (value is VehicleInfo) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is LocationPermissionStatus) {
+    }    else if (value is TelemetrySnapshot) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    }    else if (value is TripConfig) {
+    }    else if (value is LocationPermissionStatus) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    }    else if (value is TrackPoint) {
+    }    else if (value is TripConfig) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    }    else if (value is TripStatus) {
+    }    else if (value is TrackPoint) {
       buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    }    else if (value is TripStatus) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -607,18 +628,21 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : LocationAccess.values[value];
       case 132:
         final value = readValue(buffer) as int?;
-        return value == null ? null : TripState.values[value];
+        return value == null ? null : NotificationAccess.values[value];
       case 133:
-        return VehicleInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : TripState.values[value];
       case 134:
-        return TelemetrySnapshot.decode(readValue(buffer)!);
+        return VehicleInfo.decode(readValue(buffer)!);
       case 135:
-        return LocationPermissionStatus.decode(readValue(buffer)!);
+        return TelemetrySnapshot.decode(readValue(buffer)!);
       case 136:
-        return TripConfig.decode(readValue(buffer)!);
+        return LocationPermissionStatus.decode(readValue(buffer)!);
       case 137:
-        return TrackPoint.decode(readValue(buffer)!);
+        return TripConfig.decode(readValue(buffer)!);
       case 138:
+        return TrackPoint.decode(readValue(buffer)!);
+      case 139:
         return TripStatus.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -804,6 +828,45 @@ class VehicleLinkHostApi {
         isNullValid: true,
     )
     ;
+  }
+
+  /// Quyền hiện thông báo (Android 13+ `POST_NOTIFICATIONS`; iOS
+  /// UNUserNotificationCenter). Android < 13: theo công tắc thông báo của app.
+  Future<NotificationAccess> checkNotificationPermission() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkNotificationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as NotificationAccess;
+  }
+
+  /// Hiện hộp thoại hệ thống nếu còn hỏi được; không thì trả trạng thái hiện tại.
+  Future<NotificationAccess> requestNotificationPermission() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestNotificationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as NotificationAccess;
   }
 
   /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.

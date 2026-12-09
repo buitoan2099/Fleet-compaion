@@ -213,6 +213,13 @@ enum LocationAccess: Int, CaseIterable {
   case always = 3
 }
 
+/// denied: chưa cấp, còn hỏi được. deniedForever: chỉ còn mở Cài đặt.
+enum NotificationAccess: Int, CaseIterable {
+  case granted = 0
+  case denied = 1
+  case deniedForever = 2
+}
+
 enum TripState: Int, CaseIterable {
   case recording = 0
   case interrupted = 1
@@ -402,6 +409,9 @@ struct TripConfig: Hashable, CustomStringConvertible {
   var notificationTitle: String
   var notificationText: String
   var stopLabel: String
+  /// Thông báo khi chuyến bị gián đoạn lúc app không mở (Android). iOS bỏ qua.
+  var interruptedTitle: String
+  var interruptedText: String
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -411,13 +421,17 @@ struct TripConfig: Hashable, CustomStringConvertible {
     let notificationTitle = pigeonVar_list[2] as! String
     let notificationText = pigeonVar_list[3] as! String
     let stopLabel = pigeonVar_list[4] as! String
+    let interruptedTitle = pigeonVar_list[5] as! String
+    let interruptedText = pigeonVar_list[6] as! String
 
     return TripConfig(
       intervalMs: intervalMs,
       distanceFilterM: distanceFilterM,
       notificationTitle: notificationTitle,
       notificationText: notificationText,
-      stopLabel: stopLabel
+      stopLabel: stopLabel,
+      interruptedTitle: interruptedTitle,
+      interruptedText: interruptedText
     )
   }
   func toList() -> [Any?] {
@@ -427,13 +441,15 @@ struct TripConfig: Hashable, CustomStringConvertible {
       notificationTitle,
       notificationText,
       stopLabel,
+      interruptedTitle,
+      interruptedText,
     ]
   }
   static func == (lhs: TripConfig, rhs: TripConfig) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return VehicleLinkApiPigeonInternal.deepEquals(lhs.intervalMs, rhs.intervalMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.distanceFilterM, rhs.distanceFilterM) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationTitle, rhs.notificationTitle) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationText, rhs.notificationText) && VehicleLinkApiPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel)
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.intervalMs, rhs.intervalMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.distanceFilterM, rhs.distanceFilterM) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationTitle, rhs.notificationTitle) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationText, rhs.notificationText) && VehicleLinkApiPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel) && VehicleLinkApiPigeonInternal.deepEquals(lhs.interruptedTitle, rhs.interruptedTitle) && VehicleLinkApiPigeonInternal.deepEquals(lhs.interruptedText, rhs.interruptedText)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -443,10 +459,12 @@ struct TripConfig: Hashable, CustomStringConvertible {
     VehicleLinkApiPigeonInternal.deepHash(value: notificationTitle, hasher: &hasher)
     VehicleLinkApiPigeonInternal.deepHash(value: notificationText, hasher: &hasher)
     VehicleLinkApiPigeonInternal.deepHash(value: stopLabel, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: interruptedTitle, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: interruptedText, hasher: &hasher)
   }
 
   public var description: String {
-    return "TripConfig(intervalMs: \(String(describing: intervalMs)), distanceFilterM: \(String(describing: distanceFilterM)), notificationTitle: \(String(describing: notificationTitle)), notificationText: \(String(describing: notificationText)), stopLabel: \(String(describing: stopLabel)))"
+    return "TripConfig(intervalMs: \(String(describing: intervalMs)), distanceFilterM: \(String(describing: distanceFilterM)), notificationTitle: \(String(describing: notificationTitle)), notificationText: \(String(describing: notificationText)), stopLabel: \(String(describing: stopLabel)), interruptedTitle: \(String(describing: interruptedTitle)), interruptedText: \(String(describing: interruptedText)))"
   }
 }
 
@@ -597,20 +615,26 @@ private class VehicleLinkApiPigeonCodecReader: FlutterStandardReader {
     case 132:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return TripState(rawValue: enumResultAsInt)
+        return NotificationAccess(rawValue: enumResultAsInt)
       }
       return nil
     case 133:
-      return VehicleInfo.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return TripState(rawValue: enumResultAsInt)
+      }
+      return nil
     case 134:
-      return TelemetrySnapshot.fromList(self.readValue() as! [Any?])
+      return VehicleInfo.fromList(self.readValue() as! [Any?])
     case 135:
-      return LocationPermissionStatus.fromList(self.readValue() as! [Any?])
+      return TelemetrySnapshot.fromList(self.readValue() as! [Any?])
     case 136:
-      return TripConfig.fromList(self.readValue() as! [Any?])
+      return LocationPermissionStatus.fromList(self.readValue() as! [Any?])
     case 137:
-      return TrackPoint.fromList(self.readValue() as! [Any?])
+      return TripConfig.fromList(self.readValue() as! [Any?])
     case 138:
+      return TrackPoint.fromList(self.readValue() as! [Any?])
+    case 139:
       return TripStatus.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -629,26 +653,29 @@ private class VehicleLinkApiPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? LocationAccess {
       super.writeByte(131)
       super.writeValue(value.rawValue)
-    } else if let value = value as? TripState {
+    } else if let value = value as? NotificationAccess {
       super.writeByte(132)
       super.writeValue(value.rawValue)
-    } else if let value = value as? VehicleInfo {
+    } else if let value = value as? TripState {
       super.writeByte(133)
-      super.writeValue(value.toList())
-    } else if let value = value as? TelemetrySnapshot {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? VehicleInfo {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? LocationPermissionStatus {
+    } else if let value = value as? TelemetrySnapshot {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? TripConfig {
+    } else if let value = value as? LocationPermissionStatus {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? TrackPoint {
+    } else if let value = value as? TripConfig {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? TripStatus {
+    } else if let value = value as? TrackPoint {
       super.writeByte(138)
+      super.writeValue(value.toList())
+    } else if let value = value as? TripStatus {
+      super.writeByte(139)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -687,6 +714,11 @@ protocol VehicleLinkHostApi {
   func checkLocationPermission() throws -> LocationPermissionStatus
   func requestLocationPermission(background: Bool) async throws -> LocationPermissionStatus
   func openAppSettings() throws
+  /// Quyền hiện thông báo (Android 13+ `POST_NOTIFICATIONS`; iOS
+  /// UNUserNotificationCenter). Android < 13: theo công tắc thông báo của app.
+  func checkNotificationPermission() async throws -> NotificationAccess
+  /// Hiện hộp thoại hệ thống nếu còn hỏi được; không thì trả trạng thái hiện tại.
+  func requestNotificationPermission() async throws -> NotificationAccess
   /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
   func startTrip(config: TripConfig) async throws -> String
   func stopTrip() async throws
@@ -840,6 +872,39 @@ class VehicleLinkHostApiSetup {
       }
     } else {
       openAppSettingsChannel.setMessageHandler(nil)
+    }
+    /// Quyền hiện thông báo (Android 13+ `POST_NOTIFICATIONS`; iOS
+    /// UNUserNotificationCenter). Android < 13: theo công tắc thông báo của app.
+    let checkNotificationPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkNotificationPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      checkNotificationPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.checkNotificationPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      checkNotificationPermissionChannel.setMessageHandler(nil)
+    }
+    /// Hiện hộp thoại hệ thống nếu còn hỏi được; không thì trả trạng thái hiện tại.
+    let requestNotificationPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestNotificationPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestNotificationPermissionChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.requestNotificationPermission()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestNotificationPermissionChannel.setMessageHandler(nil)
     }
     /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
     let startTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

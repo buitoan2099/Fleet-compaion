@@ -84,7 +84,7 @@
   "permissionStepAlways": "Bước 2 · Luôn cho phép",
   "permissionStepAlwaysHint": "Cần để ghi hành trình khi chạy nền",
   "permissionNotifications": "Thông báo",
-  "permissionNotificationsHint": "Cảnh báo phanh gấp, ra khỏi vùng",
+  "permissionNotificationsHint": "Trạng thái ghi chuyến, cảnh báo phanh gấp, ra khỏi vùng",
   "permissionAllowed": "Đã cho phép",
   "permissionDenied": "Bị từ chối – mở Cài đặt để bật",
   "permissionPreciseOff": "Vị trí chính xác đang tắt",
@@ -217,5 +217,6 @@
   "tripInterruptedError": "Không lưu được lộ trình (có thể bộ nhớ đầy).",
   "tripInterruptedUnknown": "Chuyến dừng ghi ngoài ý muốn.",
   "tripNotificationText": "Lộ trình đang được ghi",
+  "tripInterruptedNotificationText": "Lộ trình đã ngừng ghi. Mở app để xem lý do.",
   "tripNotificationStop": "Dừng"
 }

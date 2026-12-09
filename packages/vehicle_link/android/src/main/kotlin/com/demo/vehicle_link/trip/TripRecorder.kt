@@ -43,6 +43,8 @@ object TripRecorder {
     private const val K_TITLE = "title"
     private const val K_TEXT = "text"
     private const val K_STOP = "stop"
+    private const val K_INT_TITLE = "interruptedTitle"
+    private const val K_INT_TEXT = "interruptedText"
     private const val JOURNAL_EXT = ".journal"
 
     private val main = Handler(Looper.getMainLooper())
@@ -109,8 +111,11 @@ object TripRecorder {
             putString(K_TITLE, config.notificationTitle)
             putString(K_TEXT, config.notificationText)
             putString(K_STOP, config.stopLabel)
+            putString(K_INT_TITLE, config.interruptedTitle)
+            putString(K_INT_TEXT, config.interruptedText)
         }
         activeTripId = id
+        TripInterruptedNotification.cancel(context)
         return id
     }
 
@@ -128,22 +133,36 @@ object TripRecorder {
             notificationTitle = p.getString(K_TITLE, null) ?: "",
             notificationText = p.getString(K_TEXT, null) ?: "",
             stopLabel = p.getString(K_STOP, null) ?: "",
+            interruptedTitle = p.getString(K_INT_TITLE, null) ?: "",
+            interruptedText = p.getString(K_INT_TEXT, null) ?: "",
         )
         activeTripId = id
         return id to config
     }
 
+    /**
+     * Gọi khi đang ghi mà không ghi tiếp được (service phát hiện mất quyền, lỗi ghi đĩa…)
+     * → báo cả Dart (nếu có engine) lẫn người dùng (thông báo hệ thống). Lý do "killed"
+     * chỉ biết khi mở app ([current]) → không cần thông báo.
+     */
     fun markInterrupted(context: Context, reason: String) {
-        if (prefs(context).getString(K_ID, null) == null) return
-        prefs(context).edit(commit = true) { putString(K_REASON, reason) }
+        val p = prefs(context)
+        if (p.getString(K_ID, null) == null) return
+        p.edit(commit = true) { putString(K_REASON, reason) }
         activeTripId = null
         closeJournal()
         notifyStatus(context)
+        TripInterruptedNotification.show(
+            context,
+            p.getString(K_INT_TITLE, null) ?: "",
+            p.getString(K_INT_TEXT, null) ?: "",
+        )
     }
 
     /** Kết thúc chuyến: xoá trạng thái, GIỮ journal (Dart còn đọc / nhập DB). */
     fun end(context: Context) {
         prefs(context).edit(commit = true) { clear() }
+        TripInterruptedNotification.cancel(context)
         activeTripId = null
         closeJournal()
         main.post { listeners.forEach { it.onStatusChanged(null) } }

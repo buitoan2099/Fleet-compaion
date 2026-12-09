@@ -260,6 +260,8 @@ void main() {
       notificationTitle: 'Recording',
       notificationText: 'Trip in progress',
       stopLabel: 'Stop',
+      interruptedTitle: 'Trip interrupted',
+      interruptedText: 'Recording stopped',
     );
 
     test(
@@ -278,6 +280,25 @@ void main() {
           granted,
         );
         verify(() => host.requestLocationPermission(true)).called(1);
+      },
+    );
+
+    test(
+      'quyền thông báo: check / request chuyển thẳng xuống native',
+      () async {
+        when(() => host.checkNotificationPermission())
+            .thenAnswer((_) async => NotificationAccess.denied);
+        when(() => host.requestNotificationPermission())
+            .thenAnswer((_) async => NotificationAccess.granted);
+
+        expect(
+          await client.checkNotificationPermission(),
+          NotificationAccess.denied,
+        );
+        expect(
+          await client.requestNotificationPermission(),
+          NotificationAccess.granted,
+        );
       },
     );
 

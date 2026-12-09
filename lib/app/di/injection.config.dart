@@ -45,8 +45,12 @@ import 'package:fleet_companion/modules/auth/domain/repositories/auth_repository
     as _i462;
 import 'package:fleet_companion/modules/location/data/repositories/location_repository_impl.dart'
     as _i274;
+import 'package:fleet_companion/modules/location/data/repositories/notification_permission_repository_impl.dart'
+    as _i416;
 import 'package:fleet_companion/modules/location/domain/repositories/location_repository.dart'
     as _i259;
+import 'package:fleet_companion/modules/location/domain/repositories/notification_permission_repository.dart'
+    as _i424;
 import 'package:fleet_companion/modules/location/location.dart' as _i769;
 import 'package:fleet_companion/modules/sync/data/repositories/sync_repository_impl.dart'
     as _i979;
@@ -144,11 +148,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i915.BiometricAuth>(
       () => _i915.BiometricAuth(gh<_i152.LocalAuthentication>()),
     );
+    gh.lazySingleton<_i424.NotificationPermissionRepository>(
+      () => _i416.NotificationPermissionRepositoryImpl(
+        gh<_i682.VehicleLinkClient>(),
+      ),
+    );
     gh.lazySingleton<_i301.AppPrefsStore>(
       () => _i301.AppPrefsStore(gh<_i239.KeyValueStore>()),
     );
-    gh.factory<_i872.LocationPermissionCubit>(
-      () => _i872.LocationPermissionCubit(gh<_i769.LocationRepository>()),
+    gh.factory<_i993.TripCubit>(
+      () => _i993.TripCubit(
+        gh<_i1031.TripRepository>(),
+        gh<_i769.LocationRepository>(),
+        gh<_i769.NotificationPermissionRepository>(),
+      ),
     );
     gh.lazySingleton<_i610.AppCubit>(
       () => _i610.AppCubit(gh<_i301.AppPrefsStore>()),
@@ -159,10 +172,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i978.TokenStorage>(
       () => _i978.TokenStorage(gh<_i358.SecureStore>()),
     );
-    gh.factory<_i993.TripCubit>(
-      () => _i993.TripCubit(
-        gh<_i1031.TripRepository>(),
+    gh.factory<_i872.LocationPermissionCubit>(
+      () => _i872.LocationPermissionCubit(
         gh<_i769.LocationRepository>(),
+        gh<_i769.NotificationPermissionRepository>(),
       ),
     );
     gh.lazySingleton<_i413.TokenRefresher>(

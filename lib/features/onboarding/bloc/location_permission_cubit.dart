@@ -6,13 +6,23 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/onboarding/bloc/location_permission_state.dart';
 
-/// Màn 02: xin quyền vị trí theo 2 bước (khi dùng app → luôn cho phép).
+/// Màn 02: xin quyền vị trí theo 2 bước (khi dùng app → luôn cho phép), rồi
+/// quyền thông báo (bước 3, không bắt buộc). Mỗi lần bấm "Tiếp tục" chỉ hiện
+/// một hộp thoại hệ thống.
 @injectable
 class LocationPermissionCubit extends Cubit<LocationPermissionState> {
-  LocationPermissionCubit(this._repository)
-    : super(const LocationPermissionState());
+  LocationPermissionCubit(
+    this._repository,
+    NotificationPermissionRepository notifications,
+  ) : _notifications = notifications,
+      super(
+        LocationPermissionState(
+          notificationStepEnabled: notifications.neededForTripRecording,
+        ),
+      );
 
   final LocationRepository _repository;
+  final NotificationPermissionRepository _notifications;
 
   /// Lần xin quyền gần nhất trả `deniedForever` (hộp thoại đã bị chặn).
   ///
@@ -23,6 +33,12 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
 
   /// Đọc lại quyền – lần đầu và khi quay lại từ Cài đặt / hộp thoại.
   Future<void> check() async {
+    final notification = state.notificationStepEnabled
+        ? (await _notifications.check()).valueOrNull
+        : null;
+    if (!isClosed && notification != null) {
+      emit(state.copyWith(notification: notification));
+    }
     final result = await _repository.check();
     if (result case Ok(value: final p)
         when _blocked && p.access == LocationAccess.denied) {
@@ -32,8 +48,9 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
     _apply(result);
   }
 
-  /// "Tiếp tục": xin quyền của bước hiện tại. Trả `true` khi xong (đã có
-  /// "luôn cho phép", hoặc người dùng đã từ chối bước 2 – vẫn ghi được khi mở app).
+  /// "Tiếp tục": xin quyền của bước hiện tại. Trả `true` khi xong: phần vị trí
+  /// xong ("luôn cho phép", hoặc đã từ chối bước 2 – vẫn ghi được khi mở app)
+  /// và không còn hỏi được quyền thông báo (đã có / đã hỏi / bị chặn).
   Future<bool> next() async {
     final permission = state.permission;
     if (permission == null) {
@@ -49,12 +66,30 @@ class LocationPermissionCubit extends Cubit<LocationPermissionState> {
       _apply(result);
       return false;
     }
-    if (permission.canRecordInBackground || state.backgroundAsked) return true;
+    if (permission.canRecordInBackground || state.backgroundAsked) {
+      return await _askNotification();
+    }
     final result = await _repository.request(background: true);
     if (isClosed) return false;
     emit(state.copyWith(backgroundAsked: true));
     _apply(result);
-    return state.permission?.canRecordInBackground ?? false;
+    // Còn bước thông báo → ở lại để người dùng thấy bước 3 rồi bấm tiếp.
+    return (state.permission?.canRecordInBackground ?? false) &&
+        !state.canAskNotification;
+  }
+
+  /// Bước 3. Từ chối không chặn việc ghi chuyến → luôn trả `true`.
+  Future<bool> _askNotification() async {
+    if (!state.canAskNotification) return true;
+    final result = await _notifications.request();
+    if (isClosed) return false;
+    emit(
+      state.copyWith(
+        notificationAsked: true,
+        notification: result.valueOrNull ?? state.notification,
+      ),
+    );
+    return true;
   }
 
   Future<void> openSettings() async {

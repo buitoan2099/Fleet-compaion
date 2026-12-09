@@ -298,7 +298,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get permissionNotifications => 'Thông báo';
 
   @override
-  String get permissionNotificationsHint => 'Cảnh báo phanh gấp, ra khỏi vùng';
+  String get permissionNotificationsHint =>
+      'Trạng thái ghi chuyến, cảnh báo phanh gấp, ra khỏi vùng';
 
   @override
   String get permissionAllowed => 'Đã cho phép';
@@ -825,6 +826,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tripNotificationText => 'Lộ trình đang được ghi';
+
+  @override
+  String get tripInterruptedNotificationText =>
+      'Lộ trình đã ngừng ghi. Mở app để xem lý do.';
 
   @override
   String get tripNotificationStop => 'Dừng';

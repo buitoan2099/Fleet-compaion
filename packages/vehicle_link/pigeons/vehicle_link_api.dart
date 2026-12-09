@@ -119,6 +119,15 @@ abstract class VehicleLinkHostApi {
 
   void openAppSettings();
 
+  /// Quyền hiện thông báo (Android 13+ `POST_NOTIFICATIONS`; iOS
+  /// UNUserNotificationCenter). Android < 13: theo công tắc thông báo của app.
+  @async
+  NotificationAccess checkNotificationPermission();
+
+  /// Hiện hộp thoại hệ thống nếu còn hỏi được; không thì trả trạng thái hiện tại.
+  @async
+  NotificationAccess requestNotificationPermission();
+
   /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
   @async
   String startTrip(TripConfig config);
@@ -160,6 +169,9 @@ abstract class VehicleLinkEventApi {
 // ---------- Vị trí + chuyến đi ----------
 enum LocationAccess { denied, deniedForever, whenInUse, always }
 
+/// denied: chưa cấp, còn hỏi được. deniedForever: chỉ còn mở Cài đặt.
+enum NotificationAccess { granted, denied, deniedForever }
+
 class LocationPermissionStatus {
   LocationPermissionStatus({
     required this.access,
@@ -182,6 +194,8 @@ class TripConfig {
     required this.notificationTitle,
     required this.notificationText,
     required this.stopLabel,
+    required this.interruptedTitle,
+    required this.interruptedText,
   });
 
   /// Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian).
@@ -194,6 +208,10 @@ class TripConfig {
   String notificationTitle;
   String notificationText;
   String stopLabel;
+
+  /// Thông báo khi chuyến bị gián đoạn lúc app không mở (Android). iOS bỏ qua.
+  String interruptedTitle;
+  String interruptedText;
 }
 
 class TrackPoint {

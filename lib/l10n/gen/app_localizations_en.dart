@@ -302,7 +302,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionNotifications => 'Notifications';
 
   @override
-  String get permissionNotificationsHint => 'Harsh braking and geofence alerts';
+  String get permissionNotificationsHint =>
+      'Trip recording status, harsh braking and geofence alerts';
 
   @override
   String get permissionAllowed => 'Allowed';
@@ -840,6 +841,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripNotificationText => 'Your route is being recorded';
+
+  @override
+  String get tripInterruptedNotificationText =>
+      'Route recording has stopped. Open the app to see why.';
 
   @override
   String get tripNotificationStop => 'Stop';

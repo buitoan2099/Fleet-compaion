@@ -54,5 +54,7 @@ extension TripSettingsMapper on TripSettings {
     notificationTitle: notificationTitle,
     notificationText: notificationText,
     stopLabel: stopLabel,
+    interruptedTitle: interruptedTitle,
+    interruptedText: interruptedText,
   );
 }

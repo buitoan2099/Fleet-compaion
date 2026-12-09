@@ -109,4 +109,19 @@ void main() {
     );
     expect(find.text('Allow location access'), findsOneWidget);
   });
+
+  testWidgets('Android → có bước Thông báo', (tester) async {
+    await pump(tester, _state(LocationAccess.always));
+    expect(find.text('Notifications'), findsOneWidget);
+  });
+
+  testWidgets('iOS → ẩn bước Thông báo (không cần cho ghi chuyến)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      _state(LocationAccess.always).copyWith(notificationStepEnabled: false),
+    );
+    expect(find.text('Notifications'), findsNothing);
+  });
 }

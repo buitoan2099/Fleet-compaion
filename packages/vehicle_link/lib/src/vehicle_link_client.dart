@@ -65,6 +65,17 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
 
   Future<void> openAppSettings() => _hostApi.openAppSettings();
 
+  // ---------- Quyền thông báo ----------
+
+  /// Android 13+: quyền `POST_NOTIFICATIONS`; Android < 13: công tắc thông báo
+  /// của app (tắt → `deniedForever`, chỉ còn mở Cài đặt).
+  Future<NotificationAccess> checkNotificationPermission() =>
+      _hostApi.checkNotificationPermission();
+
+  /// Hỏi nếu còn hỏi được; đã bị chặn thì trả ngay, không hiện gì.
+  Future<NotificationAccess> requestNotificationPermission() =>
+      _hostApi.requestNotificationPermission();
+
   // ---------- Chuyến đi ----------
 
   /// Lỗi: `PERMISSION_DENIED`, `GPS_OFF`, `TRIP_ACTIVE`, `START_FAILED`.

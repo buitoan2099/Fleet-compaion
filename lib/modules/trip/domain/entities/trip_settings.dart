@@ -7,6 +7,8 @@ class TripSettings {
     required this.notificationTitle,
     required this.notificationText,
     required this.stopLabel,
+    required this.interruptedTitle,
+    required this.interruptedText,
     this.interval = const Duration(seconds: 1),
     this.distanceFilterM = 10,
   });
@@ -14,6 +16,10 @@ class TripSettings {
   final String notificationTitle;
   final String notificationText;
   final String stopLabel;
+
+  /// Thông báo khi chuyến bị gián đoạn lúc app không mở (Android).
+  final String interruptedTitle;
+  final String interruptedText;
 
   /// Chu kỳ mong muốn (iOS không có chu kỳ – native lọc theo thời gian).
   final Duration interval;

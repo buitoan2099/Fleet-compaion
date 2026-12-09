@@ -11,6 +11,9 @@ class _MockTrips extends Mock implements TripRepository;
 
 class _MockLocation extends Mock implements LocationRepository;
 
+class _MockNotifications extends Mock
+    implements NotificationPermissionRepository;
+
 final _t0 = DateTime.utc(2026, 12, 9, 8);
 final _recording = TripStatus.recording(id: 't1', startedAt: _t0, lastSeq: 0);
 
@@ -24,12 +27,15 @@ TrackPoint _p(int seq) => TrackPoint(
 void main() {
   late _MockTrips trips;
   late _MockLocation location;
+  late _MockNotifications notifications;
   late StreamController<TripStatus?> status;
   late StreamController<List<TrackPoint>> track;
 
   setUp(() {
     trips = _MockTrips();
     location = _MockLocation();
+    notifications = _MockNotifications();
+    when(() => notifications.neededForTripRecording).thenReturn(true);
     status = StreamController<TripStatus?>.broadcast();
     track = StreamController<List<TrackPoint>>.broadcast();
     when(() => trips.current).thenReturn(null);
@@ -45,13 +51,13 @@ void main() {
 
   test('state đầu lấy từ repository.current', () async {
     when(() => trips.current).thenReturn(_recording);
-    final cubit = TripCubit(trips, location);
+    final cubit = TripCubit(trips, location, notifications);
     expect(cubit.state.status, _recording);
     await cubit.close();
   });
 
   test('có chuyến → nghe lộ trình, tính số liệu', () async {
-    final cubit = TripCubit(trips, location);
+    final cubit = TripCubit(trips, location, notifications);
     status.add(_recording);
     await pumpEventQueue();
     track.add([_p(1), _p(2)]);
@@ -66,7 +72,7 @@ void main() {
   test(
     'cùng chuyến đổi trạng thái (interrupted) → không mở lại lộ trình',
     () async {
-      final cubit = TripCubit(trips, location);
+      final cubit = TripCubit(trips, location, notifications);
       status.add(_recording);
       await pumpEventQueue();
       status.add(
@@ -86,7 +92,7 @@ void main() {
   );
 
   test('hết chuyến → xoá lộ trình', () async {
-    final cubit = TripCubit(trips, location);
+    final cubit = TripCubit(trips, location, notifications);
     status.add(_recording);
     await pumpEventQueue();
     track.add([_p(1)]);
@@ -101,7 +107,7 @@ void main() {
   });
 
   test('lộ trình lỗi → trackFailure, lần sau thành công thì xoá', () async {
-    final cubit = TripCubit(trips, location);
+    final cubit = TripCubit(trips, location, notifications);
     status.add(_recording);
     await pumpEventQueue();
     track.addError(const NativeFailure('IO'));
@@ -140,7 +146,7 @@ void main() {
     ]) {
       test('$result → $expected', () async {
         when(() => location.check()).thenAnswer((_) async => result);
-        final cubit = TripCubit(trips, location);
+        final cubit = TripCubit(trips, location, notifications);
         expect(await cubit.hasLocationPermission(), expected);
         await cubit.close();
       });
@@ -152,15 +158,55 @@ void main() {
       notificationTitle: 'a',
       notificationText: 'b',
       stopLabel: 'c',
+      interruptedTitle: 'd',
+      interruptedText: 'e',
     );
     when(() => trips.start(settings)).thenAnswer((_) async => const Ok('t1'));
     when(() => trips.stop()).thenAnswer((_) async => const Ok(unit));
-    final cubit = TripCubit(trips, location);
+    final cubit = TripCubit(trips, location, notifications);
 
     expect(await cubit.start(settings), const Ok('t1'));
     expect(await cubit.stop(), const Ok(unit));
     await cubit.refresh();
     verify(() => trips.refresh()).called(1);
     await cubit.close();
+  });
+
+  group('askNotificationsIfNeeded', () {
+    test('iOS (không cần cho ghi chuyến) → không đọc, không hỏi', () async {
+      when(() => notifications.neededForTripRecording).thenReturn(false);
+      final cubit = TripCubit(trips, location, notifications);
+
+      await cubit.askNotificationsIfNeeded();
+      verifyNever(() => notifications.check());
+      verifyNever(() => notifications.request());
+      await cubit.close();
+    });
+
+    test('còn hỏi được (denied) → hỏi', () async {
+      when(() => notifications.check())
+          .thenAnswer((_) async => const Ok(NotificationAccess.denied));
+      when(() => notifications.request())
+          .thenAnswer((_) async => const Ok(NotificationAccess.granted));
+      final cubit = TripCubit(trips, location, notifications);
+
+      await cubit.askNotificationsIfNeeded();
+      verify(() => notifications.request()).called(1);
+      await cubit.close();
+    });
+
+    for (final access in [
+      NotificationAccess.granted,
+      NotificationAccess.deniedForever,
+    ]) {
+      test('$access → không hỏi', () async {
+        when(() => notifications.check()).thenAnswer((_) async => Ok(access));
+        final cubit = TripCubit(trips, location, notifications);
+
+        await cubit.askNotificationsIfNeeded();
+        verifyNever(() => notifications.request());
+        await cubit.close();
+      });
+    }
   });
 }

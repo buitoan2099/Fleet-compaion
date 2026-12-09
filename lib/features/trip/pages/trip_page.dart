@@ -62,20 +62,26 @@ class TripPage extends StatelessWidget {
     );
   }
 
-  /// Thiếu quyền → màn 02 trước; đủ → bắt đầu (loading toàn app) → màn đang ghi.
+  /// Thiếu quyền vị trí → màn 02 trước; đủ → hỏi quyền thông báo nếu còn hỏi
+  /// được → bắt đầu (loading toàn app) → màn đang ghi.
   static Future<void> _start(BuildContext context) async {
     final cubit = context.read<TripCubit>();
     final lang = context.lang;
     if (!await cubit.hasLocationPermission()) {
       if (!context.mounted) return;
+      // Màn 02 đã gồm bước quyền thông báo.
       final granted = await context.push<bool>(RoutePaths.locationPermission);
       if (!(granted ?? false) || !context.mounted) return;
+    } else {
+      await cubit.askNotificationsIfNeeded();
     }
     // Chữ thông báo nền (Android) theo ngôn ngữ app, không theo ngôn ngữ máy.
     final settings = TripSettings(
       notificationTitle: lang.tripNotificationTitle,
       notificationText: lang.tripNotificationText,
       stopLabel: lang.tripNotificationStop,
+      interruptedTitle: lang.tripInterruptedTitle,
+      interruptedText: lang.tripInterruptedNotificationText,
     );
     if (!context.mounted) return;
     final result = await context.withLoading(() => cubit.start(settings));

@@ -17,13 +17,14 @@ export 'package:fleet_companion/features/trip/bloc/trip_state.dart';
 /// loading toàn app che màn trong lúc gọi.
 @injectable
 class TripCubit extends Cubit<TripScreenState> {
-  TripCubit(this._trips, this._location)
+  TripCubit(this._trips, this._location, this._notifications)
     : super(TripScreenState(status: _trips.current)) {
     _statusSub = _trips.watchStatus().listen(_onStatus);
   }
 
   final TripRepository _trips;
   final LocationRepository _location;
+  final NotificationPermissionRepository _notifications;
   late final StreamSubscription<TripStatus?> _statusSub;
   StreamSubscription<List<TrackPoint>>? _trackSub;
   String? _trackId;
@@ -34,6 +35,18 @@ class TripCubit extends Cubit<TripScreenState> {
         Ok(:final value) => value.canRecord,
         Err() => false,
       };
+
+  /// Android, chưa có quyền thông báo mà còn hỏi được → hỏi. Không chặn việc bắt đầu:
+  /// thiếu quyền thì Android chỉ ẩn thông báo "Đang ghi". Android tự thôi hiện
+  /// hộp thoại sau 2 lần từ chối → gọi mỗi lần bắt đầu vẫn an toàn.
+  Future<void> askNotificationsIfNeeded() async {
+    if (!_notifications.neededForTripRecording) return;
+    if (await _notifications.check() case Ok(
+      value: NotificationAccess.denied,
+    )) {
+      await _notifications.request();
+    }
+  }
 
   Future<Result<String>> start(TripSettings settings) => _trips.start(settings);
 

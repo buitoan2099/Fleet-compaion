@@ -158,13 +158,13 @@ class _Content extends StatelessWidget {
               icon: AppIcons.route,
               status: state.alwaysStep,
             ),
-            // Quyền thông báo làm ở màn 14 – ở đây chỉ báo trước.
-            PermissionStepTile(
-              title: lang.permissionNotifications,
-              hint: lang.permissionNotificationsHint,
-              icon: AppIcons.bell,
-              status: PermissionStepStatus.pending,
-            ),
+            if (state.notificationStepEnabled)
+              PermissionStepTile(
+                title: lang.permissionNotifications,
+                hint: lang.permissionNotificationsHint,
+                icon: AppIcons.bell,
+                status: state.notificationStep,
+              ),
           ],
         ),
         if (warnings.isNotEmpty) ...[

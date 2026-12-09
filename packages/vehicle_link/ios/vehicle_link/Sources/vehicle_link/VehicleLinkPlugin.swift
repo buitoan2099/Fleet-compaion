@@ -1,6 +1,7 @@
 import CoreLocation
 import Flutter
 import UIKit
+import UserNotifications
 
 public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
 
@@ -101,6 +102,33 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
                     cont.resume(returning: $0)
                 }
             }
+        }
+    }
+
+    // ---------- Quyền thông báo ----------
+    // iOS không cần thông báo để ghi chuyến nền (hệ thống tự hiện chỉ báo vị trí);
+    // quyền này cho cảnh báo (phanh gấp, geofence). iOS chỉ hỏi được một lần.
+
+    func checkNotificationPermission() async throws -> NotificationAccess {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        return Self.notificationAccess(settings.authorizationStatus)
+    }
+
+    func requestNotificationPermission() async throws -> NotificationAccess {
+        let center = UNUserNotificationCenter.current()
+        if await center.notificationSettings().authorizationStatus == .notDetermined {
+            // Người dùng từ chối không phải lỗi → đọc lại trạng thái bên dưới.
+            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+        }
+        return Self.notificationAccess(await center.notificationSettings().authorizationStatus)
+    }
+
+    private static func notificationAccess(_ status: UNAuthorizationStatus) -> NotificationAccess {
+        switch status {
+        case .authorized, .provisional, .ephemeral: return .granted
+        case .notDetermined: return .denied
+        case .denied: return .deniedForever
+        @unknown default: return .denied
         }
     }
 

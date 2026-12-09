@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationsHint.
   ///
   /// In en, this message translates to:
-  /// **'Harsh braking and geofence alerts'**
+  /// **'Trip recording status, harsh braking and geofence alerts'**
   String get permissionNotificationsHint;
 
   /// No description provided for @permissionAllowed.
@@ -1399,6 +1399,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your route is being recorded'**
   String get tripNotificationText;
+
+  /// No description provided for @tripInterruptedNotificationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Route recording has stopped. Open the app to see why.'**
+  String get tripInterruptedNotificationText;
 
   /// No description provided for @tripNotificationStop.
   ///
