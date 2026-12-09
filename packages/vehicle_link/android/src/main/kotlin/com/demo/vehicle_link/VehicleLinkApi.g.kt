@@ -235,6 +235,34 @@ enum class DrivingScenario(val raw: Int) {
   }
 }
 
+enum class LocationAccess(val raw: Int) {
+  DENIED(0),
+  DENIED_FOREVER(1),
+  WHEN_IN_USE(2),
+  ALWAYS(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): LocationAccess? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class TripState(val raw: Int) {
+  RECORDING(0),
+  INTERRUPTED(1);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): TripState? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /**
  * Thông tin cố định của xe, đọc một lần sau khi kết nối.
  *
@@ -370,6 +398,225 @@ data class TelemetrySnapshot (
     return "TelemetrySnapshot(speedKmh=$speedKmh, rpm=$rpm, fuelPercent=$fuelPercent, coolantC=$coolantC, dtcCodes=$dtcCodes, timestampMs=$timestampMs)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class LocationPermissionStatus (
+  val access: LocationAccess,
+  /** false: Android chỉ cấp vị trí gần đúng (COARSE), iOS `reducedAccuracy`. */
+  val precise: Boolean,
+  val serviceEnable: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): LocationPermissionStatus {
+      val access = pigeonVar_list[0] as LocationAccess
+      val precise = pigeonVar_list[1] as Boolean
+      val serviceEnable = pigeonVar_list[2] as Boolean
+      return LocationPermissionStatus(access, precise, serviceEnable)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      access,
+      precise,
+      serviceEnable,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as LocationPermissionStatus
+    return VehicleLinkApiPigeonUtils.deepEquals(this.access, other.access) && VehicleLinkApiPigeonUtils.deepEquals(this.precise, other.precise) && VehicleLinkApiPigeonUtils.deepEquals(this.serviceEnable, other.serviceEnable)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.access)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.precise)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.serviceEnable)
+    return result
+  }
+  override fun toString(): String {
+    return "LocationPermissionStatus(access=$access, precise=$precise, serviceEnable=$serviceEnable)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TripConfig (
+  /** Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian). */
+  val intervalMs: Long,
+  /** Bỏ điểm cách điểm trước ít hơn chừng này mét. */
+  val distanceFilterM: Double,
+  /** Chữ trên thông báo foreground (Android). */
+  val notificationTitle: String,
+  val notificationText: String,
+  val stopLabel: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TripConfig {
+      val intervalMs = pigeonVar_list[0] as Long
+      val distanceFilterM = pigeonVar_list[1] as Double
+      val notificationTitle = pigeonVar_list[2] as String
+      val notificationText = pigeonVar_list[3] as String
+      val stopLabel = pigeonVar_list[4] as String
+      return TripConfig(intervalMs, distanceFilterM, notificationTitle, notificationText, stopLabel)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      intervalMs,
+      distanceFilterM,
+      notificationTitle,
+      notificationText,
+      stopLabel,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TripConfig
+    return VehicleLinkApiPigeonUtils.deepEquals(this.intervalMs, other.intervalMs) && VehicleLinkApiPigeonUtils.deepEquals(this.distanceFilterM, other.distanceFilterM) && VehicleLinkApiPigeonUtils.deepEquals(this.notificationTitle, other.notificationTitle) && VehicleLinkApiPigeonUtils.deepEquals(this.notificationText, other.notificationText) && VehicleLinkApiPigeonUtils.deepEquals(this.stopLabel, other.stopLabel)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.intervalMs)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.distanceFilterM)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.notificationTitle)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.notificationText)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.stopLabel)
+    return result
+  }
+  override fun toString(): String {
+    return "TripConfig(intervalMs=$intervalMs, distanceFilterM=$distanceFilterM, notificationTitle=$notificationTitle, notificationText=$notificationText, stopLabel=$stopLabel)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TrackPoint (
+  /** Số thứ tự trong chuyến, tăng dần từ 1, không lặp – khoá để đọc bù / nhập DB. */
+  val seq: Long,
+  val lat: Double,
+  val lng: Double,
+  val speedMps: Double? = null,
+  val headingDeg: Double? = null,
+  val accuracyM: Double? = null,
+  /** Giờ GPS của điểm (UTC, ms) – không phải giờ ghi. */
+  val timestampMs: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TrackPoint {
+      val seq = pigeonVar_list[0] as Long
+      val lat = pigeonVar_list[1] as Double
+      val lng = pigeonVar_list[2] as Double
+      val speedMps = pigeonVar_list[3] as Double?
+      val headingDeg = pigeonVar_list[4] as Double?
+      val accuracyM = pigeonVar_list[5] as Double?
+      val timestampMs = pigeonVar_list[6] as Long
+      return TrackPoint(seq, lat, lng, speedMps, headingDeg, accuracyM, timestampMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      seq,
+      lat,
+      lng,
+      speedMps,
+      headingDeg,
+      accuracyM,
+      timestampMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TrackPoint
+    return VehicleLinkApiPigeonUtils.deepEquals(this.seq, other.seq) && VehicleLinkApiPigeonUtils.deepEquals(this.lat, other.lat) && VehicleLinkApiPigeonUtils.deepEquals(this.lng, other.lng) && VehicleLinkApiPigeonUtils.deepEquals(this.speedMps, other.speedMps) && VehicleLinkApiPigeonUtils.deepEquals(this.headingDeg, other.headingDeg) && VehicleLinkApiPigeonUtils.deepEquals(this.accuracyM, other.accuracyM) && VehicleLinkApiPigeonUtils.deepEquals(this.timestampMs, other.timestampMs)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.seq)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.lat)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.lng)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.speedMps)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.headingDeg)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.accuracyM)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.timestampMs)
+    return result
+  }
+  override fun toString(): String {
+    return "TrackPoint(seq=$seq, lat=$lat, lng=$lng, speedMps=$speedMps, headingDeg=$headingDeg, accuracyM=$accuracyM, timestampMs=$timestampMs)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TripStatus (
+  val tripId: String,
+  val startedAtMs: Long,
+  val lastSeq: Long,
+  val state: TripState,
+  /** Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'. */
+  val reason: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TripStatus {
+      val tripId = pigeonVar_list[0] as String
+      val startedAtMs = pigeonVar_list[1] as Long
+      val lastSeq = pigeonVar_list[2] as Long
+      val state = pigeonVar_list[3] as TripState
+      val reason = pigeonVar_list[4] as String?
+      return TripStatus(tripId, startedAtMs, lastSeq, state, reason)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      tripId,
+      startedAtMs,
+      lastSeq,
+      state,
+      reason,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TripStatus
+    return VehicleLinkApiPigeonUtils.deepEquals(this.tripId, other.tripId) && VehicleLinkApiPigeonUtils.deepEquals(this.startedAtMs, other.startedAtMs) && VehicleLinkApiPigeonUtils.deepEquals(this.lastSeq, other.lastSeq) && VehicleLinkApiPigeonUtils.deepEquals(this.state, other.state) && VehicleLinkApiPigeonUtils.deepEquals(this.reason, other.reason)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.tripId)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.startedAtMs)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.lastSeq)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.state)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.reason)
+    return result
+  }
+  override fun toString(): String {
+    return "TripStatus(tripId=$tripId, startedAtMs=$startedAtMs, lastSeq=$lastSeq, state=$state, reason=$reason)"
+  }
+}
 private open class VehicleLinkApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -384,13 +631,43 @@ private open class VehicleLinkApiPigeonCodec : StandardMessageCodec() {
         }
       }
       131.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          LocationAccess.ofRaw(it.toInt())
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          TripState.ofRaw(it.toInt())
+        }
+      }
+      133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           VehicleInfo.fromList(it)
         }
       }
-      132.toByte() -> {
+      134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           TelemetrySnapshot.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          LocationPermissionStatus.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TripConfig.fromList(it)
+        }
+      }
+      137.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TrackPoint.fromList(it)
+        }
+      }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TripStatus.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -406,12 +683,36 @@ private open class VehicleLinkApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is VehicleInfo -> {
+      is LocationAccess -> {
         stream.write(131)
+        writeValue(stream, value.raw.toLong())
+      }
+      is TripState -> {
+        stream.write(132)
+        writeValue(stream, value.raw.toLong())
+      }
+      is VehicleInfo -> {
+        stream.write(133)
         writeValue(stream, value.toList())
       }
       is TelemetrySnapshot -> {
-        stream.write(132)
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is LocationPermissionStatus -> {
+        stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is TripConfig -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is TrackPoint -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is TripStatus -> {
+        stream.write(138)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -433,6 +734,22 @@ interface VehicleLinkHostApi {
   suspend fun readTelemetry(): TelemetrySnapshot
   /** Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay. */
   fun setTelemetryPeriod(periodMs: Long)
+  fun checkLocationPermission(): LocationPermissionStatus
+  suspend fun requestLocationPermission(background: Boolean): LocationPermissionStatus
+  fun openAppSettings()
+  /** Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'. */
+  suspend fun startTrip(config: TripConfig): String
+  suspend fun stopTrip()
+  fun currentTrip(): TripStatus?
+  /** Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq. */
+  suspend fun readTrackPoints(tripId: String, afterSeq: Long, limit: Long): List<TrackPoint>
+  /** Id các chuyến còn journal trên máy (kể cả chuyến đang ghi). */
+  suspend fun listTripJournals(): List<String>
+  /**
+   * Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
+   * Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
+   */
+  suspend fun deleteTripJournal(tripId: String)
 
   companion object {
     /** The codec used by VehicleLinkHostApi. */
@@ -547,6 +864,166 @@ interface VehicleLinkHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkLocationPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.checkLocationPermission())
+            } catch (exception: Throwable) {
+              VehicleLinkApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestLocationPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val backgroundArg = args[0] as Boolean
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.requestLocationPermission(backgroundArg))
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.openAppSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openAppSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              VehicleLinkApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val configArg = args[0] as TripConfig
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.startTrip(configArg))
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.stopTrip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.stopTrip()
+                listOf(null)
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.currentTrip())
+            } catch (exception: Throwable) {
+              VehicleLinkApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTrackPoints$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val tripIdArg = args[0] as String
+            val afterSeqArg = args[1] as Long
+            val limitArg = args[2] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.readTrackPoints(tripIdArg, afterSeqArg, limitArg))
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.listTripJournals$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.listTripJournals())
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.deleteTripJournal$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val tripIdArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.deleteTripJournal(tripIdArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -566,6 +1043,25 @@ class VehicleLinkFlutterApi(private val binaryMessenger: BinaryMessenger, privat
       val channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
       channel.send(listOf(connectedArg, reasonArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(VehicleLinkApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  suspend fun onTripStatusChanged(statusArg: TripStatus?)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onTripStatusChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(statusArg)) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
@@ -657,6 +1153,51 @@ abstract class StreamTelemetryStreamHandler : VehicleLinkApiPigeonEventChannelWr
 
   // Implement methods from VehicleLinkApiPigeonEventChannelWrapper
   override fun onListen(p0: Any?, sink: PigeonEventSink<TelemetrySnapshot>) {}
+
+  override fun onCancel(p0: Any?) {}
+}
+      
+/** A typed channel for communicating with the Flutter application using asynchronous event streams. */
+class StreamTrackPointsEventChannel(messenger: BinaryMessenger, instanceName: String = "") {
+  private val channel: EventChannel
+
+  init {
+    var channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTrackPoints"
+    if (instanceName.isNotEmpty()) {
+      channelName += ".$instanceName"
+    }
+    channel = EventChannel(messenger, channelName, VehicleLinkApiPigeonMethodCodec)
+  }
+
+  /**
+   * Sets the stream handler for this channel, replacing any previous handler.
+   *
+   * Pass `null` to remove the event channel registration.
+   */
+  fun setStreamHandler(streamHandler: StreamTrackPointsStreamHandler?) {
+    val internalHandler = streamHandler?.let { VehicleLinkApiPigeonStreamHandler<TrackPoint>(it) }
+    channel.setStreamHandler(internalHandler)
+  }
+}
+
+abstract class StreamTrackPointsStreamHandler : VehicleLinkApiPigeonEventChannelWrapper<TrackPoint> {
+  companion object {
+    /**
+     * Creates and returns a new event channel that calls the provided stream handler.
+     *
+     * The returned channel can be stored to allow changing or removing the stream handler.
+     * If the handler will not be changed for the lifetime of the engine associated with the messenger,
+     * the return value can be ignored.
+     */
+    fun register(messenger: BinaryMessenger, streamHandler: StreamTrackPointsStreamHandler, instanceName: String = ""): StreamTrackPointsEventChannel {
+      val channel = StreamTrackPointsEventChannel(messenger, instanceName)
+      channel.setStreamHandler(streamHandler)
+      return channel
+    }
+  }
+
+  // Implement methods from VehicleLinkApiPigeonEventChannelWrapper
+  override fun onListen(p0: Any?, sink: PigeonEventSink<TrackPoint>) {}
 
   override fun onCancel(p0: Any?) {}
 }

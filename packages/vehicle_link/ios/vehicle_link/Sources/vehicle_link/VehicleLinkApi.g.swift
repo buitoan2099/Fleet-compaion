@@ -206,6 +206,18 @@ enum DrivingScenario: Int, CaseIterable {
   case incident = 2
 }
 
+enum LocationAccess: Int, CaseIterable {
+  case denied = 0
+  case deniedForever = 1
+  case whenInUse = 2
+  case always = 3
+}
+
+enum TripState: Int, CaseIterable {
+  case recording = 0
+  case interrupted = 1
+}
+
 /// Thông tin cố định của xe, đọc một lần sau khi kết nối.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -334,6 +346,233 @@ struct TelemetrySnapshot: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct LocationPermissionStatus: Hashable, CustomStringConvertible {
+  var access: LocationAccess
+  /// false: Android chỉ cấp vị trí gần đúng (COARSE), iOS `reducedAccuracy`.
+  var precise: Bool
+  var serviceEnable: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> LocationPermissionStatus? {
+    let access = pigeonVar_list[0] as! LocationAccess
+    let precise = pigeonVar_list[1] as! Bool
+    let serviceEnable = pigeonVar_list[2] as! Bool
+
+    return LocationPermissionStatus(
+      access: access,
+      precise: precise,
+      serviceEnable: serviceEnable
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      access,
+      precise,
+      serviceEnable,
+    ]
+  }
+  static func == (lhs: LocationPermissionStatus, rhs: LocationPermissionStatus) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.access, rhs.access) && VehicleLinkApiPigeonInternal.deepEquals(lhs.precise, rhs.precise) && VehicleLinkApiPigeonInternal.deepEquals(lhs.serviceEnable, rhs.serviceEnable)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("LocationPermissionStatus")
+    VehicleLinkApiPigeonInternal.deepHash(value: access, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: precise, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: serviceEnable, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "LocationPermissionStatus(access: \(String(describing: access)), precise: \(String(describing: precise)), serviceEnable: \(String(describing: serviceEnable)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TripConfig: Hashable, CustomStringConvertible {
+  /// Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian).
+  var intervalMs: Int64
+  /// Bỏ điểm cách điểm trước ít hơn chừng này mét.
+  var distanceFilterM: Double
+  /// Chữ trên thông báo foreground (Android).
+  var notificationTitle: String
+  var notificationText: String
+  var stopLabel: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TripConfig? {
+    let intervalMs = pigeonVar_list[0] as! Int64
+    let distanceFilterM = pigeonVar_list[1] as! Double
+    let notificationTitle = pigeonVar_list[2] as! String
+    let notificationText = pigeonVar_list[3] as! String
+    let stopLabel = pigeonVar_list[4] as! String
+
+    return TripConfig(
+      intervalMs: intervalMs,
+      distanceFilterM: distanceFilterM,
+      notificationTitle: notificationTitle,
+      notificationText: notificationText,
+      stopLabel: stopLabel
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      intervalMs,
+      distanceFilterM,
+      notificationTitle,
+      notificationText,
+      stopLabel,
+    ]
+  }
+  static func == (lhs: TripConfig, rhs: TripConfig) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.intervalMs, rhs.intervalMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.distanceFilterM, rhs.distanceFilterM) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationTitle, rhs.notificationTitle) && VehicleLinkApiPigeonInternal.deepEquals(lhs.notificationText, rhs.notificationText) && VehicleLinkApiPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TripConfig")
+    VehicleLinkApiPigeonInternal.deepHash(value: intervalMs, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: distanceFilterM, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: notificationTitle, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: notificationText, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: stopLabel, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TripConfig(intervalMs: \(String(describing: intervalMs)), distanceFilterM: \(String(describing: distanceFilterM)), notificationTitle: \(String(describing: notificationTitle)), notificationText: \(String(describing: notificationText)), stopLabel: \(String(describing: stopLabel)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TrackPoint: Hashable, CustomStringConvertible {
+  /// Số thứ tự trong chuyến, tăng dần từ 1, không lặp – khoá để đọc bù / nhập DB.
+  var seq: Int64
+  var lat: Double
+  var lng: Double
+  var speedMps: Double? = nil
+  var headingDeg: Double? = nil
+  var accuracyM: Double? = nil
+  /// Giờ GPS của điểm (UTC, ms) – không phải giờ ghi.
+  var timestampMs: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TrackPoint? {
+    let seq = pigeonVar_list[0] as! Int64
+    let lat = pigeonVar_list[1] as! Double
+    let lng = pigeonVar_list[2] as! Double
+    let speedMps: Double? = nilOrValue(pigeonVar_list[3])
+    let headingDeg: Double? = nilOrValue(pigeonVar_list[4])
+    let accuracyM: Double? = nilOrValue(pigeonVar_list[5])
+    let timestampMs = pigeonVar_list[6] as! Int64
+
+    return TrackPoint(
+      seq: seq,
+      lat: lat,
+      lng: lng,
+      speedMps: speedMps,
+      headingDeg: headingDeg,
+      accuracyM: accuracyM,
+      timestampMs: timestampMs
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      seq,
+      lat,
+      lng,
+      speedMps,
+      headingDeg,
+      accuracyM,
+      timestampMs,
+    ]
+  }
+  static func == (lhs: TrackPoint, rhs: TrackPoint) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.seq, rhs.seq) && VehicleLinkApiPigeonInternal.deepEquals(lhs.lat, rhs.lat) && VehicleLinkApiPigeonInternal.deepEquals(lhs.lng, rhs.lng) && VehicleLinkApiPigeonInternal.deepEquals(lhs.speedMps, rhs.speedMps) && VehicleLinkApiPigeonInternal.deepEquals(lhs.headingDeg, rhs.headingDeg) && VehicleLinkApiPigeonInternal.deepEquals(lhs.accuracyM, rhs.accuracyM) && VehicleLinkApiPigeonInternal.deepEquals(lhs.timestampMs, rhs.timestampMs)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TrackPoint")
+    VehicleLinkApiPigeonInternal.deepHash(value: seq, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: lat, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: lng, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: speedMps, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: headingDeg, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: accuracyM, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: timestampMs, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TrackPoint(seq: \(String(describing: seq)), lat: \(String(describing: lat)), lng: \(String(describing: lng)), speedMps: \(String(describing: speedMps)), headingDeg: \(String(describing: headingDeg)), accuracyM: \(String(describing: accuracyM)), timestampMs: \(String(describing: timestampMs)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct TripStatus: Hashable, CustomStringConvertible {
+  var tripId: String
+  var startedAtMs: Int64
+  var lastSeq: Int64
+  var state: TripState
+  /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
+  var reason: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TripStatus? {
+    let tripId = pigeonVar_list[0] as! String
+    let startedAtMs = pigeonVar_list[1] as! Int64
+    let lastSeq = pigeonVar_list[2] as! Int64
+    let state = pigeonVar_list[3] as! TripState
+    let reason: String? = nilOrValue(pigeonVar_list[4])
+
+    return TripStatus(
+      tripId: tripId,
+      startedAtMs: startedAtMs,
+      lastSeq: lastSeq,
+      state: state,
+      reason: reason
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      tripId,
+      startedAtMs,
+      lastSeq,
+      state,
+      reason,
+    ]
+  }
+  static func == (lhs: TripStatus, rhs: TripStatus) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.tripId, rhs.tripId) && VehicleLinkApiPigeonInternal.deepEquals(lhs.startedAtMs, rhs.startedAtMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.lastSeq, rhs.lastSeq) && VehicleLinkApiPigeonInternal.deepEquals(lhs.state, rhs.state) && VehicleLinkApiPigeonInternal.deepEquals(lhs.reason, rhs.reason)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TripStatus")
+    VehicleLinkApiPigeonInternal.deepHash(value: tripId, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: startedAtMs, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: lastSeq, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: state, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: reason, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "TripStatus(tripId: \(String(describing: tripId)), startedAtMs: \(String(describing: startedAtMs)), lastSeq: \(String(describing: lastSeq)), state: \(String(describing: state)), reason: \(String(describing: reason)))"
+  }
+}
+
 private class VehicleLinkApiPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -350,9 +589,29 @@ private class VehicleLinkApiPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 131:
-      return VehicleInfo.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return LocationAccess(rawValue: enumResultAsInt)
+      }
+      return nil
     case 132:
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return TripState(rawValue: enumResultAsInt)
+      }
+      return nil
+    case 133:
+      return VehicleInfo.fromList(self.readValue() as! [Any?])
+    case 134:
       return TelemetrySnapshot.fromList(self.readValue() as! [Any?])
+    case 135:
+      return LocationPermissionStatus.fromList(self.readValue() as! [Any?])
+    case 136:
+      return TripConfig.fromList(self.readValue() as! [Any?])
+    case 137:
+      return TrackPoint.fromList(self.readValue() as! [Any?])
+    case 138:
+      return TripStatus.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -367,11 +626,29 @@ private class VehicleLinkApiPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? DrivingScenario {
       super.writeByte(130)
       super.writeValue(value.rawValue)
-    } else if let value = value as? VehicleInfo {
+    } else if let value = value as? LocationAccess {
       super.writeByte(131)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? TripState {
+      super.writeByte(132)
+      super.writeValue(value.rawValue)
+    } else if let value = value as? VehicleInfo {
+      super.writeByte(133)
       super.writeValue(value.toList())
     } else if let value = value as? TelemetrySnapshot {
-      super.writeByte(132)
+      super.writeByte(134)
+      super.writeValue(value.toList())
+    } else if let value = value as? LocationPermissionStatus {
+      super.writeByte(135)
+      super.writeValue(value.toList())
+    } else if let value = value as? TripConfig {
+      super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? TrackPoint {
+      super.writeByte(137)
+      super.writeValue(value.toList())
+    } else if let value = value as? TripStatus {
+      super.writeByte(138)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -407,6 +684,20 @@ protocol VehicleLinkHostApi {
   func readTelemetry() async throws -> TelemetrySnapshot
   /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
   func setTelemetryPeriod(periodMs: Int64) throws
+  func checkLocationPermission() throws -> LocationPermissionStatus
+  func requestLocationPermission(background: Bool) async throws -> LocationPermissionStatus
+  func openAppSettings() throws
+  /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
+  func startTrip(config: TripConfig) async throws -> String
+  func stopTrip() async throws
+  func currentTrip() throws -> TripStatus?
+  /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
+  func readTrackPoints(tripId: String, afterSeq: Int64, limit: Int64) async throws -> [TrackPoint]
+  /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
+  func listTripJournals() async throws -> [String]
+  /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
+  /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
+  func deleteTripJournal(tripId: String) async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -507,6 +798,150 @@ class VehicleLinkHostApiSetup {
     } else {
       setTelemetryPeriodChannel.setMessageHandler(nil)
     }
+    let checkLocationPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkLocationPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      checkLocationPermissionChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.checkLocationPermission()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      checkLocationPermissionChannel.setMessageHandler(nil)
+    }
+    let requestLocationPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestLocationPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestLocationPermissionChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let backgroundArg = args[0] as! Bool
+        Task { @MainActor in
+          do {
+            let result = try await api.requestLocationPermission(background: backgroundArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      requestLocationPermissionChannel.setMessageHandler(nil)
+    }
+    let openAppSettingsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.openAppSettings\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openAppSettingsChannel.setMessageHandler { _, reply in
+        do {
+          try api.openAppSettings()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      openAppSettingsChannel.setMessageHandler(nil)
+    }
+    /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
+    let startTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      startTripChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let configArg = args[0] as! TripConfig
+        Task { @MainActor in
+          do {
+            let result = try await api.startTrip(config: configArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      startTripChannel.setMessageHandler(nil)
+    }
+    let stopTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.stopTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      stopTripChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.stopTrip()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      stopTripChannel.setMessageHandler(nil)
+    }
+    let currentTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      currentTripChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.currentTrip()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      currentTripChannel.setMessageHandler(nil)
+    }
+    /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
+    let readTrackPointsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTrackPoints\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      readTrackPointsChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let tripIdArg = args[0] as! String
+        let afterSeqArg = args[1] as! Int64
+        let limitArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.readTrackPoints(tripId: tripIdArg, afterSeq: afterSeqArg, limit: limitArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      readTrackPointsChannel.setMessageHandler(nil)
+    }
+    /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
+    let listTripJournalsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.listTripJournals\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      listTripJournalsChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.listTripJournals()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      listTripJournalsChannel.setMessageHandler(nil)
+    }
+    /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
+    /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
+    let deleteTripJournalChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.deleteTripJournal\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      deleteTripJournalChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let tripIdArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            try await api.deleteTripJournal(tripId: tripIdArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      deleteTripJournalChannel.setMessageHandler(nil)
+    }
   }
 }
 
@@ -514,6 +949,7 @@ class VehicleLinkHostApiSetup {
 protocol VehicleLinkFlutterApiProtocol {
   ///Bao trang thai ket noi thay doi
   @MainActor func onConnectionChanged(connected connectedArg: Bool, reason reasonArg: String?) async throws
+  @MainActor func onTripStatusChanged(status statusArg: TripStatus?) async throws
 }
 class VehicleLinkFlutterApi: VehicleLinkFlutterApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -531,6 +967,26 @@ class VehicleLinkFlutterApi: VehicleLinkFlutterApiProtocol {
       let channelName: String = "dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged\(messageChannelSuffix)"
       let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
       channel.sendMessage([connectedArg, reasonArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
+    }
+  }
+  @MainActor func onTripStatusChanged(status statusArg: TripStatus?) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onTripStatusChanged\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([statusArg] as [Any?]) { response in
         guard let listResponse = response as? [Any?] else {
           continuation.resume(throwing: createConnectionError(withChannelName: channelName))
           return
@@ -630,6 +1086,44 @@ class StreamTelemetryStreamHandler: PigeonEventChannelWrapper<TelemetrySnapshot>
     streamHandler: StreamTelemetryStreamHandler
   ) -> StreamTelemetryEventChannel {
     let channel = StreamTelemetryEventChannel(messenger: messenger, instanceName: instanceName)
+    channel.setStreamHandler(streamHandler)
+    return channel
+  }
+}
+      
+/// A typed channel for communicating with the Flutter application using asynchronous event streams.
+class StreamTrackPointsEventChannel {
+  private let channel: FlutterEventChannel
+
+  init(messenger: FlutterBinaryMessenger, instanceName: String = "") {
+    var channelName = "dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTrackPoints"
+    if !instanceName.isEmpty {
+      channelName += ".\(instanceName)"
+    }
+    channel = FlutterEventChannel(name: channelName, binaryMessenger: messenger, codec: vehicleLinkApiPigeonMethodCodec)
+  }
+
+  /// Sets the stream handler for this channel, replacing any previous handler.
+  /// 
+  /// Pass `nil` to remove the event channel registration.
+  func setStreamHandler(_ streamHandler: StreamTrackPointsStreamHandler?) {
+    let internalHandler = streamHandler.map({ PigeonStreamHandler<TrackPoint>(wrapper: $0) })
+    channel.setStreamHandler(internalHandler)
+  }
+}
+
+class StreamTrackPointsStreamHandler: PigeonEventChannelWrapper<TrackPoint> {
+  /// Creates and returns a new event channel that calls the provided stream handler.
+  /// 
+  /// The returned channel can be stored to allow changing or removing the stream handler.
+  /// If the handler will not be changed for the lifetime of the engine associated with the messenger,
+  /// the return value can be ignored.
+  @discardableResult static func register(
+    with messenger: FlutterBinaryMessenger,
+    instanceName: String = "",
+    streamHandler: StreamTrackPointsStreamHandler
+  ) -> StreamTrackPointsEventChannel {
+    let channel = StreamTrackPointsEventChannel(messenger: messenger, instanceName: instanceName)
     channel.setStreamHandler(streamHandler)
     return channel
   }

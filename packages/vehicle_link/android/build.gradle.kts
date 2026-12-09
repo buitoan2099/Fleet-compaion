@@ -72,6 +72,10 @@ kotlin {
 }
 
 dependencies {
+    //(dùng NotificationCompat, ServiceCompat, ContextCompat)
+    implementation("androidx.core:core-ktx:1.18.0")
+    // NotificationCompat / ServiceCompat / ContextCompat cho service ghi chuyến nền
+    implementation("androidx.core:core-ktx:1.18.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
     // Pigeon 30 sinh hàm suspend + CoroutineScope cho @async
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")

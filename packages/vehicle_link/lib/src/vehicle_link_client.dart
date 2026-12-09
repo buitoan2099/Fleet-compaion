@@ -14,12 +14,16 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
   final _connection = StreamController<ConnectionEvent>.broadcast();
   final VehicleLinkHostApi _hostApi;
   final Stream<TelemetrySnapshot> Function() _openTelemetry;
+  final Stream<TrackPoint> Function() _openTrackPoints;
+  final _tripStatus = StreamController<TripStatus?>.broadcast();
 
   VehicleLinkClient({
     VehicleLinkHostApi? hostApi,
     Stream<TelemetrySnapshot> Function()? openTelemetry,
+    Stream<TrackPoint> Function()? openTrackPoints,
   }) : _hostApi = hostApi ?? VehicleLinkHostApi(),
-       _openTelemetry = openTelemetry ?? streamTelemetry {
+       _openTelemetry = openTelemetry ?? streamTelemetry,
+       _openTrackPoints = openTrackPoints ?? streamTrackPoints {
     VehicleLinkFlutterApi.setUp(this);
   }
 
@@ -48,6 +52,53 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
   Future<void> setTelemetryPeriod(int periodMs) =>
       _hostApi.setTelemetryPeriod(periodMs);
 
+  // ---------- Quyền vị trí ----------
+
+  Future<LocationPermissionStatus> checkLocationPermission() =>
+      _hostApi.checkLocationPermission();
+
+  /// [background] = false: "khi dùng app"; true: "luôn cho phép" (phải đã có
+  /// whenInUse; Android 11+ mở trang Cài đặt của app).
+  Future<LocationPermissionStatus> requestLocationPermission({
+    required bool background,
+  }) => _hostApi.requestLocationPermission(background);
+
+  Future<void> openAppSettings() => _hostApi.openAppSettings();
+
+  // ---------- Chuyến đi ----------
+
+  /// Lỗi: `PERMISSION_DENIED`, `GPS_OFF`, `TRIP_ACTIVE`, `START_FAILED`.
+  Future<String> startTrip(TripConfig config) => _hostApi.startTrip(config);
+
+  Future<void> stopTrip() => _hostApi.stopTrip();
+
+  /// Chuyến native đang giữ (đang ghi hoặc bị gián đoạn); `null` = không có.
+  Future<TripStatus?> currentTrip() => _hostApi.currentTrip();
+
+  /// Điểm trong journal có seq > [afterSeq], tối đa [limit] điểm.
+  Future<List<TrackPoint>> readTrackPoints(
+    String tripId, {
+    int afterSeq = 0,
+    int limit = 1000,
+  }) => _hostApi.readTrackPoints(tripId, afterSeq, limit);
+
+  /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
+  Future<List<String>> listTripJournals() => _hostApi.listTripJournals();
+
+  /// Xoá journal đã nhập xong. Lỗi `TRIP_ACTIVE` nếu chuyến chưa kết thúc.
+  Future<void> deleteTripJournal(String tripId) =>
+      _hostApi.deleteTripJournal(tripId);
+
+  /// Điểm live (broadcast) – có thể rơi; đủ điểm thì đọc [readTrackPoints].
+  /// `late final` cùng lý do với [telemetry].
+  late final Stream<TrackPoint> trackPoints = _openTrackPoints();
+
+  /// Trạng thái chuyến do native đổi (bắt đầu, gián đoạn, dừng từ thông báo).
+  Stream<TripStatus?> get tripStatusChanges => _tripStatus.stream;
+
+  @override
+  void onTripStatusChanged(TripStatus? status) => _tripStatus.add(status);
+
   /// Sự kiện kết nối do native gọi ngược lên (FlutterApi).
   Stream<ConnectionEvent> get connectionChanges => _connection.stream;
 
@@ -61,5 +112,6 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
   void dispose() {
     VehicleLinkFlutterApi.setUp(null);
     unawaited(_connection.close());
+    unawaited(_tripStatus.close());
   }
 }

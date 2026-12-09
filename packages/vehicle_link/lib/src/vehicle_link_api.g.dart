@@ -125,6 +125,18 @@ enum DrivingScenario {
   incident;
 }
 
+enum LocationAccess {
+  denied,
+  deniedForever,
+  whenInUse,
+  always;
+}
+
+enum TripState {
+  recording,
+  interrupted;
+}
+
 /// Thông tin cố định của xe, đọc một lần sau khi kết nối.
 class VehicleInfo {
   VehicleInfo({
@@ -271,6 +283,273 @@ class TelemetrySnapshot {
   }
 }
 
+class LocationPermissionStatus {
+  LocationPermissionStatus({
+    required this.access,
+    required this.precise,
+    required this.serviceEnable,
+  });
+
+  LocationAccess access;
+
+  /// false: Android chỉ cấp vị trí gần đúng (COARSE), iOS `reducedAccuracy`.
+  bool precise;
+
+  bool serviceEnable;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      access,
+      precise,
+      serviceEnable,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static LocationPermissionStatus decode(Object result) {
+    result as List<Object?>;
+    return LocationPermissionStatus(
+      access: result[0]! as LocationAccess,
+      precise: result[1]! as bool,
+      serviceEnable: result[2]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! LocationPermissionStatus || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(access, other.access) && _deepEquals(precise, other.precise) && _deepEquals(serviceEnable, other.serviceEnable);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'LocationPermissionStatus(access: $access, precise: $precise, serviceEnable: $serviceEnable)';
+  }
+}
+
+class TripConfig {
+  TripConfig({
+    required this.intervalMs,
+    required this.distanceFilterM,
+    required this.notificationTitle,
+    required this.notificationText,
+    required this.stopLabel,
+  });
+
+  /// Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian).
+  int intervalMs;
+
+  /// Bỏ điểm cách điểm trước ít hơn chừng này mét.
+  double distanceFilterM;
+
+  /// Chữ trên thông báo foreground (Android).
+  String notificationTitle;
+
+  String notificationText;
+
+  String stopLabel;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      intervalMs,
+      distanceFilterM,
+      notificationTitle,
+      notificationText,
+      stopLabel,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static TripConfig decode(Object result) {
+    result as List<Object?>;
+    return TripConfig(
+      intervalMs: result[0]! as int,
+      distanceFilterM: result[1]! as double,
+      notificationTitle: result[2]! as String,
+      notificationText: result[3]! as String,
+      stopLabel: result[4]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TripConfig || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(intervalMs, other.intervalMs) && _deepEquals(distanceFilterM, other.distanceFilterM) && _deepEquals(notificationTitle, other.notificationTitle) && _deepEquals(notificationText, other.notificationText) && _deepEquals(stopLabel, other.stopLabel);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TripConfig(intervalMs: $intervalMs, distanceFilterM: $distanceFilterM, notificationTitle: $notificationTitle, notificationText: $notificationText, stopLabel: $stopLabel)';
+  }
+}
+
+class TrackPoint {
+  TrackPoint({
+    required this.seq,
+    required this.lat,
+    required this.lng,
+    this.speedMps,
+    this.headingDeg,
+    this.accuracyM,
+    required this.timestampMs,
+  });
+
+  /// Số thứ tự trong chuyến, tăng dần từ 1, không lặp – khoá để đọc bù / nhập DB.
+  int seq;
+
+  double lat;
+
+  double lng;
+
+  double? speedMps;
+
+  double? headingDeg;
+
+  double? accuracyM;
+
+  /// Giờ GPS của điểm (UTC, ms) – không phải giờ ghi.
+  int timestampMs;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      seq,
+      lat,
+      lng,
+      speedMps,
+      headingDeg,
+      accuracyM,
+      timestampMs,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static TrackPoint decode(Object result) {
+    result as List<Object?>;
+    return TrackPoint(
+      seq: result[0]! as int,
+      lat: result[1]! as double,
+      lng: result[2]! as double,
+      speedMps: result[3] as double?,
+      headingDeg: result[4] as double?,
+      accuracyM: result[5] as double?,
+      timestampMs: result[6]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TrackPoint || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(seq, other.seq) && _deepEquals(lat, other.lat) && _deepEquals(lng, other.lng) && _deepEquals(speedMps, other.speedMps) && _deepEquals(headingDeg, other.headingDeg) && _deepEquals(accuracyM, other.accuracyM) && _deepEquals(timestampMs, other.timestampMs);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TrackPoint(seq: $seq, lat: $lat, lng: $lng, speedMps: $speedMps, headingDeg: $headingDeg, accuracyM: $accuracyM, timestampMs: $timestampMs)';
+  }
+}
+
+class TripStatus {
+  TripStatus({
+    required this.tripId,
+    required this.startedAtMs,
+    required this.lastSeq,
+    required this.state,
+    this.reason,
+  });
+
+  String tripId;
+
+  int startedAtMs;
+
+  int lastSeq;
+
+  TripState state;
+
+  /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
+  String? reason;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      tripId,
+      startedAtMs,
+      lastSeq,
+      state,
+      reason,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static TripStatus decode(Object result) {
+    result as List<Object?>;
+    return TripStatus(
+      tripId: result[0]! as String,
+      startedAtMs: result[1]! as int,
+      lastSeq: result[2]! as int,
+      state: result[3]! as TripState,
+      reason: result[4] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TripStatus || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(tripId, other.tripId) && _deepEquals(startedAtMs, other.startedAtMs) && _deepEquals(lastSeq, other.lastSeq) && _deepEquals(state, other.state) && _deepEquals(reason, other.reason);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TripStatus(tripId: $tripId, startedAtMs: $startedAtMs, lastSeq: $lastSeq, state: $state, reason: $reason)';
+  }
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -285,11 +564,29 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is DrivingScenario) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is VehicleInfo) {
+    }    else if (value is LocationAccess) {
       buffer.putUint8(131);
+      writeValue(buffer, value.index);
+    }    else if (value is TripState) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.index);
+    }    else if (value is VehicleInfo) {
+      buffer.putUint8(133);
       writeValue(buffer, value.encode());
     }    else if (value is TelemetrySnapshot) {
-      buffer.putUint8(132);
+      buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    }    else if (value is LocationPermissionStatus) {
+      buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    }    else if (value is TripConfig) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    }    else if (value is TrackPoint) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    }    else if (value is TripStatus) {
+      buffer.putUint8(138);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -306,9 +603,23 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : DrivingScenario.values[value];
       case 131:
-        return VehicleInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : LocationAccess.values[value];
       case 132:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : TripState.values[value];
+      case 133:
+        return VehicleInfo.decode(readValue(buffer)!);
+      case 134:
         return TelemetrySnapshot.decode(readValue(buffer)!);
+      case 135:
+        return LocationPermissionStatus.decode(readValue(buffer)!);
+      case 136:
+        return TripConfig.decode(readValue(buffer)!);
+      case 137:
+        return TrackPoint.decode(readValue(buffer)!);
+      case 138:
+        return TripStatus.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -441,6 +752,170 @@ class VehicleLinkHostApi {
     )
     ;
   }
+
+  Future<LocationPermissionStatus> checkLocationPermission() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkLocationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as LocationPermissionStatus;
+  }
+
+  Future<LocationPermissionStatus> requestLocationPermission(bool background) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestLocationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[background]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as LocationPermissionStatus;
+  }
+
+  Future<void> openAppSettings() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.openAppSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
+  Future<String> startTrip(TripConfig config) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return pigeonVar_replyValue! as String;
+  }
+
+  Future<void> stopTrip() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.stopTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
+  Future<TripStatus?> currentTrip() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+    return pigeonVar_replyValue as TripStatus?;
+  }
+
+  /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
+  Future<List<TrackPoint>> readTrackPoints(String tripId, int afterSeq, int limit) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTrackPoints$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[tripId, afterSeq, limit]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return (pigeonVar_replyValue! as List<Object?>).cast<TrackPoint>();
+  }
+
+  /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
+  Future<List<String>> listTripJournals() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.listTripJournals$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
+  /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
+  /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
+  Future<void> deleteTripJournal(String tripId) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.deleteTripJournal$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[tripId]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
 }
 
 abstract class VehicleLinkFlutterApi {
@@ -448,6 +923,8 @@ abstract class VehicleLinkFlutterApi {
 
   ///Bao trang thai ket noi thay doi
   void onConnectionChanged(bool connected, String? reason);
+
+  void onTripStatusChanged(TripStatus? status);
 
   static void setUp(VehicleLinkFlutterApi? api, {
     BinaryMessenger? binaryMessenger,
@@ -477,6 +954,27 @@ abstract class VehicleLinkFlutterApi {
         });
       }
     }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onTripStatusChanged$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final TripStatus? arg_status = args[0] as TripStatus?;
+          try {
+            api.onTripStatusChanged(arg_status);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
   }
 }
 
@@ -494,6 +992,23 @@ Stream<TelemetrySnapshot> streamTelemetry( {String instanceName = ''}) {
       EventChannel('dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry$instanceName', pigeonMethodCodec);
   return streamTelemetryChannel.receiveBroadcastStream().map((dynamic event) {
     return event as TelemetrySnapshot;
+  });
+}
+    
+/// Returns a broadcast [Stream] of events from the `streamTrackPoints` event channel.
+///
+/// Each call to this method creates a new [EventChannel], so it should
+/// not be called multiple times for the same `instanceName`. To deliver
+/// events to multiple listeners, call this method once and listen to the
+/// returned broadcast stream multiple times instead.
+Stream<TrackPoint> streamTrackPoints( {String instanceName = ''}) {
+  if (instanceName.isNotEmpty) {
+    instanceName = '.$instanceName';
+  }
+  final EventChannel streamTrackPointsChannel =
+      EventChannel('dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTrackPoints$instanceName', pigeonMethodCodec);
+  return streamTrackPointsChannel.receiveBroadcastStream().map((dynamic event) {
+    return event as TrackPoint;
   });
 }
     

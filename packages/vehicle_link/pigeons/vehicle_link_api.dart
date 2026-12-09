@@ -111,15 +111,130 @@ abstract class VehicleLinkHostApi {
 
   /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
   void setTelemetryPeriod(int periodMs);
+
+  LocationPermissionStatus checkLocationPermission();
+
+  @async
+  LocationPermissionStatus requestLocationPermission(bool background);
+
+  void openAppSettings();
+
+  /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
+  @async
+  String startTrip(TripConfig config);
+
+  @async
+  void stopTrip();
+
+  TripStatus? currentTrip();
+
+  /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
+  @async
+  List<TrackPoint> readTrackPoints(String tripId, int afterSeq, int limit);
+
+  /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
+  @async
+  List<String> listTripJournals();
+
+  /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
+  /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
+  @async
+  void deleteTripJournal(String tripId);
 }
 
 @FlutterApi()
 abstract class VehicleLinkFlutterApi {
   ///Bao trang thai ket noi thay doi
   void onConnectionChanged(bool connected, String? reason);
+
+  void onTripStatusChanged(TripStatus? status);
 }
 
 @EventChannelApi()
 abstract class VehicleLinkEventApi {
   TelemetrySnapshot streamTelemetry();
+
+  TrackPoint streamTrackPoints();
+}
+
+// ---------- Vị trí + chuyến đi ----------
+enum LocationAccess { denied, deniedForever, whenInUse, always }
+
+class LocationPermissionStatus {
+  LocationPermissionStatus({
+    required this.access,
+    required this.precise,
+    required this.serviceEnable,
+  });
+
+  LocationAccess access;
+
+  /// false: Android chỉ cấp vị trí gần đúng (COARSE), iOS `reducedAccuracy`.
+  bool precise;
+
+  bool serviceEnable;
+}
+
+class TripConfig {
+  TripConfig({
+    required this.intervalMs,
+    required this.distanceFilterM,
+    required this.notificationTitle,
+    required this.notificationText,
+    required this.stopLabel,
+  });
+
+  /// Chu kỳ mong muốn (Android dùng trực tiếp; iOS không có chu kỳ → lọc theo thời gian).
+  int intervalMs;
+
+  /// Bỏ điểm cách điểm trước ít hơn chừng này mét.
+  double distanceFilterM;
+
+  /// Chữ trên thông báo foreground (Android).
+  String notificationTitle;
+  String notificationText;
+  String stopLabel;
+}
+
+class TrackPoint {
+  TrackPoint({
+    required this.seq,
+    required this.lat,
+    required this.lng,
+    this.speedMps,
+    this.headingDeg,
+    this.accuracyM,
+    required this.timestampMs,
+  });
+
+  /// Số thứ tự trong chuyến, tăng dần từ 1, không lặp – khoá để đọc bù / nhập DB.
+  int seq;
+  double lat;
+  double lng;
+  double? speedMps;
+  double? headingDeg;
+  double? accuracyM;
+
+  /// Giờ GPS của điểm (UTC, ms) – không phải giờ ghi.
+  int timestampMs;
+}
+
+enum TripState { recording, interrupted }
+
+class TripStatus {
+  TripStatus({
+    required this.tripId,
+    required this.startedAtMs,
+    required this.lastSeq,
+    required this.state,
+    this.reason,
+  });
+
+  String tripId;
+  int startedAtMs;
+  int lastSeq;
+  TripState state;
+
+  /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
+  String? reason;
 }

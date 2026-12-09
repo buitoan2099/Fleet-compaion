@@ -11,20 +11,20 @@ import 'package:vehicle_link/src/vehicle_link_client.dart';
 class _MockHostApi extends Mock implements VehicleLinkHostApi {}
 
 VehicleInfo _fakeInfo() => VehicleInfo(
-      vin: 'MHFXW42G8M4000001',
-      model: 'Toyota Vios',
-      plate: '51H-123.45',
-      fuelCapacityL: 42,
-    );
+  vin: 'MHFXW42G8M4000001',
+  model: 'Toyota Vios',
+  plate: '51H-123.45',
+  fuelCapacityL: 42,
+);
 
 TelemetrySnapshot _fakeTelemetry() => TelemetrySnapshot(
-      speedKmh: 55.5,
-      rpm: 2576,
-      fuelPercent: 61,
-      coolantC: 90,
-      dtcCodes: ['P0301'],
-      timestampMs: 1700000000000,
-    );
+  speedKmh: 55.5,
+  rpm: 2576,
+  fuelPercent: 61,
+  coolantC: 90,
+  dtcCodes: ['P0301'],
+  timestampMs: 1700000000000,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -52,15 +52,20 @@ void main() {
 
       await client.connect();
 
-      verify(() => host.connect(SourceType.simulator, DrivingScenario.city)).called(1);
+      verify(() => host.connect(SourceType.simulator, DrivingScenario.city))
+          .called(1);
     });
 
     test('connect() chuyển đúng tham số xuống native', () async {
       when(() => host.connect(any(), any())).thenAnswer((_) async {});
 
-      await client.connect(source: SourceType.ble, scenario: DrivingScenario.incident);
+      await client.connect(
+        source: SourceType.ble,
+        scenario: DrivingScenario.incident,
+      );
 
-      verify(() => host.connect(SourceType.ble, DrivingScenario.incident)).called(1);
+      verify(() => host.connect(SourceType.ble, DrivingScenario.incident))
+          .called(1);
       verifyNoMoreInteractions(host);
     });
 
@@ -89,7 +94,8 @@ void main() {
     });
 
     test('readTelemetry() trả đúng dữ liệu native', () async {
-      when(() => host.readTelemetry()).thenAnswer((_) async => _fakeTelemetry());
+      when(() => host.readTelemetry())
+          .thenAnswer((_) async => _fakeTelemetry());
 
       final t = await client.readTelemetry();
 
@@ -105,23 +111,41 @@ void main() {
       // thenAnswer + async throw: lỗi nằm TRONG Future, giống hàm Pigeon thật.
       // thenThrow ném đồng bộ ngay khi gọi → test vỡ trước khi expectLater kịp bắt.
       when(() => host.readTelemetry()).thenAnswer(
-        (_) async => throw PlatformException(code: 'NOT_CONNECTED', message: 'Chưa kết nối xe'),
+        (_) async => throw PlatformException(
+          code: 'NOT_CONNECTED',
+          message: 'Chưa kết nối xe',
+        ),
       );
 
       await expectLater(
         client.readTelemetry(),
-        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'NOT_CONNECTED')),
+        throwsA(
+          isA<PlatformException>().having(
+            (e) => e.code,
+            'code',
+            'NOT_CONNECTED',
+          ),
+        ),
       );
     });
 
     test('NOT_SUPPORTED khi connect BLE', () async {
       when(() => host.connect(any(), any())).thenAnswer(
-        (_) async => throw PlatformException(code: 'NOT_SUPPORTED', message: 'BLE chưa hỗ trợ'),
+        (_) async => throw PlatformException(
+          code: 'NOT_SUPPORTED',
+          message: 'BLE chưa hỗ trợ',
+        ),
       );
 
       await expectLater(
         client.connect(source: SourceType.ble),
-        throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'NOT_SUPPORTED')),
+        throwsA(
+          isA<PlatformException>().having(
+            (e) => e.code,
+            'code',
+            'NOT_SUPPORTED',
+          ),
+        ),
       );
     });
   });
@@ -177,19 +201,23 @@ void main() {
 
       final reply = await _sendFromNative(true, null);
 
-      expect(reply, isNull, reason: 'Không còn handler nào → native nhận reply null');
+      expect(
+        reply,
+        isNull,
+        reason: 'Không còn handler nào → native nhận reply null',
+      );
     });
   });
   // ---------------------------------------------------------------------------
-  group('native -> Dart (EventChannel telemetry)', (){
-    test('telemetry gọi openTelemetry đúng một lần dù đọc nhiều lần', (){
+  group('native -> Dart (EventChannel telemetry)', () {
+    test('telemetry gọi openTelemetry đúng một lần dù đọc nhiều lần', () {
       var opened = 0;
       final client = VehicleLinkClient(
         hostApi: host,
-        openTelemetry: (){
+        openTelemetry: () {
           opened++;
           return const Stream.empty();
-        }
+        },
       );
       client.telemetry;
       client.telemetry;
@@ -198,12 +226,139 @@ void main() {
 
     test('phát lại đúng snapshot từ nguồn', () async {
       final source = StreamController<TelemetrySnapshot>.broadcast();
-      final client = VehicleLinkClient(hostApi: host, openTelemetry: () => source.stream);
-      final snap = TelemetrySnapshot(speedKmh: 42, rpm: 2100, fuelPercent: 61,
-          coolantC: 90, dtcCodes: const [], timestampMs: 1);
+      final client = VehicleLinkClient(
+        hostApi: host,
+        openTelemetry: () => source.stream,
+      );
+      final snap = TelemetrySnapshot(
+        speedKmh: 42,
+        rpm: 2100,
+        fuelPercent: 61,
+        coolantC: 90,
+        dtcCodes: const [],
+        timestampMs: 1,
+      );
       final got = client.telemetry.first;
       source.add(snap);
       expect(await got, snap);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  group('Vị trí + chuyến đi', () {
+    TripStatus status() => TripStatus(
+      tripId: 't1',
+      startedAtMs: 1,
+      lastSeq: 3,
+      state: TripState.recording,
+    );
+    TrackPoint point(int seq) =>
+        TrackPoint(seq: seq, lat: 10, lng: 106, timestampMs: seq * 1000);
+    final config = TripConfig(
+      intervalMs: 1000,
+      distanceFilterM: 10,
+      notificationTitle: 'Recording',
+      notificationText: 'Trip in progress',
+      stopLabel: 'Stop',
+    );
+
+    test(
+      'requestLocationPermission chuyển cờ background xuống native',
+      () async {
+        final granted = LocationPermissionStatus(
+          access: LocationAccess.always,
+          precise: true,
+          serviceEnable: true,
+        );
+        when(() => host.requestLocationPermission(any()))
+            .thenAnswer((_) async => granted);
+
+        expect(
+          await client.requestLocationPermission(background: true),
+          granted,
+        );
+        verify(() => host.requestLocationPermission(true)).called(1);
+      },
+    );
+
+    test('startTrip / stopTrip / currentTrip gọi đúng HostApi', () async {
+      when(() => host.startTrip(config)).thenAnswer((_) async => 't1');
+      when(() => host.stopTrip()).thenAnswer((_) async {});
+      when(() => host.currentTrip()).thenAnswer((_) async => status());
+
+      expect(await client.startTrip(config), 't1');
+      expect(await client.currentTrip(), status());
+      await client.stopTrip();
+      verify(() => host.stopTrip()).called(1);
+    });
+
+    test('readTrackPoints mặc định afterSeq 0, limit 1000', () async {
+      when(() => host.readTrackPoints(any(), any(), any()))
+          .thenAnswer((_) async => [point(1)]);
+
+      expect(await client.readTrackPoints('t1'), [point(1)]);
+      verify(() => host.readTrackPoints('t1', 0, 1000)).called(1);
+    });
+
+    test('listTripJournals / deleteTripJournal gọi đúng HostApi', () async {
+      when(() => host.listTripJournals()).thenAnswer((_) async => ['t1', 't2']);
+      when(() => host.deleteTripJournal(any())).thenAnswer((_) async {});
+
+      expect(await client.listTripJournals(), ['t1', 't2']);
+      await client.deleteTripJournal('t1');
+      verify(() => host.deleteTripJournal('t1')).called(1);
+    });
+
+    test('deleteTripJournal chuyến chưa kết thúc → TRIP_ACTIVE', () async {
+      when(
+        () => host.deleteTripJournal(any()),
+      ).thenAnswer((_) async => throw PlatformException(code: 'TRIP_ACTIVE'));
+
+      await expectLater(
+        client.deleteTripJournal('t1'),
+        throwsA(
+          isA<PlatformException>().having((e) => e.code, 'code', 'TRIP_ACTIVE'),
+        ),
+      );
+    });
+
+    test('startTrip lỗi native → PlatformException giữ code', () async {
+      when(() => host.startTrip(config))
+          .thenAnswer((_) async => throw PlatformException(code: 'GPS_OFF'));
+
+      await expectLater(
+        client.startTrip(config),
+        throwsA(
+          isA<PlatformException>().having((e) => e.code, 'code', 'GPS_OFF'),
+        ),
+      );
+    });
+
+    test('onTripStatusChanged → tripStatusChanges phát (kể cả null)', () async {
+      final got = client.tripStatusChanges.take(2).toList();
+      client
+        ..onTripStatusChanged(status())
+        ..onTripStatusChanged(null);
+      expect(await got, [status(), null]);
+    });
+
+    test('trackPoints mở EventChannel đúng một lần và phát lại điểm', () async {
+      var opened = 0;
+      final source = StreamController<TrackPoint>.broadcast();
+      final c = VehicleLinkClient(
+        hostApi: host,
+        openTrackPoints: () {
+          opened++;
+          return source.stream;
+        },
+      );
+      final got = c.trackPoints.first;
+      c.trackPoints;
+      source.add(point(1));
+      expect(await got, point(1));
+      expect(opened, 1);
+      c.dispose();
+      await source.close();
     });
   });
 }
@@ -211,12 +366,17 @@ void main() {
 /// Giả lập Kotlin/Swift gọi `flutterApi.onConnectionChanged(...)`:
 /// mã hoá tham số bằng codec của Pigeon rồi đẩy vào kênh như native thật.
 Future<ByteData?> _sendFromNative(bool connected, String? reason) async {
-  const channel = 'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged';
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const channel =
+      'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged';
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   ByteData? reply;
   await messenger.handlePlatformMessage(
     channel,
-    VehicleLinkFlutterApi.pigeonChannelCodec.encodeMessage(<Object?>[connected, reason]),
+    VehicleLinkFlutterApi.pigeonChannelCodec.encodeMessage(<Object?>[
+      connected,
+      reason,
+    ]),
     (data) => reply = data,
   );
   return reply;

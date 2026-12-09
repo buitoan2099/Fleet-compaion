@@ -1,3 +1,4 @@
+import CoreLocation
 import Flutter
 import UIKit
 
@@ -7,6 +8,8 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
     private let flutterApi: VehicleLinkFlutterApi?
     private var telemetryHandler: TelemetryStreamHandler?
     private var telemetryChannel: StreamTelemetryEventChannel?
+    private let trackPointHandler = TrackPointStreamHandler()
+    private var trackPointChannel: StreamTrackPointsEventChannel?
 
     init(flutterApi: VehicleLinkFlutterApi) {
         self.flutterApi = flutterApi
@@ -24,6 +27,9 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
         instance.telemetryHandler = handler
         instance.telemetryChannel = StreamTelemetryStreamHandler.register(
             with: messenger, streamHandler: handler)
+        instance.trackPointChannel = StreamTrackPointsStreamHandler.register(
+            with: messenger, streamHandler: instance.trackPointHandler)
+        TripRecorder.shared.listener = instance
         // Bắt buộc: engine chỉ gọi detachFromEngine(for:) cho plugin đã publish.
         registrar.publish(instance)
     }
@@ -37,6 +43,10 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
         telemetryHandler = nil
         source?.disconnect()
         source = nil
+        // KHÔNG dừng chuyến: CLLocationManager vẫn ghi vào journal.
+        trackPointChannel?.setStreamHandler(nil)
+        trackPointChannel = nil
+        if TripRecorder.shared.listener === self { TripRecorder.shared.listener = nil }
     }
 
     func connect(source: SourceType, scenario: DrivingScenario) async throws {
@@ -78,6 +88,63 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
         telemetryHandler?.setPeriod(TimeInterval(ms) / 1000.0)
     }
 
+    // MARK: - Quyền vị trí
+
+    func checkLocationPermission() throws -> LocationPermissionStatus {
+        TripRecorder.shared.permissionStatus()
+    }
+
+    func requestLocationPermission(background: Bool) async throws -> LocationPermissionStatus {
+        await withCheckedContinuation { cont in
+            DispatchQueue.main.async {
+                TripRecorder.shared.requestPermission(background: background) {
+                    cont.resume(returning: $0)
+                }
+            }
+        }
+    }
+
+    func openAppSettings() throws {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+
+    // MARK: - Chuyến đi
+
+    func startTrip(config: TripConfig) async throws -> String {
+        // Hàm này chạy ngoài main: hỏi dịch vụ vị trí ở đây (gọi trên main bị Xcode cảnh báo treo UI).
+        let serviceEnabled = CLLocationManager.locationServicesEnabled()
+        return try await MainActor.run {
+            try TripRecorder.shared.start(config: config, serviceEnabled: serviceEnabled)
+        }
+    }
+
+    func stopTrip() async throws {
+        await MainActor.run { TripRecorder.shared.stop() }
+    }
+
+    func currentTrip() throws -> TripStatus? {
+        TripRecorder.shared.current()
+    }
+
+    func readTrackPoints(tripId: String, afterSeq: Int64, limit: Int64) async throws -> [TrackPoint] {
+        // Đối tượng journal riêng để đọc: chỉ lấy tới "\n" cuối nên không đọc dòng đang ghi dở.
+        try await Task.detached {
+            try TripJournal.forTrip(tripId).readAfter(afterSeq, limit: Int(limit))
+        }.value
+    }
+
+    func listTripJournals() async throws -> [String] {
+        try await Task.detached { try TripJournal.listTripIds() }.value
+    }
+
+    func deleteTripJournal(tripId: String) async throws {
+        let deleted = try await MainActor.run { try TripRecorder.shared.deleteJournal(tripId: tripId) }
+        if !deleted {
+            throw PigeonError(code: "TRIP_ACTIVE", message: "Chuyến chưa kết thúc, không xoá journal", details: nil)
+        }
+    }
+
     private func requireSource() throws -> VehicleSource {
         guard let s = source, s.isConnected else {
             throw PigeonError(code: "NOT_CONNECTED", message: "Chưa kết nối xe", details: nil)
@@ -93,6 +160,23 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
                 // bị huỷ ≠ lỗi: bỏ qua, không log
             } catch {
                 NSLog("VehicleLink: gửi trạng thái kết nối thất bại: \(error)")
+            }
+        }
+    }
+}
+
+extension VehicleLinkPlugin: TripRecorderListener {
+    func tripRecorder(didRecord point: TrackPoint) {
+        trackPointHandler.send(point)
+    }
+
+    func tripRecorder(statusChanged status: TripStatus?) {
+        Task { @MainActor in
+            do {
+                try await flutterApi?.onTripStatusChanged(status: status)
+            } catch is CancellationError {
+            } catch {
+                NSLog("VehicleLink: gửi trạng thái chuyến thất bại: \(error)")
             }
         }
     }
