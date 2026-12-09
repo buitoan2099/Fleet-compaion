@@ -171,6 +171,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorPermissionDenied => 'Permission denied';
 
   @override
+  String get errorLocationServiceOff =>
+      'Location services are off. Turn on GPS to record a trip.';
+
+  @override
+  String get errorTripActive => 'A trip is already being recorded';
+
+  @override
   String get signIn => 'Sign in';
 
   @override
@@ -772,4 +779,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Version';
+
+  @override
+  String get permissionStepWhenInUseHint => 'Needed to record the route';
+
+  @override
+  String get permissionGpsOff => 'Location services are off';
+
+  @override
+  String get tripActiveTitle => 'A trip is being recorded';
+
+  @override
+  String get tripView => 'View current trip';
+
+  @override
+  String get tripWaitingGps => 'Waiting for GPS…';
+
+  @override
+  String get tripInterruptedKilled =>
+      'The system closed the app. Allow location all the time so recording can continue.';
+
+  @override
+  String get tripInterruptedTerminated =>
+      'The app was closed while recording. Points recorded before that are kept.';
+
+  @override
+  String get tripInterruptedError =>
+      'Could not save the route (storage may be full).';
+
+  @override
+  String get tripInterruptedUnknown => 'Recording stopped unexpectedly.';
+
+  @override
+  String get tripNotificationText => 'Your route is being recorded';
+
+  @override
+  String get tripNotificationStop => 'Stop';
 }

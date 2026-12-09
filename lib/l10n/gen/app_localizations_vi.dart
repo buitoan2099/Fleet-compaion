@@ -170,6 +170,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errorPermissionDenied => 'Chưa được cấp quyền';
 
   @override
+  String get errorLocationServiceOff =>
+      'Dịch vụ vị trí đang tắt. Bật GPS để ghi chuyến đi.';
+
+  @override
+  String get errorTripActive => 'Đang có chuyến đi được ghi';
+
+  @override
   String get signIn => 'Đăng nhập';
 
   @override
@@ -763,4 +770,40 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsVersion => 'Phiên bản';
+
+  @override
+  String get permissionStepWhenInUseHint => 'Cần để ghi lộ trình';
+
+  @override
+  String get permissionGpsOff => 'Dịch vụ vị trí đang tắt';
+
+  @override
+  String get tripActiveTitle => 'Đang ghi chuyến đi';
+
+  @override
+  String get tripView => 'Xem chuyến đang ghi';
+
+  @override
+  String get tripWaitingGps => 'Đang chờ tín hiệu GPS…';
+
+  @override
+  String get tripInterruptedKilled =>
+      'Hệ thống đã đóng app. Bật \"Luôn cho phép\" vị trí để ghi tiếp được.';
+
+  @override
+  String get tripInterruptedTerminated =>
+      'App bị tắt khi đang ghi. Các điểm ghi trước đó vẫn được giữ.';
+
+  @override
+  String get tripInterruptedError =>
+      'Không lưu được lộ trình (có thể bộ nhớ đầy).';
+
+  @override
+  String get tripInterruptedUnknown => 'Chuyến dừng ghi ngoài ý muốn.';
+
+  @override
+  String get tripNotificationText => 'Lộ trình đang được ghi';
+
+  @override
+  String get tripNotificationStop => 'Dừng';
 }

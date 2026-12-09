@@ -45,6 +45,8 @@
   "errorServer": "Lỗi máy chủ ({code})",
   "errorUnauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "errorPermissionDenied": "Chưa được cấp quyền",
+  "errorLocationServiceOff": "Dịch vụ vị trí đang tắt. Bật GPS để ghi chuyến đi.",
+  "errorTripActive": "Đang có chuyến đi được ghi",
   "signIn": "Đăng nhập",
   "signInWithBiometrics": "Đăng nhập bằng Face ID",
   "signInWithFingerprint": "Đăng nhập bằng vân tay",
@@ -199,5 +201,16 @@
   "settingsVehicleSource": "Nguồn dữ liệu xe",
   "settingsTelemetryInterval": "Tần suất telemetry",
   "telemetryIntervalMs": "{ms} ms",
-  "settingsVersion": "Phiên bản"
+  "settingsVersion": "Phiên bản",
+  "permissionStepWhenInUseHint": "Cần để ghi lộ trình",
+  "permissionGpsOff": "Dịch vụ vị trí đang tắt",
+  "tripActiveTitle": "Đang ghi chuyến đi",
+  "tripView": "Xem chuyến đang ghi",
+  "tripWaitingGps": "Đang chờ tín hiệu GPS…",
+  "tripInterruptedKilled": "Hệ thống đã đóng app. Bật \"Luôn cho phép\" vị trí để ghi tiếp được.",
+  "tripInterruptedTerminated": "App bị tắt khi đang ghi. Các điểm ghi trước đó vẫn được giữ.",
+  "tripInterruptedError": "Không lưu được lộ trình (có thể bộ nhớ đầy).",
+  "tripInterruptedUnknown": "Chuyến dừng ghi ngoài ý muốn.",
+  "tripNotificationText": "Lộ trình đang được ghi",
+  "tripNotificationStop": "Dừng"
 }

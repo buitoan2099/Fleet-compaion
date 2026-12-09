@@ -43,9 +43,12 @@ class StatusChip extends StatelessWidget {
           children: [
             if (showDot) _Dot(color: fg, pulse: pulse),
             if (icon case final icon?) AppIcon(icon, size: 14, color: fg),
-            Text(
-              label,
-              style: context.textTheme.labelSmall?.copyWith(color: fg),
+            // Flexible: chỗ hẹp / chữ to thì xuống dòng thay vì tràn.
+            Flexible(
+              child: Text(
+                label,
+                style: context.textTheme.labelSmall?.copyWith(color: fg),
+              ),
             ),
           ],
         ),

@@ -10,6 +10,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:dio/dio.dart' as _i361;
 import 'package:fleet_companion/app/config/app_config.dart' as _i333;
 import 'package:fleet_companion/app/di/register_module.dart' as _i223;
@@ -18,10 +19,13 @@ import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart'
 import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart'
     as _i813;
 import 'package:fleet_companion/features/login/bloc/login_cubit.dart' as _i976;
+import 'package:fleet_companion/features/onboarding/bloc/location_permission_cubit.dart'
+    as _i872;
 import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart'
     as _i898;
 import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart'
     as _i287;
+import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart' as _i993;
 import 'package:fleet_companion/modules/auth/auth.dart' as _i101;
 import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart'
     as _i218;
@@ -37,11 +41,32 @@ import 'package:fleet_companion/modules/auth/data/repositories/auth_repository_i
     as _i828;
 import 'package:fleet_companion/modules/auth/domain/repositories/auth_repository.dart'
     as _i462;
+import 'package:fleet_companion/modules/location/data/repositories/location_repository_impl.dart'
+    as _i274;
+import 'package:fleet_companion/modules/location/domain/repositories/location_repository.dart'
+    as _i259;
+import 'package:fleet_companion/modules/location/location.dart' as _i769;
+import 'package:fleet_companion/modules/sync/data/repositories/sync_repository_impl.dart'
+    as _i979;
+import 'package:fleet_companion/modules/sync/domain/repositories/sync_repository.dart'
+    as _i784;
+import 'package:fleet_companion/modules/trip/data/datasources/trip_api.dart'
+    as _i127;
+import 'package:fleet_companion/modules/trip/data/repositories/trip_repository_impl.dart'
+    as _i164;
+import 'package:fleet_companion/modules/trip/data/repositories/trip_sync_repository_impl.dart'
+    as _i344;
+import 'package:fleet_companion/modules/trip/domain/repositories/trip_repository.dart'
+    as _i372;
+import 'package:fleet_companion/modules/trip/domain/repositories/trip_sync_repository.dart'
+    as _i542;
+import 'package:fleet_companion/modules/trip/trip.dart' as _i1031;
 import 'package:fleet_companion/modules/vehicle/data/repositories/vehicle_repository_impl.dart'
     as _i980;
 import 'package:fleet_companion/modules/vehicle/domain/repositories/vehicle_repository.dart'
     as _i820;
 import 'package:fleet_companion/modules/vehicle/vehicle.dart' as _i625;
+import 'package:fleet_companion/shared/database/app_database.dart' as _i141;
 import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart' as _i25;
 import 'package:fleet_companion/shared/loading/loading_controller.dart'
     as _i786;
@@ -82,12 +107,17 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i152.LocalAuthentication>(() => registerModule.localAuth);
     gh.lazySingleton<_i682.VehicleLinkClient>(() => registerModule.vehicleLink);
+    gh.lazySingleton<_i141.AppDatabase>(() => registerModule.database);
+    gh.lazySingleton<_i895.Connectivity>(() => registerModule.connectivity);
     gh.lazySingleton<_i25.LoadingCubit>(() => _i25.LoadingCubit());
     gh.lazySingleton<_i786.LoadingController>(
       () => _i786.LoadingController(gh<_i25.LoadingCubit>()),
     );
     gh.lazySingleton<_i239.KeyValueStore>(
       () => _i239.SharedPrefsStore(gh<_i460.SharedPreferences>()),
+    );
+    gh.lazySingleton<_i259.LocationRepository>(
+      () => _i274.LocationRepositoryImpl(gh<_i682.VehicleLinkClient>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => registerModule.bareDio(gh<_i333.AppConfig>()),
@@ -102,6 +132,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i218.AuthApi>(
       () => _i218.AuthApi(gh<_i361.Dio>(instanceName: 'bareDio')),
     );
+    gh.lazySingleton<_i372.TripRepository>(
+      () => _i164.TripRepositoryImpl(gh<_i682.VehicleLinkClient>()),
+    );
     gh.lazySingleton<_i820.VehicleRepository>(
       () => _i980.VehicleRepositoryImpl(gh<_i682.VehicleLinkClient>()),
     );
@@ -111,6 +144,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i301.AppPrefsStore>(
       () => _i301.AppPrefsStore(gh<_i239.KeyValueStore>()),
     );
+    gh.factory<_i872.LocationPermissionCubit>(
+      () => _i872.LocationPermissionCubit(gh<_i769.LocationRepository>()),
+    );
     gh.lazySingleton<_i610.AppCubit>(
       () => _i610.AppCubit(gh<_i301.AppPrefsStore>()),
     );
@@ -119,6 +155,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i978.TokenStorage>(
       () => _i978.TokenStorage(gh<_i358.SecureStore>()),
+    );
+    gh.factory<_i993.TripCubit>(
+      () => _i993.TripCubit(
+        gh<_i1031.TripRepository>(),
+        gh<_i769.LocationRepository>(),
+      ),
     );
     gh.lazySingleton<_i413.TokenRefresher>(
       () => _i413.TokenRefresher(gh<_i218.AuthApi>(), gh<_i978.TokenStorage>()),
@@ -164,6 +206,22 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i333.AppConfig>(),
         gh<_i355.TokenProvider>(),
         gh<_i361.Dio>(instanceName: 'bareDio'),
+      ),
+    );
+    gh.lazySingleton<_i127.TripApi>(() => _i127.TripApi(gh<_i361.Dio>()));
+    gh.lazySingleton<_i542.TripSyncRepository>(
+      () => _i344.TripSyncRepositoryImpl(
+        gh<_i141.AppDatabase>(),
+        gh<_i372.TripRepository>(),
+        gh<_i682.VehicleLinkClient>(),
+        gh<_i127.TripApi>(),
+      ),
+    );
+    gh.lazySingleton<_i784.SyncRepository>(
+      () => _i979.SyncRepositoryImpl(
+        gh<_i141.AppDatabase>(),
+        gh<_i1031.TripSyncRepository>(),
+        gh<_i895.Connectivity>(),
       ),
     );
     return this;

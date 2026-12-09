@@ -10,11 +10,15 @@ import 'package:fleet_companion/features/dashboard/pages/dashboard_page.dart';
 import 'package:fleet_companion/features/history/pages/history_page.dart';
 import 'package:fleet_companion/features/login/bloc/login_cubit.dart';
 import 'package:fleet_companion/features/login/pages/login_page.dart';
+import 'package:fleet_companion/features/onboarding/bloc/location_permission_cubit.dart';
+import 'package:fleet_companion/features/onboarding/pages/location_permission_page.dart';
 import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart';
 import 'package:fleet_companion/features/settings/pages/settings_page.dart';
 import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart';
 import 'package:fleet_companion/features/splash/pages/splash_page.dart';
+import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/pages/trip_page.dart';
+import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
@@ -66,7 +70,13 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
             child: const DashboardPage(),
           ),
         ),
-        _branch(RoutePaths.trip, const TripPage()),
+        _branch(
+          RoutePaths.trip,
+          BlocProvider(
+            create: (_) => getIt<TripCubit>(),
+            child: const TripPage(),
+          ),
+        ),
         _branch(RoutePaths.alerts, const AlertsPage()),
         _branch(RoutePaths.history, const HistoryPage()),
         _branch(
@@ -86,6 +96,21 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<ConnectionCubit>(),
         child: const ConnectionPage(),
+      ),
+    ),
+    GoRoute(
+      path: RoutePaths.locationPermission,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<LocationPermissionCubit>(),
+        child: const LocationPermissionPage(),
+      ),
+    ),
+    // Cubit riêng của màn (trạng thái chuyến nằm ở TripRepository, dùng chung).
+    GoRoute(
+      path: RoutePaths.tripRecording,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<TripCubit>(),
+        child: const TripRecordingPage(),
       ),
     ),
   ],

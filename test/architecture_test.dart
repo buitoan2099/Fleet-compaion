@@ -12,10 +12,26 @@ const _pkg = 'package:fleet_companion/';
 /// Đồ thị phụ thuộc giữa module nghiệp vụ: module → các module nó được dùng.
 /// Phải là đồ thị không vòng. Thứ tự dự kiến:
 /// auth ← vehicle ← location ← trip ← alert · evidence ← sync
-const Map<String, Set<String>> _moduleDeps = {'auth': {}, 'vehicle': {}};
+const Map<String, Set<String>> _moduleDeps = {
+  'auth': {},
+  'vehicle': {},
+  'location': {},
+  'trip': {'location'},
+  'sync': {'trip'},
+};
 
 /// Ngoại lệ đã duyệt: (file nguồn, import đích) – để trống càng lâu càng tốt.
-const Set<(String, String)> _allowed = {};
+const Set<(String, String)> _allowed = {
+  // Một AppDatabase gom bảng Drift của các module (transaction chung, một file DB).
+  (
+    'shared/database/app_database.dart',
+    'package:fleet_companion/modules/trip/data/local/trip_tables.dart',
+  ),
+  (
+    'shared/database/app_database.dart',
+    'package:fleet_companion/modules/sync/data/local/sync_tables.dart',
+  ),
+};
 
 class _Import {
   _Import(this.from, this.target);

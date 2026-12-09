@@ -50,6 +50,22 @@ final class PermissionFailure extends Failure {
   String toString() => 'PermissionFailure($permission)';
 }
 
+/// Dịch vụ vị trí (GPS) của máy đang tắt (`GPS_OFF`).
+final class LocationServiceOffFailure extends Failure {
+  const LocationServiceOffFailure();
+
+  @override
+  String toString() => 'LocationServiceOffFailure()';
+}
+
+/// Đã có chuyến đang ghi, không bắt đầu chuyến mới (`TRIP_ACTIVE`).
+final class TripActiveFailure extends Failure {
+  const TripActiveFailure();
+
+  @override
+  String toString() => 'TripActiveFailure()';
+}
+
 /// Lỗi native khác, giữ nguyên code để log / Crashlytics.
 final class NativeFailure extends Failure {
   const NativeFailure(this.code, [this.detail]);

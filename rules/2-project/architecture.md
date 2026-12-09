@@ -55,7 +55,8 @@ Chỉ chứa thứ **Dart thuần, không thuộc nghiệp vụ nào, dùng đư
 - Mỗi entity có **đúng một** module sở hữu; chỉ module đó ghi dữ liệu. Không tạo repository thứ hai cho cùng entity.
 - Model của API / Pigeon / bảng DB **không** vào domain; mapper ở `data/mappers/`.
 - Lỗi native / mạng / DB được đổi sang `Failure` ở `data/` (`guardNative` / `guardApi`) – không để `PlatformException`, `DioException` lên domain hay presentation.
-- **Database (Drift, khi làm tuần 3):** mỗi module định nghĩa bảng + DAO của mình; `shared/database/app_database.dart` gom bảng là **ngoại lệ duy nhất** được import định nghĩa bảng của module (thêm vào `_allowed` trong test). Cần spike xác nhận DAO không tạo vòng trước khi làm.
+- **Database (Drift):** mỗi module định nghĩa bảng của mình ở `modules/<m>/data/local/*_tables.dart`; `shared/database/app_database.dart` gom bảng là **ngoại lệ duy nhất** được import định nghĩa bảng của module (thêm vào `_allowed` trong test). Không dùng DAO (`@DriftAccessor` phải import `AppDatabase` → dễ vòng): repository impl dùng thẳng `AppDatabase`, chỉ đọc/ghi bảng của module mình. Truy vấn bọc `guardDatabase`.
+- **Đồng bộ:** module sở hữu dữ liệu tự biết gửi gì (trạng thái "cần gửi" nằm trong dòng dữ liệu của nó, đổi cùng câu lệnh với dữ liệu); module `sync` chỉ quyết khi nào gửi và thử lại.
 
 ## 5. Trạng thái
 

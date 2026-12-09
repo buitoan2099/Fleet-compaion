@@ -15,6 +15,8 @@ extension FailureMessage on Failure {
       NotConnectedFailure() => lang.vehicleNotConnected,
       NotSupportedFailure() => lang.vehicleConnectFailed,
       PermissionFailure() => lang.errorPermissionDenied,
+      LocationServiceOffFailure() => lang.errorLocationServiceOff,
+      TripActiveFailure() => lang.errorTripActive,
       NoInternetFailure() => lang.errorNetwork,
       TimeoutFailure() => lang.errorTimeout,
       UnauthorizedFailure() => lang.errorUnauthorized,

@@ -368,6 +368,18 @@ abstract class AppLocalizations {
   /// **'Permission denied'**
   String get errorPermissionDenied;
 
+  /// No description provided for @errorLocationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off. Turn on GPS to record a trip.'**
+  String get errorLocationServiceOff;
+
+  /// No description provided for @errorTripActive.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip is already being recorded'**
+  String get errorTripActive;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:
@@ -1297,6 +1309,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get settingsVersion;
+
+  /// No description provided for @permissionStepWhenInUseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to record the route'**
+  String get permissionStepWhenInUseHint;
+
+  /// No description provided for @permissionGpsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off'**
+  String get permissionGpsOff;
+
+  /// No description provided for @tripActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A trip is being recorded'**
+  String get tripActiveTitle;
+
+  /// No description provided for @tripView.
+  ///
+  /// In en, this message translates to:
+  /// **'View current trip'**
+  String get tripView;
+
+  /// No description provided for @tripWaitingGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for GPS…'**
+  String get tripWaitingGps;
+
+  /// No description provided for @tripInterruptedKilled.
+  ///
+  /// In en, this message translates to:
+  /// **'The system closed the app. Allow location all the time so recording can continue.'**
+  String get tripInterruptedKilled;
+
+  /// No description provided for @tripInterruptedTerminated.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was closed while recording. Points recorded before that are kept.'**
+  String get tripInterruptedTerminated;
+
+  /// No description provided for @tripInterruptedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the route (storage may be full).'**
+  String get tripInterruptedError;
+
+  /// No description provided for @tripInterruptedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording stopped unexpectedly.'**
+  String get tripInterruptedUnknown;
+
+  /// No description provided for @tripNotificationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your route is being recorded'**
+  String get tripNotificationText;
+
+  /// No description provided for @tripNotificationStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get tripNotificationStop;
 }
 
 class _AppLocalizationsDelegate

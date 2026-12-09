@@ -64,6 +64,10 @@ Failure failureFromPlatform(PlatformException e) {
     'NOT_CONNECTED' => const NotConnectedFailure(),
     'NOT_SUPPORTED' => NotSupportedFailure(e.message),
     'PERMISSION_DENIED' => PermissionFailure(e.message),
+    'GPS_OFF' => const LocationServiceOffFailure(),
+    'TRIP_ACTIVE' => const TripActiveFailure(),
+    // START_FAILED (Android không cho chạy service khi app ở nền), NO_ACTIVITY,
+    // REQUEST_IN_PROGRESS: lỗi hiếm, người dùng chỉ cần "thử lại" → NativeFailure.
     // Pigeon: native chưa setUp / chưa build lại → không có ai trả lời
     'channel-error' => NativeFailure(e.code, e.message),
     _ => NativeFailure(e.code, e.message),
@@ -142,6 +146,19 @@ Future<Result<T>> guardBiometric<T>(Future<T> Function() call) async {
     return Err(failureFromLocalAuth(e.code));
   } on PlatformException catch (e) {
     return Err(failureFromPlatform(e));
+  }
+}
+
+/// Truy vấn database (Drift), đổi lỗi DB sang [StorageFailure].
+///
+/// Lỗi DB đến dưới nhiều kiểu (`SqliteException` của sqlite3,
+/// `DriftWrappedException`, `CouldNotRollBackException`…) nhưng đều là
+/// [Exception]; lỗi lập trình (`Error`: TypeError, StateError…) vẫn ném ra.
+Future<Result<T>> guardDatabase<T>(Future<T> Function() call) async {
+  try {
+    return Ok(await call());
+  } on Exception catch (e) {
+    return Err(StorageFailure('$e'));
   }
 }
 

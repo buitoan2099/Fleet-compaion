@@ -13,4 +13,10 @@ abstract class RoutePaths {
 
   /// Kết nối xe – ngoài khung tab (push đè lên thanh điều hướng).
   static const connection = '/connection';
+
+  /// Xin quyền vị trí – ngoài khung tab; trả `true` khi đủ quyền ghi chuyến.
+  static const locationPermission = '/location-permission';
+
+  /// Chuyến đang ghi – toàn màn, ẩn thanh điều hướng (tránh chạm nhầm khi lái).
+  static const tripRecording = '/trip/recording';
 }

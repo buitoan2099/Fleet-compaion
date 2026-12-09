@@ -41,7 +41,7 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
-  flutter_map: ^8.3.2
+  flutter_map: ^8.4.0
   flutter_secure_storage: ^11.2.0
   flutter_styled_toast: ^2.3.0
   flutter_svg: ^2.5.1

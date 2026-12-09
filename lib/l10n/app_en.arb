@@ -94,6 +94,8 @@
   },
   "errorUnauthorized": "Your session has expired. Please sign in again.",
   "errorPermissionDenied": "Permission denied",
+  "errorLocationServiceOff": "Location services are off. Turn on GPS to record a trip.",
+  "errorTripActive": "A trip is already being recorded",
   "signIn": "Sign in",
   "signInWithBiometrics": "Sign in with Face ID",
   "signInWithFingerprint": "Sign in with fingerprint",
@@ -465,5 +467,16 @@
       }
     }
   },
-  "settingsVersion": "Version"
+  "settingsVersion": "Version",
+  "permissionStepWhenInUseHint": "Needed to record the route",
+  "permissionGpsOff": "Location services are off",
+  "tripActiveTitle": "A trip is being recorded",
+  "tripView": "View current trip",
+  "tripWaitingGps": "Waiting for GPS…",
+  "tripInterruptedKilled": "The system closed the app. Allow location all the time so recording can continue.",
+  "tripInterruptedTerminated": "The app was closed while recording. Points recorded before that are kept.",
+  "tripInterruptedError": "Could not save the route (storage may be full).",
+  "tripInterruptedUnknown": "Recording stopped unexpectedly.",
+  "tripNotificationText": "Your route is being recorded",
+  "tripNotificationStop": "Stop"
 }

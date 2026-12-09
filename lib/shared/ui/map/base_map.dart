@@ -1,0 +1,100 @@
+import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+/// Bản đồ OSM dùng chung: lộ trình, điểm bắt đầu, vị trí hiện tại.
+///
+/// Nhận [LatLng] (không nhận entity của module) để `shared/` không phụ thuộc
+/// `modules/`. Feature đổi điểm của mình sang [LatLng].
+class BaseMap extends StatelessWidget {
+  const BaseMap({
+    required this.controller,
+    required this.initialCenter,
+    this.initialZoom = 16,
+    this.route = const [],
+    this.start,
+    this.current,
+    this.onPositionChanged,
+    this.tileProvider,
+    super.key,
+  });
+
+  final MapController controller;
+  final LatLng initialCenter;
+  final double initialZoom;
+  final List<LatLng> route;
+  final LatLng? start;
+  final LatLng? current;
+
+  /// `hasGesture` = true khi người dùng kéo / phóng bản đồ (không phải code move).
+  final PositionCallback? onPositionChanged;
+
+  /// Mặc định tải ảnh nền qua mạng; test truyền provider không gọi mạng.
+  final TileProvider? tileProvider;
+
+  /// OSM yêu cầu định danh app trong User-Agent (chính sách dùng tile).
+  static const _userAgentPackage = 'com.example.fleet_companion';
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return FlutterMap(
+      mapController: controller,
+      options: MapOptions(
+        initialCenter: initialCenter,
+        initialZoom: initialZoom,
+        onPositionChanged: onPositionChanged,
+        interactionOptions: const InteractionOptions(
+          // Xoay bản đồ dễ chạm nhầm khi lái, không cần cho bản đầu.
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
+      ),
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: _userAgentPackage,
+          tileProvider: tileProvider,
+        ),
+        if (route.length >= 2)
+          PolylineLayer(
+            polylines: [
+              Polyline(points: route, strokeWidth: 6, color: colors.primary),
+            ],
+          ),
+        CircleLayer(
+          circles: [
+            if (start case final start?)
+              CircleMarker(
+                point: start,
+                radius: 8,
+                color: colors.success,
+                borderColor: colors.background,
+                borderStrokeWidth: 3,
+              ),
+            if (current case final current?) ...[
+              CircleMarker(
+                point: current,
+                radius: 22,
+                color: colors.primary.withValues(alpha: 0.25),
+              ),
+              CircleMarker(
+                point: current,
+                radius: 10,
+                color: colors.primary,
+                borderColor: colors.onPrimary,
+                borderStrokeWidth: 3,
+              ),
+            ],
+          ],
+        ),
+        // Chưa có url_launcher → chỉ hiện chữ, chưa mở trang bản quyền.
+        SimpleAttributionLayer.singleLink(
+          text: '© OpenStreetMap contributors',
+          backgroundColor: colors.surface,
+          foregroundColor: colors.textMuted,
+        ),
+      ],
+    );
+  }
+}

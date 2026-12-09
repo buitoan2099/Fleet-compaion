@@ -4,6 +4,7 @@ import 'package:fleet_companion/app/app.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/modules/sync/sync.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/loading/loading_controller.dart';
 import 'package:flutter/material.dart';
@@ -23,5 +24,12 @@ Future<void> bootstrap(AppConfig config) async {
         getIt<LoadingController>().reset();
         unawaited(getIt<VehicleRepository>().disconnect());
       });
+  // Đồng bộ offline: nghe mạng + dữ liệu mới. Vừa đăng nhập → chạy ngay (lượt
+  // trước có thể đang chờ thử lại vì 401).
+  final sync = getIt<SyncRepository>()..start();
+  getIt<AuthRepository>()
+      .watchSession()
+      .where((s) => s is AuthSignedIn)
+      .listen((_) => unawaited(sync.syncNow(force: true)));
   runApp(const App());
 }
