@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/modules/vehicle/data/mappers/vehicle_link_mappers.dart';
@@ -8,7 +7,6 @@ import 'package:fleet_companion/modules/vehicle/domain/entities/vehicle_connecti
 import 'package:fleet_companion/modules/vehicle/domain/entities/vehicle_enums.dart';
 import 'package:fleet_companion/modules/vehicle/domain/repositories/vehicle_repository.dart';
 import 'package:fleet_companion/shared/error/failure_mapper.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:vehicle_link/vehicle_link.dart' as link;
 
@@ -35,7 +33,6 @@ class VehicleRepositoryImpl implements VehicleRepository {
   /// Tăng mỗi lần connect / disconnect. Lần connect chạy xong mà thấy số đã
   /// đổi → có disconnect chen vào giữa → kết quả đó lỗi thời, bỏ.
   int _generation = 0;
-  final _latencies = <int>[];
 
   @override
   VehicleConnection get connection => _state;
@@ -106,10 +103,8 @@ class VehicleRepositoryImpl implements VehicleRepository {
   }
 
   @override
-  Stream<Telemetry> watchTelemetry() => _client.telemetry.map((s) {
-    _measureLatency(s.timestampMs);
-    return s.toEntity();
-  });
+  Stream<Telemetry> watchTelemetry() =>
+      _client.telemetry.map((s) => s.toEntity());
 
   @override
   Future<Result<Telemetry>> readTelemetry() async {
@@ -144,20 +139,6 @@ class VehicleRepositoryImpl implements VehicleRepository {
   Future<void> dispose() async {
     await _nativeSub.cancel();
     await _changes.close();
-  }
-
-  /// Đo độ trễ giữa native <-> dart
-  /// Cả hai dùng giờ hệ thống (`currentTimeMillis` <->`millisecondsSinceEpoch`).
-  void _measureLatency(int nativeMs) {
-    if (kReleaseMode) return;
-    _latencies.add(DateTime.now().millisecondsSinceEpoch - nativeMs);
-    if (_latencies.length < 100) return;
-    _latencies.sort();
-    developer.log(
-      'p50=${_latencies[49]} ms · p95=${_latencies[94]} ms',
-      name: 'telemetry',
-    );
-    _latencies.clear();
   }
 
   @override

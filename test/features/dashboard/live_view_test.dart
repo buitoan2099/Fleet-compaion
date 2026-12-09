@@ -80,7 +80,7 @@ void main() {
     await pump(tester, lost: false);
     expect(find.byType(SpeedGauge), findsOneWidget);
     expect(find.text('42'), findsOneWidget); // 42.4 km/h
-    expect(find.text('Limit 80'), findsOneWidget);
+    expect(find.text('Limit 120'), findsOneWidget);
     // StatTile ghép số + đơn vị trong một Text.rich.
     expect(find.text('2,160 rpm', findRichText: true), findsOneWidget);
     expect(find.text('62.0 %', findRichText: true), findsOneWidget); // 61.97
