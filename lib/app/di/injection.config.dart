@@ -23,6 +23,8 @@ import 'package:fleet_companion/features/onboarding/bloc/location_permission_cub
     as _i872;
 import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart'
     as _i898;
+import 'package:fleet_companion/features/settings/bloc/sync_status_cubit.dart'
+    as _i1020;
 import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart'
     as _i287;
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart' as _i993;
@@ -50,6 +52,7 @@ import 'package:fleet_companion/modules/sync/data/repositories/sync_repository_i
     as _i979;
 import 'package:fleet_companion/modules/sync/domain/repositories/sync_repository.dart'
     as _i784;
+import 'package:fleet_companion/modules/sync/sync.dart' as _i683;
 import 'package:fleet_companion/modules/trip/data/datasources/trip_api.dart'
     as _i127;
 import 'package:fleet_companion/modules/trip/data/repositories/trip_repository_impl.dart'
@@ -223,6 +226,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1031.TripSyncRepository>(),
         gh<_i895.Connectivity>(),
       ),
+    );
+    gh.factory<_i1020.SyncStatusCubit>(
+      () => _i1020.SyncStatusCubit(gh<_i683.SyncRepository>()),
     );
     return this;
   }

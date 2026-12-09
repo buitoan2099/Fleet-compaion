@@ -749,6 +749,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncNow => 'Sync now';
 
   @override
+  String get syncRunning => 'Syncing…';
+
+  @override
+  String syncFailedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rejected',
+      one: '1 rejected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncFailedHint =>
+      'The server rejected some data. Retry once the issue is fixed.';
+
+  @override
+  String syncNextRetryAt(String time) {
+    return 'Retrying automatically at $time';
+  }
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
   String get settingsGeofences => 'Allowed zones (geofence)';
 
   @override

@@ -5,13 +5,17 @@ import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/pages/trip_page.dart';
 import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
 import 'package:fleet_companion/features/trip/widgets/elapsed_chip.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_map.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
+import 'package:fleet_companion/shared/ui/map/base_map.dart';
+import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockCubit extends MockCubit<TripScreenState> implements TripCubit;
@@ -176,6 +180,75 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       verifyNever(() => cubit.stop());
+    });
+  });
+
+  group('TripMap', () {
+    Widget map(List<TrackPoint> points) => MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: TripMap(
+        points: points,
+        topLeading: const SizedBox(),
+        tileProvider: _NoTiles(),
+      ),
+    );
+
+    MapCamera camera(WidgetTester tester) =>
+        tester.widget<BaseMap>(find.byType(BaseMap)).controller.camera;
+
+    testWidgets('mở màn chưa có điểm → điểm đầu tiên tới thì tự kéo tới', (
+      tester,
+    ) async {
+      await tester.pumpWidget(map(const []));
+      await tester.pump();
+
+      await tester.pumpWidget(map([_p(1)]));
+      await tester.pump();
+
+      expect(camera(tester).center.latitude, closeTo(_p(1).lat, 1e-9));
+    });
+
+    testWidgets('mở màn đã có điểm → giữa bản đồ là điểm cuối', (tester) async {
+      await tester.pumpWidget(map([_p(1), _p(2)]));
+      await tester.pump();
+
+      expect(camera(tester).center.latitude, closeTo(_p(2).lat, 1e-9));
+    });
+
+    testWidgets(
+      'không thu nhỏ quá minZoom (tránh vẽ lặp mỗi bản sao thế giới)',
+      (tester) async {
+        await tester.pumpWidget(map([_p(1)]));
+        await tester.pump();
+
+        final controller =
+            tester.widget<BaseMap>(find.byType(BaseMap)).controller
+              ..move(const LatLng(10, 106), -2);
+        await tester.pump();
+
+        expect(controller.camera.zoom, BaseMap.minZoom);
+      },
+    );
+
+    testWidgets('bấm nút vị trí sau khi thu nhỏ → về điểm cuối, zoom 16', (
+      tester,
+    ) async {
+      await tester.pumpWidget(map([_p(1), _p(2)]));
+      await tester.pump();
+      tester
+          .widget<BaseMap>(find.byType(BaseMap))
+          .controller
+          .move(const LatLng(0, 0), 5);
+      await tester.pump();
+
+      await tester.tap(find.byType(IconSquareButton));
+      await tester.pump();
+
+      expect(camera(tester).center.latitude, closeTo(_p(2).lat, 1e-9));
+      expect(camera(tester).zoom, 16);
     });
   });
 

@@ -1,13 +1,14 @@
 import 'package:fleet_companion/features/settings/widgets/app_section.dart';
 import 'package:fleet_companion/features/settings/widgets/logout_button.dart';
 import 'package:fleet_companion/features/settings/widgets/security_section.dart';
+import 'package:fleet_companion/features/settings/widgets/sync_card.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:flutter/material.dart';
 
-/// Màn Cài đặt. Hiện có: Ứng dụng (nguồn xe, ngôn ngữ, giao diện) và
-/// Bảo mật. Nhóm Đồng bộ / Geofence / Bằng chứng / Thông báo thêm khi có
-/// tính năng tương ứng.
+/// Màn Cài đặt. Hiện có: Đồng bộ dữ liệu, Ứng dụng (nguồn xe, ngôn ngữ,
+/// giao diện) và Bảo mật. Nhóm Geofence / Bằng chứng / Thông báo thêm khi có
+/// tính năng tương ứng. Cần `SettingsCubit` + `SyncStatusCubit` phía trên.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({required this.version, super.key});
 
@@ -21,6 +22,8 @@ class SettingsPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenH),
         children: [
+          const SyncCard(),
+          const SizedBox(height: AppSpacing.lg),
           AppSection(version: version),
           const SizedBox(height: AppSpacing.lg),
           const SecuritySection(),

@@ -1262,6 +1262,36 @@ abstract class AppLocalizations {
   /// **'Sync now'**
   String get syncNow;
 
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncRunning;
+
+  /// No description provided for @syncFailedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rejected} other{{count} rejected}}'**
+  String syncFailedItems(int count);
+
+  /// No description provided for @syncFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server rejected some data. Retry once the issue is fixed.'**
+  String get syncFailedHint;
+
+  /// No description provided for @syncNextRetryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying automatically at {time}'**
+  String syncNextRetryAt(String time);
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced: {time}'**
+  String syncLastSynced(String time);
+
   /// No description provided for @settingsGeofences.
   ///
   /// In en, this message translates to:

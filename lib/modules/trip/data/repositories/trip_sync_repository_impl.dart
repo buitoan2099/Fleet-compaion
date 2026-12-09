@@ -18,7 +18,8 @@ import 'package:vehicle_link/vehicle_link.dart' as link;
 ///
 /// - **Nhập**: theo `seq`, `insertOrIgnore` trên khoá `(tripId, seq)` → nhập lại
 ///   không trùng. Đang ghi → định kỳ [importEvery]; kết thúc → nhập hết rồi xoá
-///   journal; mở app → dọn journal / dòng sót (chuyến kết thúc khi app tắt).
+///   journal; mở app → dọn journal / dòng sót (chuyến kết thúc khi app tắt)
+///   và xoá điểm của chuyến đã lên server xong quá [keepPointsFor].
 /// - **Gửi**: thông tin chuyến trước (server cần có chuyến), rồi lô điểm
 ///   `seq > syncedSeq`; server trả `ackSeq` → `syncedSeq = ackSeq`.
 ///
@@ -42,6 +43,7 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
     DateTime Function()? now,
     this.importEvery = const Duration(seconds: 30),
     this.batchSize = 500,
+    this.keepPointsFor = const Duration(days: 7),
   }) : _now = now ?? DateTime.now {
     _statusSub = _trips.watchStatus().listen(
       (s) => _enqueue(() => _onStatus(s)),
@@ -60,6 +62,11 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
 
   /// Số điểm mỗi request gửi server.
   final int batchSize;
+
+  /// Giữ điểm của chuyến đã lên server xong bao lâu (tính từ lúc kết thúc).
+  /// Quá hạn → xoá điểm, giữ dòng `trips` (tóm tắt); cần xem lại thì tải từ
+  /// server (`GET /trips/<id>/points`).
+  final Duration keepPointsFor;
 
   static const _readPage = 1000;
 
@@ -145,6 +152,25 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
     for (final row in open) {
       if (row.id != currentId) await _finish(row.id);
     }
+    await _prunePoints();
+  }
+
+  /// Xoá điểm của chuyến đã xong hẳn: kết thúc, journal đã xoá (không nhập lại
+  /// được nữa), server đã có đủ điểm và bản thông tin mới nhất, kết thúc trước
+  /// [keepPointsFor]. Thiếu một điều kiện → giữ, vì điểm trong DB là bản duy
+  /// nhất trên máy chưa chắc đã lên server.
+  Future<void> _prunePoints() async {
+    final before = _now().subtract(keepPointsFor).millisecondsSinceEpoch;
+    final removed = await _db.customUpdate(
+      'DELETE FROM track_points WHERE trip_id IN ( '
+      'SELECT id FROM trips WHERE status = ? AND journal_deleted = 1 '
+      'AND synced_seq = last_seq AND synced_meta_version = meta_version '
+      'AND ended_at_ms IS NOT NULL AND ended_at_ms < ?)',
+      variables: [Variable.withString('finished'), Variable.withInt(before)],
+      updates: {_db.tripPoints},
+      updateKind: UpdateKind.delete,
+    );
+    if (removed > 0) debugPrint('TripSync: đã dọn $removed điểm cũ');
   }
 
   /// Nhập hết, đánh dấu `finished`, rồi xoá journal.

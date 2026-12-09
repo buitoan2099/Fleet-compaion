@@ -88,14 +88,35 @@ void main() {
 
     verify(() => trips.uploadStep('a')).called(3);
     verify(() => trips.uploadStep('b')).called(1);
-    expect(await sync.watchStatus().first, const SyncStatus());
+    expect(await sync.watchStatus().first, SyncStatus(lastSyncedAt: now));
   });
 
-  test('lỗi tạm → ghi sổ, chờ backoff; chưa tới hạn thì bỏ qua', () async {
+  test('lỗi → status có giờ thử lại; lượt sau ổn → có giờ lần cuối', () async {
     steps = {'a': 1};
-    failWith = const NoInternetFailure();
+    failWith = const ServerFailure(500);
+    await sync.syncNow();
+
+    var status = await sync.watchStatus().first;
+    expect(status.pending, 1);
+    expect(status.nextAttemptAt, now.add(const Duration(seconds: 2)));
+    expect(status.lastSyncedAt, isNull);
+
+    failWith = null;
+    now = now.add(const Duration(seconds: 3));
+    await sync.syncNow();
+    status = await sync.watchStatus().first;
+    expect(status.pending, 0);
+    expect(status.nextAttemptAt, isNull);
+    expect(status.lastSyncedAt, now);
+  });
+
+  test('lỗi 5xx của một mục → sổ riêng mục đó, mục khác vẫn gửi', () async {
+    steps = {'a': 1, 'b': 1};
+    when(() => trips.uploadStep('a'))
+        .thenAnswer((_) async => const Err(ServerFailure(500)));
 
     await sync.syncNow();
+
     final j = (await job('trip:a'))!;
     expect(j.attempts, 1);
     expect(j.failed, isFalse);
@@ -103,6 +124,14 @@ void main() {
       j.nextAttemptAtMs,
       now.add(const Duration(seconds: 2)).millisecondsSinceEpoch,
     );
+    expect(steps['b'], 0);
+    expect(await job(SyncRepositoryImpl.globalKey), isNull);
+  });
+
+  test('lỗi riêng: chưa tới hạn thì bỏ qua, tới hạn thì gửi lại', () async {
+    steps = {'a': 1};
+    failWith = const ServerFailure(503);
+    await sync.syncNow();
 
     failWith = null;
     await sync.syncNow(); // chưa tới hạn
@@ -114,13 +143,71 @@ void main() {
     expect(await job('trip:a'), isNull); // xong → xoá sổ
   });
 
-  test('401 (chờ đăng nhập lại) cũng là lỗi tạm', () async {
-    steps = {'a': 1};
-    failWith = const UnauthorizedFailure();
+  group('lỗi chung (mất mạng, timeout, 401)', () {
+    test('server chết, 3 mục chờ → chỉ 1 request, một backoff chung', () async {
+      steps = {'a': 1, 'b': 1, 'c': 1};
+      failWith = const NoInternetFailure();
 
-    await sync.syncNow();
+      await sync.syncNow();
 
-    expect((await job('trip:a'))!.failed, isFalse);
+      verify(() => trips.uploadStep(any())).called(1);
+      final g = (await job(SyncRepositoryImpl.globalKey))!;
+      expect(g.attempts, 1);
+      expect(g.failed, isFalse);
+      expect(await job('trip:a'), isNull);
+      expect(
+        (await sync.watchStatus().first).lastFailure,
+        isA<NoInternetFailure>(),
+      );
+    });
+
+    test('đang chờ backoff chung → không gọi gì', () async {
+      steps = {'a': 1, 'b': 1};
+      failWith = const TimeoutFailure();
+      await sync.syncNow();
+      clearInteractions(trips);
+
+      await sync.syncNow();
+
+      verifyNever(() => trips.uploadStep(any()));
+    });
+
+    test('tới hạn, mạng ổn → gửi hết, xoá sổ chung', () async {
+      steps = {'a': 1, 'b': 1};
+      failWith = const NoInternetFailure();
+      await sync.syncNow();
+
+      failWith = null;
+      now = now.add(const Duration(seconds: 3));
+      await sync.syncNow();
+
+      expect(steps.values, everyElement(0));
+      expect(await job(SyncRepositoryImpl.globalKey), isNull);
+    });
+
+    test('backoff chung tăng dần qua các lượt', () async {
+      steps = {'a': 1, 'b': 1};
+      failWith = const NoInternetFailure();
+      await sync.syncNow();
+      now = now.add(const Duration(seconds: 3));
+      await sync.syncNow();
+
+      final g = (await job(SyncRepositoryImpl.globalKey))!;
+      expect(g.attempts, 2);
+      expect(
+        g.nextAttemptAtMs,
+        now.add(const Duration(seconds: 4)).millisecondsSinceEpoch,
+      );
+    });
+
+    test('401 (chờ đăng nhập lại) là lỗi chung, không failed', () async {
+      steps = {'a': 1};
+      failWith = const UnauthorizedFailure();
+
+      await sync.syncNow();
+
+      expect((await job(SyncRepositoryImpl.globalKey))!.failed, isFalse);
+    });
   });
 
   test(

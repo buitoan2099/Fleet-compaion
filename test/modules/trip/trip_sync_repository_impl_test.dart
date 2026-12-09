@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/modules/trip/data/datasources/trip_api.dart';
+import 'package:fleet_companion/modules/trip/data/mappers/trip_row_mappers.dart';
 import 'package:fleet_companion/modules/trip/data/models/trip_upload_dto.dart';
 import 'package:fleet_companion/modules/trip/data/repositories/trip_sync_repository_impl.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
@@ -382,4 +383,66 @@ void main() {
       expect((await row('t1'))!.journalDeleted, isFalse);
     },
   );
+
+  group('dọn điểm cũ khi mở app', () {
+    final now = _t0.add(const Duration(hours: 1));
+
+    /// Chuyến đã kết thúc có sẵn trong DB (không có journal).
+    Future<void> seedTrip(
+      String id, {
+      required DateTime endedAt,
+      bool synced = true,
+      bool metaSynced = true,
+      bool journalDeleted = true,
+    }) async {
+      await db
+          .into(db.tripRecords)
+          .insert(
+            TripRecordsCompanion.insert(
+              id: id,
+              startedAtMs: endedAt
+                  .subtract(const Duration(hours: 1))
+                  .millisecondsSinceEpoch,
+              endedAtMs: Value(endedAt.millisecondsSinceEpoch),
+              status: 'finished',
+              lastSeq: const Value(3),
+              syncedSeq: Value(synced ? 3 : 1),
+              metaVersion: const Value(2),
+              syncedMetaVersion: Value(metaSynced ? 2 : 1),
+              journalDeleted: Value(journalDeleted),
+            ),
+          );
+      await db.batch(
+        (b) => b.insertAll(db.tripPoints, [
+          for (final p in [_p(1), _p(2), _p(3)]) p.toCompanion(id),
+        ]),
+      );
+    }
+
+    test(
+      'đã lên server xong + quá 7 ngày → xoá điểm, giữ dòng chuyến',
+      () async {
+        await seedTrip('old', endedAt: now.subtract(const Duration(days: 8)));
+        build();
+        await settle();
+
+        expect(await seqs('old'), isEmpty);
+        expect((await row('old'))!.lastSeq, 3);
+      },
+    );
+
+    test('thiếu một điều kiện → giữ điểm', () async {
+      final old = now.subtract(const Duration(days: 8));
+      await seedTrip('recent', endedAt: now.subtract(const Duration(days: 6)));
+      await seedTrip('unsynced', endedAt: old, synced: false);
+      await seedTrip('meta', endedAt: old, metaSynced: false);
+      await seedTrip('journal', endedAt: old, journalDeleted: false);
+      build();
+      await settle();
+
+      for (final id in ['recent', 'unsynced', 'meta', 'journal']) {
+        expect(await seqs(id), [1, 2, 3], reason: id);
+      }
+    });
+  });
 }

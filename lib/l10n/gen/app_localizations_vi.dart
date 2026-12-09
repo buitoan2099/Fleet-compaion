@@ -740,6 +740,28 @@ class AppLocalizationsVi extends AppLocalizations {
   String get syncNow => 'Đồng bộ ngay';
 
   @override
+  String get syncRunning => 'Đang đồng bộ…';
+
+  @override
+  String syncFailedItems(int count) {
+    return '$count mục bị từ chối';
+  }
+
+  @override
+  String get syncFailedHint =>
+      'Server từ chối một số dữ liệu. Thử lại sau khi đã khắc phục.';
+
+  @override
+  String syncNextRetryAt(String time) {
+    return 'Tự thử lại lúc $time';
+  }
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Lần cuối: $time';
+  }
+
+  @override
   String get settingsGeofences => 'Vùng cho phép (geofence)';
 
   @override

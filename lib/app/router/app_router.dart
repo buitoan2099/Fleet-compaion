@@ -13,6 +13,7 @@ import 'package:fleet_companion/features/login/pages/login_page.dart';
 import 'package:fleet_companion/features/onboarding/bloc/location_permission_cubit.dart';
 import 'package:fleet_companion/features/onboarding/pages/location_permission_page.dart';
 import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart';
+import 'package:fleet_companion/features/settings/bloc/sync_status_cubit.dart';
 import 'package:fleet_companion/features/settings/pages/settings_page.dart';
 import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart';
 import 'package:fleet_companion/features/splash/pages/splash_page.dart';
@@ -81,8 +82,11 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         _branch(RoutePaths.history, const HistoryPage()),
         _branch(
           RoutePaths.settings,
-          BlocProvider(
-            create: (_) => getIt<SettingsCubit>(),
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => getIt<SettingsCubit>()),
+              BlocProvider(create: (_) => getIt<SyncStatusCubit>()),
+            ],
             // Ghép ở app/ → feature không phụ thuộc plugin / AppConfig.
             child: SettingsPage(version: _versionLabel()),
           ),

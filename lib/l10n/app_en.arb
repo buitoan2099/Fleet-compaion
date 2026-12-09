@@ -445,6 +445,32 @@
     }
   },
   "syncNow": "Sync now",
+  "syncRunning": "Syncing…",
+  "syncFailedItems": "{count, plural, =1{1 rejected} other{{count} rejected}}",
+  "@syncFailedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailedHint": "The server rejected some data. Retry once the issue is fixed.",
+  "syncNextRetryAt": "Retrying automatically at {time}",
+  "@syncNextRetryAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLastSynced": "Last synced: {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "settingsGeofences": "Allowed zones (geofence)",
   "geofenceRadius": "Radius {meters} m",
   "@geofenceRadius": {

@@ -16,5 +16,11 @@ abstract class SyncStatus with _$SyncStatus {
 
     /// Lỗi gần nhất (để hiện / ghi log); `null` khi lượt gần nhất thành công.
     Failure? lastFailure,
+
+    /// Lần thử lại tự động sớm nhất (backoff); `null` = không có gì chờ thử.
+    DateTime? nextAttemptAt,
+
+    /// Lượt gần nhất chạy xong không lỗi (chỉ trong RAM, mất khi tắt app).
+    DateTime? lastSyncedAt,
   }) = _SyncStatus;
 }

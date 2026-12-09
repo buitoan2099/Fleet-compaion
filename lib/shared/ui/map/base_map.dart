@@ -16,6 +16,7 @@ class BaseMap extends StatelessWidget {
     this.start,
     this.current,
     this.onPositionChanged,
+    this.onMapReady,
     this.tileProvider,
     super.key,
   });
@@ -30,8 +31,14 @@ class BaseMap extends StatelessWidget {
   /// `hasGesture` = true khi người dùng kéo / phóng bản đồ (không phải code move).
   final PositionCallback? onPositionChanged;
 
+  /// Bản đồ đã dựng xong – từ lúc này mới gọi được `controller.move`.
+  final VoidCallback? onMapReady;
+
   /// Mặc định tải ảnh nền qua mạng; test truyền provider không gọi mạng.
   final TileProvider? tileProvider;
+
+  /// Mức phóng nhỏ nhất cho phép thu bản đồ.
+  static const minZoom = 3.0;
 
   /// OSM yêu cầu định danh app trong User-Agent (chính sách dùng tile).
   static const _userAgentPackage = 'com.example.fleet_companion';
@@ -44,7 +51,11 @@ class BaseMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: initialCenter,
         initialZoom: initialZoom,
+        // Nhỏ hơn ~3 thì cả thế giới hẹp hơn màn hình → flutter_map vẽ lặp
+        // lộ trình / điểm ở mỗi bản sao thế giới, trông như nhiều xe.
+        minZoom: minZoom,
         onPositionChanged: onPositionChanged,
+        onMapReady: onMapReady,
         interactionOptions: const InteractionOptions(
           // Xoay bản đồ dễ chạm nhầm khi lái, không cần cho bản đầu.
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,

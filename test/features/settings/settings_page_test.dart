@@ -1,9 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart';
+import 'package:fleet_companion/features/settings/bloc/sync_status_cubit.dart';
 import 'package:fleet_companion/features/settings/pages/settings_page.dart';
 import 'package:fleet_companion/features/settings/widgets/app_switch.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/modules/sync/sync.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_cubit.dart';
 import 'package:fleet_companion/shared/preferences/bloc/app_state.dart';
@@ -18,9 +21,12 @@ class _MockAppCubit extends MockCubit<AppState> implements AppCubit;
 class _MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;
 
+class _MockSyncCubit extends MockCubit<SyncStatus> implements SyncStatusCubit;
+
 void main() {
   late _MockAppCubit app;
   late _MockSettingsCubit settings;
+  late _MockSyncCubit sync;
 
   setUpAll(() {
     registerFallbackValue(ThemeMode.system);
@@ -29,6 +35,10 @@ void main() {
   setUp(() {
     app = _MockAppCubit();
     settings = _MockSettingsCubit();
+    sync = _MockSyncCubit();
+    when(() => sync.state).thenReturn(const SyncStatus());
+    when(() => sync.syncNow()).thenAnswer((_) async {});
+    when(() => sync.retryFailed()).thenAnswer((_) async {});
     when(() => app.state).thenReturn(const AppState());
     when(() => app.setLocale(any())).thenAnswer((_) async {});
     when(() => app.setThemeMode(any())).thenAnswer((_) async {});
@@ -47,6 +57,7 @@ void main() {
         providers: [
           BlocProvider<AppCubit>.value(value: app),
           BlocProvider<SettingsCubit>.value(value: settings),
+          BlocProvider<SyncStatusCubit>.value(value: sync),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -151,5 +162,58 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
     await tester.pumpAndSettle();
     verify(() => settings.logout()).called(1);
+  });
+
+  group('thẻ Đồng bộ', () {
+    testWidgets('đã đồng bộ hết → chip "Up to date", không có nút', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Data sync'), findsOneWidget);
+      expect(find.text('Up to date'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Sync now'), findsNothing);
+    });
+
+    testWidgets('còn mục chờ + mất mạng → lỗi, giờ thử lại, "Sync now"', (
+      tester,
+    ) async {
+      when(() => sync.state).thenReturn(
+        SyncStatus(
+          pending: 3,
+          lastFailure: const NoInternetFailure(),
+          nextAttemptAt: DateTime(2026, 12, 9, 9, 41),
+        ),
+      );
+      await pump(tester);
+      expect(find.text('3 pending'), findsOneWidget);
+      expect(find.textContaining('Retrying automatically at'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Sync now'));
+      verify(() => sync.syncNow()).called(1);
+    });
+
+    testWidgets('có mục bị từ chối → chip error, nút "Retry" gọi retryFailed', (
+      tester,
+    ) async {
+      when(() => sync.state)
+          .thenReturn(const SyncStatus(pending: 1, failed: 1));
+      await pump(tester);
+      expect(find.text('1 rejected'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
+      verify(() => sync.retryFailed()).called(1);
+      verifyNever(() => sync.syncNow());
+    });
+
+    testWidgets('đang chạy → nút bị khoá', (tester) async {
+      when(() => sync.state)
+          .thenReturn(const SyncStatus(pending: 2, running: true));
+      await pump(tester);
+      expect(find.text('Syncing…'), findsOneWidget);
+      final button = tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Sync now'),
+      );
+      expect(button.onPressed, isNull);
+    });
   });
 }

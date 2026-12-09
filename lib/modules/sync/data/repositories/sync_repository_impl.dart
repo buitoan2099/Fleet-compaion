@@ -131,53 +131,89 @@ class SyncRepositoryImpl implements SyncRepository {
       };
     } while (_again);
     final summary = await guardDatabase(_summary);
+    final next = await _scheduleRetry();
     _emit(
       (summary.valueOrNull ?? _status).copyWith(
         running: false,
         lastFailure: lastFailure,
+        nextAttemptAt: next,
+        lastSyncedAt: lastFailure == null ? _now() : _status.lastSyncedAt,
       ),
     );
-    await _scheduleRetry();
   }
+
+  /// Sổ chung cho lỗi không thuộc riêng mục nào (xem [isGlobalFailure]).
+  static const globalKey = 'global';
+
+  /// Mất mạng, timeout, 401: mục đầu tiên gặp thì mục sau chắc chắn cũng gặp
+  /// → dừng cả lượt, **một** backoff chung. Không thì N mục chờ = N request mỗi
+  /// chu kỳ (server chết mà app vẫn gọi dồn dập).
+  @visibleForTesting
+  static bool isGlobalFailure(Failure f) =>
+      f is NoInternetFailure || f is TimeoutFailure || f is UnauthorizedFailure;
+
+  /// Lỗi chung gần nhất – để báo trong lúc chờ backoff chung (chỉ trong RAM).
+  Failure? _lastGlobalFailure;
 
   /// Một lượt qua mọi mục đang chờ. Trả lỗi gần nhất (nếu có).
   Future<Failure?> _pass() async {
+    var global = await _job(globalKey);
+    final now = _now().millisecondsSinceEpoch;
+    if (global != null && global.nextAttemptAtMs > now) {
+      return _lastGlobalFailure; // đang chờ mạng / đăng nhập: không gọi gì
+    }
     final pending = await _trips.pendingUploads();
     if (pending case Err(:final failure)) return failure;
     Failure? lastFailure;
     for (final id in pending.valueOrNull!) {
       final key = 'trip:$id';
       final job = await _job(key);
-      if (job != null &&
-          (job.failed || job.nextAttemptAtMs > _now().millisecondsSinceEpoch)) {
-        continue;
+      if (job != null && (job.failed || job.nextAttemptAtMs > now)) continue;
+      final (failure, progressed) = await _drain(key, job, global, () {
+        return _trips.uploadStep(id);
+      });
+      if (progressed) global = null; // _drain đã xoá sổ chung
+      if (failure != null && isGlobalFailure(failure)) {
+        _lastGlobalFailure = failure;
+        return failure;
       }
-      lastFailure =
-          await _drain(key, job, () => _trips.uploadStep(id)) ?? lastFailure;
+      lastFailure = failure ?? lastFailure;
     }
     return lastFailure;
   }
 
-  /// Gửi từng bước tới khi hết việc hoặc gặp lỗi.
-  Future<Failure?> _drain(
+  /// Gửi từng bước tới khi hết việc hoặc gặp lỗi. Trả (lỗi, đã có bước thành công).
+  /// Bước thành công → xoá sổ của mục và sổ chung (mạng đã ổn).
+  Future<(Failure?, bool)> _drain(
     String key,
     SyncJobRow? job,
+    SyncJobRow? global,
     Future<Result<bool>> Function() step,
   ) async {
     var current = job;
+    var globalRow = global;
+    var progressed = false;
     while (true) {
       switch (await step()) {
         case Ok(value: final more):
-          if (current != null) {
+          progressed = true;
+          final done = [?current?.key, ?globalRow?.key];
+          if (done.isNotEmpty) {
             await (_db.delete(
               _db.syncJobs,
-            )..where((j) => j.key.equals(key))).go();
+            )..where((j) => j.key.isIn(done))).go();
             current = null;
+            globalRow = null;
+            _lastGlobalFailure = null;
           }
-          if (!more) return null;
+          if (!more) return (null, progressed);
         case Err(:final failure):
-          await _recordFailure(key, current, failure);
-          return failure;
+          if (isGlobalFailure(failure)) {
+            await _recordFailure(globalKey, globalRow, failure);
+          } else {
+            await _recordFailure(key, current, failure);
+          }
+          return (failure, progressed);
       }
     }
   }
@@ -188,7 +224,7 @@ class SyncRepositoryImpl implements SyncRepository {
     Failure failure,
   ) async {
     final attempts = (job?.attempts ?? 0) + 1;
-    final retry = failure.isRetryable || failure is UnauthorizedFailure;
+    final retry = failure.isRetryable || isGlobalFailure(failure);
     await _db
         .into(_db.syncJobs)
         .insertOnConflictUpdate(
@@ -223,10 +259,11 @@ class SyncRepositoryImpl implements SyncRepository {
     final pending = (await _trips.pendingUploads()).valueOrNull ?? const [];
     final keys = {for (final id in pending) 'trip:$id'};
     final jobs = await _db.select(_db.syncJobs).get();
-    // Mục đã xong thì bỏ sổ thử lại cũ.
+    // Mục đã xong thì bỏ sổ thử lại cũ (giữ sổ chung nếu còn mục chờ).
     final stale = [
       for (final j in jobs)
-        if (!keys.contains(j.key)) j.key,
+        if (!keys.contains(j.key) && (j.key != globalKey || pending.isEmpty))
+          j.key,
     ];
     if (stale.isNotEmpty) {
       await (_db.delete(_db.syncJobs)..where((j) => j.key.isIn(stale))).go();
@@ -237,8 +274,8 @@ class SyncRepositoryImpl implements SyncRepository {
     );
   }
 
-  /// Hẹn lượt sau ở thời điểm thử lại sớm nhất.
-  Future<void> _scheduleRetry() async {
+  /// Hẹn lượt sau ở thời điểm thử lại sớm nhất. Trả thời điểm đó (để UI hiện).
+  Future<DateTime?> _scheduleRetry() async {
     _retryTimer?.cancel();
     final jobs = await guardDatabase(
       () => (_db.select(
@@ -248,11 +285,12 @@ class SyncRepositoryImpl implements SyncRepository {
     final next = jobs.valueOrNull
         ?.map((j) => j.nextAttemptAtMs)
         .fold<int?>(null, (a, b) => a == null ? b : min(a, b));
-    if (next == null) return;
+    if (next == null) return null;
     final wait = Duration(
       milliseconds: max(0, next - _now().millisecondsSinceEpoch),
     );
     _retryTimer = Timer(wait, () => unawaited(syncNow()));
+    return DateTime.fromMillisecondsSinceEpoch(next, isUtc: true);
   }
 
   void _emit(SyncStatus status) {

@@ -34,19 +34,37 @@ class TripMap extends StatefulWidget {
 }
 
 class _TripMapState extends State<TripMap> {
+  /// Mức phóng khi bấm nút vị trí (bằng `initialZoom` mặc định của [BaseMap]).
+  static const _recenterZoom = 16.0;
+
   final _controller = MapController();
   var _following = true;
 
-  /// Bản đồ đã dựng xong → mới gọi `move` được.
+  /// Bản đồ đã dựng xong (`onMapReady`) → mới gọi `move` được.
   var _ready = false;
 
   @override
   void didUpdateWidget(TripMap old) {
     super.didUpdateWidget(old);
+    if (widget.points.lastOrNull != old.points.lastOrNull) _follow();
+  }
+
+  /// Bản đồ dựng xong: lúc mở màn thường chưa có điểm (tâm = dự phòng), hoặc
+  /// điểm đã đến trước khi kịp `move` → kéo tới điểm cuối ngay.
+  void _onMapReady() {
+    _ready = true;
+    _follow();
+  }
+
+  /// Đang theo xe → đưa điểm cuối vào giữa. Chưa dựng xong thì bỏ qua
+  /// ([_onMapReady] làm lại).
+  void _follow({double? zoom}) {
     final last = widget.points.lastOrNull;
-    if (_following && _ready && last != null && last != old.points.lastOrNull) {
-      _controller.move(LatLng(last.lat, last.lng), _controller.camera.zoom);
-    }
+    if (!_following || !_ready || last == null) return;
+    _controller.move(
+      LatLng(last.lat, last.lng),
+      zoom ?? _controller.camera.zoom,
+    );
   }
 
   @override
@@ -57,9 +75,8 @@ class _TripMapState extends State<TripMap> {
 
   void _recenter() {
     setState(() => _following = true);
-    if (widget.points.lastOrNull case final last?) {
-      _controller.move(LatLng(last.lat, last.lng), _controller.camera.zoom);
-    }
+    // Bấm "vị trí của tôi" sau khi đã thu nhỏ → về mức phóng mặc định.
+    _follow(zoom: _recenterZoom);
   }
 
   @override
@@ -76,8 +93,8 @@ class _TripMapState extends State<TripMap> {
             start: route.firstOrNull,
             current: route.lastOrNull,
             tileProvider: widget.tileProvider,
+            onMapReady: _onMapReady,
             onPositionChanged: (camera, hasGesture) {
-              _ready = true;
               if (hasGesture && _following) setState(() => _following = false);
             },
           ),
