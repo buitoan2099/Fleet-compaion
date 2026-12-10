@@ -83,6 +83,10 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
 
   Future<void> stopTrip() => _hostApi.stopTrip();
 
+  /// Ghi tiếp chuyến đang gián đoạn (cùng id, seq nối tiếp).
+  /// Lỗi: `NO_TRIP`, `TRIP_ACTIVE`, `PERMISSION_DENIED`, `GPS_OFF`, `START_FAILED`.
+  Future<void> resumeTrip(TripConfig config) => _hostApi.resumeTrip(config);
+
   /// Chuyến native đang giữ (đang ghi hoặc bị gián đoạn); `null` = không có.
   Future<TripStatus?> currentTrip() => _hostApi.currentTrip();
 
@@ -99,6 +103,9 @@ class VehicleLinkClient implements VehicleLinkFlutterApi {
   /// Xoá journal đã nhập xong. Lỗi `TRIP_ACTIVE` nếu chuyến chưa kết thúc.
   Future<void> deleteTripJournal(String tripId) =>
       _hostApi.deleteTripJournal(tripId);
+
+  /// `true` một lần sau khi người dùng bấm thông báo chuyến đi (Android).
+  Future<bool> consumeOpenTripRequest() => _hostApi.consumeOpenTripRequest();
 
   /// Điểm live (broadcast) – có thể rơi; đủ điểm thì đọc [readTrackPoints].
   /// `late final` cùng lý do với [telemetry].

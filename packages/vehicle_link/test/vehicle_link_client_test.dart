@@ -330,6 +330,28 @@ void main() {
       verify(() => host.deleteTripJournal('t1')).called(1);
     });
 
+    test('resumeTrip gửi config, lỗi native giữ code', () async {
+      when(() => host.resumeTrip(config)).thenAnswer((_) async {});
+      await client.resumeTrip(config);
+      verify(() => host.resumeTrip(config)).called(1);
+
+      when(() => host.resumeTrip(config))
+          .thenAnswer((_) async => throw PlatformException(code: 'NO_TRIP'));
+      await expectLater(
+        client.resumeTrip(config),
+        throwsA(
+          isA<PlatformException>().having((e) => e.code, 'code', 'NO_TRIP'),
+        ),
+      );
+    });
+
+    test('consumeOpenTripRequest trả đúng giá trị native', () async {
+      when(() => host.consumeOpenTripRequest()).thenAnswer((_) async => true);
+
+      expect(await client.consumeOpenTripRequest(), isTrue);
+      verify(() => host.consumeOpenTripRequest()).called(1);
+    });
+
     test('deleteTripJournal chuyến chưa kết thúc → TRIP_ACTIVE', () async {
       when(
         () => host.deleteTripJournal(any()),

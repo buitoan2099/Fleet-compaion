@@ -3,7 +3,9 @@ import Flutter
 import UIKit
 import UserNotifications
 
-public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
+public class VehicleLinkPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate,
+    VehicleLinkHostApi
+{
 
     private var source: VehicleSource?
     private let flutterApi: VehicleLinkFlutterApi?
@@ -31,8 +33,44 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
         instance.trackPointChannel = StreamTrackPointsStreamHandler.register(
             with: messenger, streamHandler: instance.trackPointHandler)
         TripRecorder.shared.listener = instance
+        // Bấm thông báo chuyến đi (UNUserNotificationCenter, AppDelegate chuyển tiếp)
+        // và mở URL từ Live Activity (scene) → TripOpenRequest.
+        registrar.addApplicationDelegate(instance)
+        registrar.addSceneDelegate(instance)
+        TripRecorder.shared.syncLiveActivity()
         // Bắt buộc: engine chỉ gọi detachFromEngine(for:) cho plugin đã publish.
         registrar.publish(instance)
+    }
+
+    // MARK: - Mở màn chuyến đi (thông báo / Live Activity)
+
+    public func userNotificationCenter(
+        _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        // Thông báo của plugin khác: để plugin đó gọi completionHandler.
+        guard TripNotifier.isTripNotification(response) else { return }
+        TripOpenRequest.request()
+        completionHandler()
+    }
+
+    /// App chưa chạy, mở từ Live Activity: URL nằm trong connectionOptions.
+    /// Trả false: không nhận "đã xử lý kết nối" (để Flutter dựng scene bình thường).
+    public func scene(
+        _ scene: UIScene, willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions?
+    ) -> Bool {
+        if connectionOptions?.urlContexts.contains(where: { TripOpenRequest.matches($0.url) }) == true {
+            TripOpenRequest.request()
+        }
+        return false
+    }
+
+    /// App đang chạy, bấm Live Activity.
+    public func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+        guard URLContexts.contains(where: { TripOpenRequest.matches($0.url) }) else { return false }
+        TripOpenRequest.request()
+        return true
     }
 
     /// Engine bị huỷ: gỡ handler để native không giữ tham chiếu tới engine cũ, ngắt nguồn dữ liệu.
@@ -147,12 +185,24 @@ public class VehicleLinkPlugin: NSObject, FlutterPlugin, VehicleLinkHostApi {
         }
     }
 
+    func resumeTrip(config: TripConfig) async throws {
+        let serviceEnabled = CLLocationManager.locationServicesEnabled()
+        try await MainActor.run {
+            try TripRecorder.shared.resume(config: config, serviceEnabled: serviceEnabled)
+        }
+    }
+
     func stopTrip() async throws {
         await MainActor.run { TripRecorder.shared.stop() }
     }
 
     func currentTrip() throws -> TripStatus? {
         TripRecorder.shared.current()
+    }
+
+    /// Bấm thông báo chuyến đi / Live Activity (xem TripNotifier, TripLiveActivity).
+    func consumeOpenTripRequest() throws -> Bool {
+        TripOpenRequest.consume()
     }
 
     func readTrackPoints(tripId: String, afterSeq: Int64, limit: Int64) async throws -> [TrackPoint] {

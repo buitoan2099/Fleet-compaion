@@ -15,9 +15,18 @@ abstract interface class TripRepository {
   /// Hỏi lại native (mở app, quay lại từ nền) – chuyến có thể đã bị gián đoạn.
   Future<Result<TripStatus?>> refresh();
 
+  /// `true` **một lần** sau khi người dùng bấm thông báo chuyến đi để mở app
+  /// (Android; iOS luôn `false`). Gọi khi mở app và mỗi lần quay lại từ nền.
+  Future<Result<bool>> consumeOpenRequest();
+
   /// Trả id chuyến. Lỗi: [PermissionFailure], [LocationServiceOffFailure],
   /// [TripActiveFailure], [NativeFailure].
   Future<Result<String>> start(TripSettings settings);
+
+  /// Ghi tiếp chuyến đang gián đoạn: cùng id, điểm mới nối tiếp seq cũ.
+  /// Lỗi: [PermissionFailure], [LocationServiceOffFailure], [TripActiveFailure]
+  /// (đang ghi rồi), [NativeFailure] (không có chuyến, không khởi động được).
+  Future<Result<Unit>> resume(TripSettings settings);
 
   /// Kết thúc chuyến đang ghi hoặc đang gián đoạn. Journal vẫn giữ.
   Future<Result<Unit>> stop();

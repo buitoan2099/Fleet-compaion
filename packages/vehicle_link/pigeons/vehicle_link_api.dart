@@ -135,6 +135,13 @@ abstract class VehicleLinkHostApi {
   @async
   void stopTrip();
 
+  /// Ghi tiếp chuyến đang **gián đoạn** (cùng id, cùng journal, seq nối tiếp).
+  /// [config] gửi lại: chữ thông báo theo ngôn ngữ app hiện tại; iOS không lưu
+  /// cấu hình chuyến. Lỗi: 'NO_TRIP', 'TRIP_ACTIVE' (đang ghi),
+  /// 'PERMISSION_DENIED', 'GPS_OFF', 'START_FAILED'.
+  @async
+  void resumeTrip(TripConfig config);
+
   TripStatus? currentTrip();
 
   /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
@@ -149,6 +156,11 @@ abstract class VehicleLinkHostApi {
   /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
   @async
   void deleteTripJournal(String tripId);
+
+  /// `true` một lần sau khi người dùng bấm thông báo chuyến đi (đang ghi /
+  /// gián đoạn) để mở app; đọc xong thì xoá. App gọi khi khởi động và mỗi lần
+  /// quay lại từ nền. iOS luôn `false` (không có thông báo chuyến đi).
+  bool consumeOpenTripRequest();
 }
 
 @FlutterApi()

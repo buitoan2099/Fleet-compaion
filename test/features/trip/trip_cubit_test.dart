@@ -153,7 +153,7 @@ void main() {
     }
   });
 
-  test('start / stop / refresh gọi repository', () async {
+  test('start / resume / stop / refresh gọi repository', () async {
     const settings = TripSettings(
       notificationTitle: 'a',
       notificationText: 'b',
@@ -163,9 +163,11 @@ void main() {
     );
     when(() => trips.start(settings)).thenAnswer((_) async => const Ok('t1'));
     when(() => trips.stop()).thenAnswer((_) async => const Ok(unit));
+    when(() => trips.resume(settings)).thenAnswer((_) async => const Ok(unit));
     final cubit = TripCubit(trips, location, notifications);
 
     expect(await cubit.start(settings), const Ok('t1'));
+    expect(await cubit.resume(settings), const Ok(unit));
     expect(await cubit.stop(), const Ok(unit));
     await cubit.refresh();
     verify(() => trips.refresh()).called(1);

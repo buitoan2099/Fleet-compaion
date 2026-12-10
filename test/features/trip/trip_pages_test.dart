@@ -1,13 +1,17 @@
 import 'dart:typed_data';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/pages/trip_page.dart';
 import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
+import 'package:fleet_companion/features/trip/widgets/driving_scene.dart';
 import 'package:fleet_companion/features/trip/widgets/elapsed_chip.dart';
 import 'package:fleet_companion/features/trip/widgets/trip_map.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
+import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
+import 'package:fleet_companion/shared/loading/loading_controller.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
 import 'package:fleet_companion/shared/ui/map/base_map.dart';
 import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
@@ -49,6 +53,18 @@ TrackPoint _p(int seq, {double? speedMps}) => TrackPoint(
 void main() {
   late _MockCubit cubit;
 
+  setUpAll(
+    () => registerFallbackValue(
+      const TripSettings(
+        notificationTitle: '',
+        notificationText: '',
+        stopLabel: '',
+        interruptedTitle: '',
+        interruptedText: '',
+      ),
+    ),
+  );
+
   setUp(() => cubit = _MockCubit());
 
   Future<void> pump(
@@ -61,8 +77,11 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BlocProvider<TripCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<TripCubit>.value(value: cubit),
+          RepositoryProvider.value(value: LoadingController(LoadingCubit())),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           locale: const Locale('en'),
@@ -97,6 +116,116 @@ void main() {
 
       expect(find.text('View current trip'), findsOneWidget);
       expect(find.text('Start trip'), findsNothing);
+    });
+
+    testWidgets('đang ghi: cảnh xe chạy, đồng hồ, 3 chỉ số', (tester) async {
+      final points = [_p(1, speedMps: 10), _p(2, speedMps: 10)];
+      await pump(
+        tester,
+        TripScreenState(
+          status: TripStatus.recording(id: 't1', startedAt: _t0, lastSeq: 2),
+          points: points,
+          metrics: TrackMetrics.of(points, startedAt: _t0),
+        ),
+        const TripPage(),
+      );
+
+      final scene = tester.widget<DrivingScene>(find.byType(DrivingScene));
+      expect(scene.moving, isTrue);
+      expect(scene.speedKmh, 36);
+      expect(find.byType(ElapsedChip), findsOneWidget);
+      expect(find.text('Speed'), findsOneWidget);
+      expect(find.text('36 km/h', findRichText: true), findsWidgets);
+    });
+
+    testWidgets('gián đoạn: xe dừng, chip "Interrupted" + lý do', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        TripScreenState(
+          status: TripStatus.interrupted(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 0,
+            reason: TripInterruptReason.permission,
+          ),
+        ),
+        const TripPage(),
+      );
+
+      expect(
+        tester.widget<DrivingScene>(find.byType(DrivingScene)).moving,
+        isFalse,
+      );
+      expect(find.text('Interrupted'), findsOneWidget);
+      expect(find.byType(ElapsedChip), findsNothing);
+    });
+
+    testWidgets('gián đoạn: bấm Continue (đủ quyền) → resume, không hỏi lại', (
+      tester,
+    ) async {
+      when(cubit.hasLocationPermission).thenAnswer((_) async => true);
+      when(cubit.askNotificationsIfNeeded).thenAnswer((_) async {});
+      when(() => cubit.resume(any())).thenAnswer((_) async => const Ok(unit));
+      await pump(
+        tester,
+        TripScreenState(
+          status: TripStatus.interrupted(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 0,
+            reason: TripInterruptReason.permission,
+          ),
+        ),
+        const TripPage(),
+      );
+
+      expect(find.text('View current trip'), findsNothing);
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      await tester.pump();
+
+      verify(() => cubit.resume(any())).called(1);
+    });
+
+    testWidgets('gián đoạn: bấm End → hỏi xác nhận → stop', (tester) async {
+      when(cubit.stop).thenAnswer((_) async => const Ok(unit));
+      await pump(
+        tester,
+        TripScreenState(
+          status: TripStatus.interrupted(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 0,
+            reason: TripInterruptReason.killed,
+          ),
+        ),
+        const TripPage(),
+      );
+
+      await tester.tap(find.text('End'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(TextButton, 'End trip'));
+      await tester.pump();
+      await tester.pump();
+
+      verify(cubit.stop).called(1);
+    });
+  });
+
+  group('DrivingScene.pixelsPerSecond', () {
+    test('gián đoạn / đứng yên → 0; chưa có GPS → trôi chậm', () {
+      expect(DrivingScene.pixelsPerSecond(speedKmh: 60, moving: false), 0);
+      expect(DrivingScene.pixelsPerSecond(speedKmh: 0.5, moving: true), 0);
+      expect(DrivingScene.pixelsPerSecond(speedKmh: null, moving: true), 40);
+    });
+
+    test('theo tốc độ, kẹp 30–400 px/s', () {
+      expect(DrivingScene.pixelsPerSecond(speedKmh: 2, moving: true), 30);
+      expect(DrivingScene.pixelsPerSecond(speedKmh: 50, moving: true), 200);
+      expect(DrivingScene.pixelsPerSecond(speedKmh: 200, moving: true), 400);
     });
   });
 

@@ -1,8 +1,10 @@
 import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/app/router/app_router.dart';
 import 'package:fleet_companion/app/router/stream_listenable.dart';
+import 'package:fleet_companion/app/router/trip_notification_opener.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
 import 'package:fleet_companion/shared/loading/loading_controller.dart';
@@ -25,9 +27,20 @@ class _AppWidgetState extends State<App> {
   final AuthRepository _auth = getIt<AuthRepository>();
   late final _refresh = StreamListenable(_auth.watchSession());
   late final GoRouter _router = createRouter(_auth, _refresh);
+  late final _tripOpener = TripNotificationOpener(
+    _router,
+    getIt<TripRepository>(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _tripOpener.start();
+  }
 
   @override
   void dispose() {
+    _tripOpener.dispose();
     _router.dispose();
     _refresh.dispose();
     super.dispose();

@@ -120,7 +120,9 @@ class SyncRepositoryImpl implements SyncRepository {
   }
 
   Future<void> _loop() async {
-    _emit(_status.copyWith(running: true));
+    // KHÔNG bật `running` ở đây: lượt chạy rất thường xuyên (mỗi lần nhập điểm
+    // ~30 s, mỗi lần đổi mạng) mà phần lớn không có gì để gửi / đang chờ backoff
+    // → chip "Đang đồng bộ" nhấp nháy liên tục. Chỉ bật khi gọi server ([_drain]).
     Failure? lastFailure;
     do {
       _again = false;
@@ -193,6 +195,7 @@ class SyncRepositoryImpl implements SyncRepository {
     var current = job;
     var globalRow = global;
     var progressed = false;
+    _emit(_status.copyWith(running: true));
     while (true) {
       switch (await step()) {
         case Ok(value: final more):

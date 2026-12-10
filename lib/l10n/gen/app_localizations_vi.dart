@@ -804,6 +804,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tripActiveTitle => 'Đang ghi chuyến đi';
 
   @override
+  String get tripResume => 'Ghi tiếp';
+
+  @override
+  String get tripInterruptedChoice =>
+      'Bạn có thể ghi tiếp để nối vào chuyến này, hoặc kết thúc chuyến.';
+
+  @override
+  String get tripEndShort => 'Kết thúc';
+
+  @override
   String get tripView => 'Xem chuyến đang ghi';
 
   @override

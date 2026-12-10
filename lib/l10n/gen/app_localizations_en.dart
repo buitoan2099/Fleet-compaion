@@ -819,6 +819,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripActiveTitle => 'A trip is being recorded';
 
   @override
+  String get tripResume => 'Continue';
+
+  @override
+  String get tripInterruptedChoice =>
+      'You can continue recording this trip, or end it.';
+
+  @override
+  String get tripEndShort => 'End';
+
+  @override
   String get tripView => 'View current trip';
 
   @override

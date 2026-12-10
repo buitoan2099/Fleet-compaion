@@ -99,5 +99,20 @@
 	</array>
 	<key>UIStatusBarHidden</key>
 	<false/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>fleetcompanion.trip</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fleetcompanion</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

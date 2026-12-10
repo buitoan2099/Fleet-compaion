@@ -1,6 +1,7 @@
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
-import 'package:fleet_companion/features/trip/widgets/inline_stat.dart';
 import 'package:fleet_companion/features/trip/widgets/interrupt_reason_text.dart';
+import 'package:fleet_companion/features/trip/widgets/interrupted_trip_buttons.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_stats_row.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
@@ -8,9 +9,9 @@ import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
-/// Tấm cố định đáy màn đang ghi: 3 chỉ số + nút Kết thúc.
+/// Tấm cố định đáy màn đang ghi: 3 chỉ số + nút Kết thúc; gián đoạn →
+/// "Kết thúc" / "Ghi tiếp".
 ///
 /// "Báo sự cố" (spec) chưa có – chờ màn 12.
 class TripSheet extends StatelessWidget {
@@ -23,11 +24,6 @@ class TripSheet extends StatelessWidget {
     final lang = context.lang;
     final colors = context.appColors;
     final text = context.textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final integer = NumberFormat.decimalPattern(locale);
-    final oneDecimal = NumberFormat.decimalPattern(locale)
-      ..minimumFractionDigits = 1
-      ..maximumFractionDigits = 1;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -73,56 +69,24 @@ class TripSheet extends StatelessWidget {
                         style: text.bodyMedium?.copyWith(color: colors.error),
                       ),
               ),
-              // Selector trả chữ hiển thị → chỉ rebuild khi số đổi.
-              BlocSelector<
-                TripCubit,
-                TripScreenState,
-                (String, String, String)
-              >(
-                selector: (s) => (
-                  s.metrics.currentSpeedKmh == null
-                      ? '–'
-                      : integer.format(s.metrics.currentSpeedKmh!.round()),
-                  oneDecimal.format(s.metrics.distanceKm),
-                  s.metrics.avgSpeedKmh == null
-                      ? '–'
-                      : integer.format(s.metrics.avgSpeedKmh!.round()),
-                ),
-                builder: (context, v) => Row(
-                  spacing: AppSpacing.md,
-                  children: [
-                    Expanded(
-                      child: InlineStat(
-                        label: lang.speed,
-                        value: v.$1,
-                        unit: lang.unitKmh,
+              const TripStatsRow(),
+              BlocSelector<TripCubit, TripScreenState, bool>(
+                selector: (s) => s.status is TripInterrupted,
+                builder: (context, interrupted) => interrupted
+                    ? const InterruptedTripButtons()
+                    : FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colors.error,
+                          foregroundColor: colors.onPrimary,
+                        ),
+                        onPressed: onEnd,
+                        icon: AppIcon(
+                          AppIcons.stop,
+                          size: 20,
+                          color: colors.onPrimary,
+                        ),
+                        label: Text(lang.endTrip),
                       ),
-                    ),
-                    Expanded(
-                      child: InlineStat(
-                        label: lang.distance,
-                        value: v.$2,
-                        unit: lang.unitKm,
-                      ),
-                    ),
-                    Expanded(
-                      child: InlineStat(
-                        label: lang.tripAverage,
-                        value: v.$3,
-                        unit: lang.unitKmh,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.error,
-                  foregroundColor: colors.onPrimary,
-                ),
-                onPressed: onEnd,
-                icon: AppIcon(AppIcons.stop, size: 20, color: colors.onPrimary),
-                label: Text(lang.endTrip),
               ),
             ],
           ),

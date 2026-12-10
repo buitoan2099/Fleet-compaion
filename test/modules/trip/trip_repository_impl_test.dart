@@ -173,6 +173,50 @@ void main() {
     });
   });
 
+  group('resume', () {
+    test('thành công → hỏi lại native, trạng thái recording', () async {
+      when(() => client.resumeTrip(any())).thenAnswer((_) async {});
+      when(
+        () => client.currentTrip(),
+      ).thenAnswer((_) async => _native(link.TripState.recording, lastSeq: 5));
+
+      expect(await repo.resume(_settings), const Ok(unit));
+      expect(repo.current, isA<TripRecording>());
+      verify(() => client.resumeTrip(any())).called(1);
+    });
+
+    test('thiếu quyền → PermissionFailure, vẫn gián đoạn', () async {
+      when(() => client.resumeTrip(any())).thenAnswer(
+        (_) async => throw PlatformException(code: 'PERMISSION_DENIED'),
+      );
+      when(() => client.currentTrip()).thenAnswer(
+        (_) async => _native(link.TripState.interrupted, reason: 'permission'),
+      );
+
+      final result = await repo.resume(_settings);
+
+      expect(result, isA<Err<Unit>>());
+      expect((result as Err).failure, isA<PermissionFailure>());
+      expect(repo.current, isA<TripInterrupted>());
+    });
+  });
+
+  group('consumeOpenRequest', () {
+    test('trả giá trị native', () async {
+      when(client.consumeOpenTripRequest).thenAnswer((_) async => true);
+
+      expect(await repo.consumeOpenRequest(), const Ok(true));
+    });
+
+    test('lỗi native → Err, không ném', () async {
+      when(
+        client.consumeOpenTripRequest,
+      ).thenAnswer((_) async => throw PlatformException(code: 'channel-error'));
+
+      expect(await repo.consumeOpenRequest(), isA<Err<bool>>());
+    });
+  });
+
   group('watchTrack – ghép journal + live, không trùng, không thiếu', () {
     List<int> seqs(List<TrackPoint> points) => [for (final p in points) p.seq];
 

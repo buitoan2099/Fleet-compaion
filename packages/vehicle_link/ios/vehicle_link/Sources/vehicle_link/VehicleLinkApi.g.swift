@@ -722,6 +722,11 @@ protocol VehicleLinkHostApi {
   /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
   func startTrip(config: TripConfig) async throws -> String
   func stopTrip() async throws
+  /// Ghi tiếp chuyến đang **gián đoạn** (cùng id, cùng journal, seq nối tiếp).
+  /// [config] gửi lại: chữ thông báo theo ngôn ngữ app hiện tại; iOS không lưu
+  /// cấu hình chuyến. Lỗi: 'NO_TRIP', 'TRIP_ACTIVE' (đang ghi),
+  /// 'PERMISSION_DENIED', 'GPS_OFF', 'START_FAILED'.
+  func resumeTrip(config: TripConfig) async throws
   func currentTrip() throws -> TripStatus?
   /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
   func readTrackPoints(tripId: String, afterSeq: Int64, limit: Int64) async throws -> [TrackPoint]
@@ -730,6 +735,10 @@ protocol VehicleLinkHostApi {
   /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
   /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
   func deleteTripJournal(tripId: String) async throws
+  /// `true` một lần sau khi người dùng bấm thông báo chuyến đi (đang ghi /
+  /// gián đoạn) để mở app; đọc xong thì xoá. App gọi khi khởi động và mỗi lần
+  /// quay lại từ nền. iOS luôn `false` (không có thông báo chuyến đi).
+  func consumeOpenTripRequest() throws -> Bool
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -939,6 +948,27 @@ class VehicleLinkHostApiSetup {
     } else {
       stopTripChannel.setMessageHandler(nil)
     }
+    /// Ghi tiếp chuyến đang **gián đoạn** (cùng id, cùng journal, seq nối tiếp).
+    /// [config] gửi lại: chữ thông báo theo ngôn ngữ app hiện tại; iOS không lưu
+    /// cấu hình chuyến. Lỗi: 'NO_TRIP', 'TRIP_ACTIVE' (đang ghi),
+    /// 'PERMISSION_DENIED', 'GPS_OFF', 'START_FAILED'.
+    let resumeTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.resumeTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      resumeTripChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let configArg = args[0] as! TripConfig
+        Task { @MainActor in
+          do {
+            try await api.resumeTrip(config: configArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      resumeTripChannel.setMessageHandler(nil)
+    }
     let currentTripChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       currentTripChannel.setMessageHandler { _, reply in
@@ -1006,6 +1036,22 @@ class VehicleLinkHostApiSetup {
       }
     } else {
       deleteTripJournalChannel.setMessageHandler(nil)
+    }
+    /// `true` một lần sau khi người dùng bấm thông báo chuyến đi (đang ghi /
+    /// gián đoạn) để mở app; đọc xong thì xoá. App gọi khi khởi động và mỗi lần
+    /// quay lại từ nền. iOS luôn `false` (không có thông báo chuyến đi).
+    let consumeOpenTripRequestChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.consumeOpenTripRequest\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      consumeOpenTripRequestChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.consumeOpenTripRequest()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      consumeOpenTripRequestChannel.setMessageHandler(nil)
     }
   }
 }

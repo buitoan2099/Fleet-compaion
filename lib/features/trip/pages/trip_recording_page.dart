@@ -1,17 +1,15 @@
 import 'dart:async';
 
-import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/widgets/elapsed_chip.dart';
 import 'package:fleet_companion/features/trip/widgets/interrupt_reason_text.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_actions.dart';
 import 'package:fleet_companion/features/trip/widgets/trip_map.dart';
 import 'package:fleet_companion/features/trip/widgets/trip_sheet.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
-import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
-import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,50 +48,31 @@ class _TripRecordingPageState extends State<TripRecordingPage> {
     super.dispose();
   }
 
-  Future<void> _confirmEnd() async {
+  Future<void> _showInterrupted(TripInterrupted status) async {
     final lang = context.lang;
-    final colors = context.appColors;
-    final cubit = context.read<TripCubit>();
-    final confirmed = await showDialog<bool>(
+    final resume = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(lang.tripEndConfirmTitle),
-        content: Text(lang.tripEndConfirmMessage),
+        title: Text(lang.tripInterruptedTitle),
+        content: Text(
+          '${interruptReasonText(lang, status.reason)}\n\n'
+          '${lang.tripInterruptedChoice}',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(lang.commonCancel),
+            child: Text(lang.commonClose),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: colors.error),
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(lang.endTrip),
+            child: Text(lang.tripResume),
           ),
         ],
       ),
     );
-    if (!(confirmed ?? false) || !mounted) return;
-    final result = await context.withLoading(cubit.stop);
-    if (!mounted) return;
-    // Thành công: listener bên dưới thấy status = null và đóng màn.
-    if (result case Err(:final failure)) {
-      AppToast.show(context, title: failure.message(context), tone: Tone.error);
-    }
+    // "Đóng" → vẫn ở màn, tấm đáy có "Kết thúc" / "Ghi tiếp".
+    if ((resume ?? false) && mounted) await TripActions.resume(context);
   }
-
-  Future<void> _showInterrupted(TripInterrupted status) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.lang.tripInterruptedTitle),
-      content: Text(interruptReasonText(context.lang, status.reason)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.lang.commonClose),
-        ),
-      ],
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +121,7 @@ class _TripRecordingPageState extends State<TripRecordingPage> {
                 ),
               ),
             ),
-            TripSheet(onEnd: () => unawaited(_confirmEnd())),
+            TripSheet(onEnd: () => unawaited(TripActions.confirmEnd(context))),
           ],
         ),
       ),

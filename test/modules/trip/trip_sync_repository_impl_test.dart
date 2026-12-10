@@ -195,6 +195,34 @@ void main() {
     });
 
     test(
+      'ghi tiếp sau gián đoạn → recording, bỏ lý do, nối điểm mới',
+      () async {
+        journal['t1'] = [_p(1), _p(2)];
+        build();
+        nativeStatus(
+          TripStatus.interrupted(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 2,
+            reason: TripInterruptReason.permission,
+          ),
+        );
+        await settle();
+        final interruptedVersion = (await row('t1'))!.metaVersion;
+
+        journal['t1'] = [_p(1), _p(2), _p(3)];
+        nativeStatus(recording('t1'));
+        await settle();
+
+        final r = (await row('t1'))!;
+        expect(r.status, 'recording');
+        expect(r.interruptReason, isNull);
+        expect(r.metaVersion, greaterThan(interruptedVersion));
+        expect(await seqs('t1'), [1, 2, 3]);
+      },
+    );
+
+    test(
       'mở app: journal sót (không phải chuyến đang ghi) → nhập + xoá',
       () async {
         journal['old'] = [_p(1), _p(2)];

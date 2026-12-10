@@ -106,17 +106,40 @@ object TripRecorder {
             clear()
             putString(K_ID, id)
             putLong(K_STARTED, System.currentTimeMillis())
-            putLong(K_INTERVAL, config.intervalMs)
-            putFloat(K_DISTANCE, config.distanceFilterM.toFloat())
-            putString(K_TITLE, config.notificationTitle)
-            putString(K_TEXT, config.notificationText)
-            putString(K_STOP, config.stopLabel)
-            putString(K_INT_TITLE, config.interruptedTitle)
-            putString(K_INT_TEXT, config.interruptedText)
+            putConfig(config)
         }
         activeTripId = id
         TripInterruptedNotification.cancel(context)
         return id
+    }
+
+    /**
+     * Mở lại chuyến đang gián đoạn để ghi tiếp: giữ id, giờ bắt đầu, journal
+     * (seq nối tiếp `lastSeq`); bỏ lý do gián đoạn, cập nhật cấu hình. Trả lý do cũ
+     * (để [markInterrupted] trả lại nếu service không chạy được); null = không có
+     * chuyến gián đoạn.
+     */
+    fun reopen(context: Context, config: TripConfig): String? {
+        val p = prefs(context)
+        val id = p.getString(K_ID, null) ?: return null
+        val reason = p.getString(K_REASON, null) ?: return null
+        p.edit(commit = true) {
+            remove(K_REASON)
+            putConfig(config)
+        }
+        activeTripId = id
+        TripInterruptedNotification.cancel(context)
+        return reason
+    }
+
+    private fun SharedPreferences.Editor.putConfig(config: TripConfig) {
+        putLong(K_INTERVAL, config.intervalMs)
+        putFloat(K_DISTANCE, config.distanceFilterM.toFloat())
+        putString(K_TITLE, config.notificationTitle)
+        putString(K_TEXT, config.notificationText)
+        putString(K_STOP, config.stopLabel)
+        putString(K_INT_TITLE, config.interruptedTitle)
+        putString(K_INT_TEXT, config.interruptedText)
     }
 
     /**
@@ -145,13 +168,15 @@ object TripRecorder {
      * → báo cả Dart (nếu có engine) lẫn người dùng (thông báo hệ thống). Lý do "killed"
      * chỉ biết khi mở app ([current]) → không cần thông báo.
      */
-    fun markInterrupted(context: Context, reason: String) {
+    fun markInterrupted(context: Context, reason: String, showNotification: Boolean = true) {
         val p = prefs(context)
         if (p.getString(K_ID, null) == null) return
         p.edit(commit = true) { putString(K_REASON, reason) }
         activeTripId = null
         closeJournal()
         notifyStatus(context)
+        // Người dùng đang mở app (ghi tiếp thất bại) → lỗi hiện trong app, không cần thông báo.
+        if (!showNotification) return
         TripInterruptedNotification.show(
             context,
             p.getString(K_INT_TITLE, null) ?: "",

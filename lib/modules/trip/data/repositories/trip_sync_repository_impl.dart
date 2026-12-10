@@ -109,6 +109,7 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
         if (ended != null) await _finish(ended);
       case TripRecording(:final id, :final startedAt):
         await _switchTo(id, startedAt);
+        await _markResumed(id);
         await _import(id);
         _importTimer ??= Timer.periodic(importEvery, (_) {
           final id = _activeId;
@@ -128,6 +129,22 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
     if (previous != null && previous != id) await _finish(previous);
     _activeId = id;
     await _ensureTrip(id, startedAt);
+  }
+
+  /// Chuyến gián đoạn được ghi tiếp → về `recording`, tăng `metaVersion` để
+  /// server biết. Không gián đoạn trước đó → không đổi gì (không gửi thừa).
+  Future<void> _markResumed(String id) async {
+    final changed = await _db.customUpdate(
+      'UPDATE trips SET status = ?, interrupt_reason = NULL, '
+      'meta_version = meta_version + 1 WHERE id = ? AND status = ?',
+      variables: [
+        Variable.withString('recording'),
+        Variable.withString(id),
+        Variable.withString('interrupted'),
+      ],
+      updates: {_db.tripRecords},
+    );
+    if (changed > 0) _changes.add(null);
   }
 
   void _stopTimer() {

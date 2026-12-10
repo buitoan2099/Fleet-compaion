@@ -1358,6 +1358,24 @@ abstract class AppLocalizations {
   /// **'A trip is being recorded'**
   String get tripActiveTitle;
 
+  /// Button: continue recording an interrupted trip (same trip id).
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get tripResume;
+
+  /// No description provided for @tripInterruptedChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue recording this trip, or end it.'**
+  String get tripInterruptedChoice;
+
+  /// Short End button next to Continue on an interrupted trip.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get tripEndShort;
+
   /// No description provided for @tripView.
   ///
   /// In en, this message translates to:

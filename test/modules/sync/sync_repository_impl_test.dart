@@ -91,6 +91,41 @@ void main() {
     expect(await sync.watchStatus().first, SyncStatus(lastSyncedAt: now));
   });
 
+  group('running (chip "Đang đồng bộ")', () {
+    Future<List<bool>> runningDuring(Future<void> Function() action) async {
+      final seen = <bool>[];
+      final sub = sync.watchStatus().listen((s) => seen.add(s.running));
+      await action();
+      await pumpEventQueue();
+      await sub.cancel();
+      return seen;
+    }
+
+    test('có việc gửi → bật trong lúc gửi, tắt khi xong', () async {
+      steps = {'a': 2};
+
+      final seen = await runningDuring(sync.syncNow);
+
+      expect(seen, [false, true, false]);
+    });
+
+    test('không có gì để gửi → không bật (không nhấp nháy)', () async {
+      final seen = await runningDuring(sync.syncNow);
+
+      expect(seen, isNot(contains(true)));
+    });
+
+    test('đang chờ backoff chung → không bật', () async {
+      steps = {'a': 1};
+      failWith = const NoInternetFailure();
+      await sync.syncNow();
+
+      final seen = await runningDuring(sync.syncNow);
+
+      expect(seen, isNot(contains(true)));
+    });
+  });
+
   test('lỗi → status có giờ thử lại; lượt sau ổn → có giờ lần cuối', () async {
     steps = {'a': 1};
     failWith = const ServerFailure(500);

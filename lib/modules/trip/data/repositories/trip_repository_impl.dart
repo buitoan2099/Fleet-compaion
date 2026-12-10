@@ -47,6 +47,10 @@ class TripRepositoryImpl implements TripRepository {
   });
 
   @override
+  Future<Result<bool>> consumeOpenRequest() =>
+      guardNative(_client.consumeOpenTripRequest);
+
+  @override
   Future<Result<TripStatus?>> refresh() async {
     final result = await guardNative(
       () async => (await _client.currentTrip())?.toEntity(),
@@ -63,6 +67,17 @@ class TripRepositoryImpl implements TripRepository {
     // Native cũng báo qua onTripStatusChanged; hỏi lại để chắc có trạng thái
     // ngay khi hàm trả về (Cubit đọc `current` sau start).
     if (result is Ok) await refresh();
+    return result;
+  }
+
+  @override
+  Future<Result<Unit>> resume(TripSettings settings) async {
+    final result = await guardNative(() async {
+      await _client.resumeTrip(settings.toLink());
+      return unit;
+    });
+    // Lỗi cũng hỏi lại: native có thể vừa đánh dấu lý do gián đoạn mới.
+    await refresh();
     return result;
   }
 

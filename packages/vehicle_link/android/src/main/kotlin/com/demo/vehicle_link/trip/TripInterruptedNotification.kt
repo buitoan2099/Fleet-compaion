@@ -1,7 +1,6 @@
 package com.demo.vehicle_link.trip
 
 import android.annotation.SuppressLint
-import android.app.PendingIntent
 import android.content.Context
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -19,6 +18,7 @@ import com.demo.vehicle_link.R
 object TripInterruptedNotification {
     private const val CHANNEL_ID = "trip_interrupted"
     private const val NOTIFICATION_ID = 1043
+    private const val OPEN_REQUEST_CODE = 3
 
     /** Thiếu quyền thông báo / chữ trống (chuyến bắt đầu từ bản cũ) → bỏ qua. */
     @SuppressLint("MissingPermission") // đã kiểm areNotificationsEnabled
@@ -30,9 +30,8 @@ object TripInterruptedNotification {
                 .setName(title)
                 .build(),
         )
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
-        }
+        // Bấm → mở thẳng màn chuyến đi (app hiện hộp thoại "bị gián đoạn").
+        val open = TripOpenIntent.pending(context, OPEN_REQUEST_CODE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_trip_notification)
             .setContentTitle(title)

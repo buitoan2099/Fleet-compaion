@@ -20,6 +20,10 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         static let id = "vehicle_link.trip.id"
         static let startedAt = "vehicle_link.trip.startedAt"
         static let reason = "vehicle_link.trip.reason"
+        static let title = "vehicle_link.trip.title"
+        static let text = "vehicle_link.trip.text"
+        static let interruptedTitle = "vehicle_link.trip.interruptedTitle"
+        static let interruptedText = "vehicle_link.trip.interruptedText"
     }
 
     weak var listener: TripRecorderListener?
@@ -31,6 +35,8 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
     private var activeTripId: String?
     private var minInterval: TimeInterval = 1
     private var lastAccepted: Date?
+    /// Quãng đường cho Live Activity (app tự tính lại từ journal ở Dart).
+    private var distance = TripDistance()
 
     private var pendingPermission: ((LocationPermissionStatus) -> Void)?
     private var resignedDuringRequest = false
@@ -45,6 +51,57 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         center.addObserver(
             self, selector: #selector(appDidBecomeActive),
             name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(appDidEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(appWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(appWillTerminate),
+            name: UIApplication.willTerminateNotification, object: nil)
+    }
+
+    // MARK: - Thông báo + Live Activity
+
+    /// Vào nền khi đang ghi mà không có Live Activity → thông báo "Đang ghi" thay thế.
+    @objc private func appDidEnterBackground() {
+        guard activeTripId != nil, !TripLiveActivity.shared.isActive else { return }
+        TripNotifier.showRecording(
+            title: defaults.string(forKey: Key.title) ?? "",
+            text: defaults.string(forKey: Key.text) ?? "")
+    }
+
+    @objc private func appWillEnterForeground() {
+        TripNotifier.remove(TripNotifier.recordingId)
+    }
+
+    /// Người dùng vuốt tắt app khi đang ghi (app đang chạy nền nhờ vị trí nên iOS
+    /// còn gọi hàm này): iOS sẽ dừng ghi → báo ngay, không đợi lần mở app sau.
+    @objc private func appWillTerminate() {
+        guard activeTripId != nil else { return }
+        defaults.set("terminated", forKey: Key.reason)
+        stopUpdates()
+        showInterruptedNotification()
+        TripLiveActivity.shared.markInterrupted(distanceKm: distance.km, wait: true)
+    }
+
+    private func showInterruptedNotification() {
+        TripNotifier.showInterrupted(
+            title: defaults.string(forKey: Key.interruptedTitle) ?? "",
+            text: defaults.string(forKey: Key.interruptedText) ?? "")
+    }
+
+    /// Mở app: Live Activity còn sót có thể lệch trạng thái thật → đồng bộ lại.
+    func syncLiveActivity() {
+        guard let status = current() else {
+            TripLiveActivity.shared.sync(state: nil, distanceKm: 0)
+            return
+        }
+        if status.state == .interrupted, let journal = try? TripJournal.forTrip(status.tripId) {
+            TripLiveActivity.shared.sync(
+                state: .interrupted, distanceKm: TripDistance.of(journal: journal).km)
+        }
     }
 
     // MARK: - Journal
@@ -137,6 +194,36 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         if current()?.state == .recording {
             throw PigeonError(code: "TRIP_ACTIVE", message: "Đang có chuyến đang ghi", details: nil)
         }
+        try requireCanRecord(serviceEnabled: serviceEnabled)
+        let id = UUID().uuidString
+        let newJournal = try openJournal(id)
+        defaults.set(id, forKey: Key.id)
+        defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.startedAt)
+        defaults.removeObject(forKey: Key.reason)
+        distance = TripDistance()
+        startUpdates(id: id, journal: newJournal, config: config)
+        return id
+    }
+
+    /// Ghi tiếp chuyến đang gián đoạn: cùng id, giờ bắt đầu, journal (seq nối tiếp).
+    /// Lỗi: NO_TRIP, TRIP_ACTIVE, PERMISSION_DENIED, GPS_OFF, START_FAILED.
+    func resume(config: TripConfig, serviceEnabled: Bool) throws {
+        // current() cũng đánh dấu "terminated" / "permission" nếu app đã bị tắt.
+        guard let status = current() else {
+            throw PigeonError(code: "NO_TRIP", message: "Không có chuyến để ghi tiếp", details: nil)
+        }
+        if status.state == .recording {
+            throw PigeonError(code: "TRIP_ACTIVE", message: "Chuyến đang được ghi", details: nil)
+        }
+        try requireCanRecord(serviceEnabled: serviceEnabled)
+        let reopened = try openJournal(status.tripId)
+        defaults.removeObject(forKey: Key.reason)
+        // Live Activity hiện quãng đường cả chuyến, không từ 0.
+        distance = TripDistance.of(journal: reopened)
+        startUpdates(id: status.tripId, journal: reopened, config: config)
+    }
+
+    private func requireCanRecord(serviceEnabled: Bool) throws {
         let p = permissionStatus(serviceEnabled: serviceEnabled)
         if p.access == .denied || p.access == .deniedForever {
             throw PigeonError(code: "PERMISSION_DENIED", message: "Chưa có quyền vị trí", details: nil)
@@ -144,17 +231,22 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         if !serviceEnabled {
             throw PigeonError(code: "GPS_OFF", message: "Dịch vụ vị trí đang tắt", details: nil)
         }
-        let id = UUID().uuidString
-        let newJournal: TripJournal
+    }
+
+    private func openJournal(_ id: String) throws -> TripJournal {
         do {
-            newJournal = try TripJournal.forTrip(id)
+            return try TripJournal.forTrip(id)
         } catch {
             throw PigeonError(code: "START_FAILED", message: "\(error)", details: nil)
         }
-        defaults.set(id, forKey: Key.id)
-        defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.startedAt)
-        defaults.removeObject(forKey: Key.reason)
+    }
 
+    private func startUpdates(id: String, journal newJournal: TripJournal, config: TripConfig) {
+        defaults.set(config.notificationTitle, forKey: Key.title)
+        defaults.set(config.notificationText, forKey: Key.text)
+        defaults.set(config.interruptedTitle, forKey: Key.interruptedTitle)
+        defaults.set(config.interruptedText, forKey: Key.interruptedText)
+        TripNotifier.removeAll()
         journal = newJournal
         activeTripId = id
         lastAccepted = nil
@@ -169,7 +261,13 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         manager.showsBackgroundLocationIndicator = true
         manager.startUpdatingLocation()
         notifyStatus()
-        return id
+        let startedMs = (defaults.object(forKey: Key.startedAt) as? NSNumber)?.int64Value ?? Self.nowMs()
+        TripLiveActivity.shared.start(
+            startedAt: Date(timeIntervalSince1970: Double(startedMs) / 1000),
+            title: config.notificationTitle,
+            interruptedTitle: config.interruptedTitle,
+            interruptedText: config.interruptedText,
+            distanceKm: distance.km)
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -188,6 +286,9 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
                     accuracy: loc.horizontalAccuracy >= 0 ? loc.horizontalAccuracy : nil,
                     timestampMs: Int64(loc.timestamp.timeIntervalSince1970 * 1000))
                 listener?.tripRecorder(didRecord: point)
+                distance.add(point)
+                TripLiveActivity.shared.update(
+                    distanceKm: distance.km, speedKmh: point.speedMps.map { $0 * 3.6 })
             } catch {
                 // Không ghi được (đầy bộ nhớ…) → dừng và báo, không im lặng mất điểm.
                 NSLog("TripRecorder: ghi journal thất bại: \(error)")
@@ -218,6 +319,8 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
     /// Kết thúc chuyến: xoá trạng thái, GIỮ journal (Dart còn đọc / nhập DB).
     func stop() {
         stopUpdates()
+        TripNotifier.removeAll()
+        TripLiveActivity.shared.endAll()
         [Key.id, Key.startedAt, Key.reason].forEach(defaults.removeObject(forKey:))
         listener?.tripRecorder(statusChanged: nil)
     }
@@ -226,6 +329,8 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         stopUpdates()
         defaults.set(reason, forKey: Key.reason)
         notifyStatus()
+        showInterruptedNotification()
+        TripLiveActivity.shared.markInterrupted(distanceKm: distance.km)
     }
 
     private func stopUpdates() {

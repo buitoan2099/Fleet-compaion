@@ -16,6 +16,8 @@ A new Flutter plugin project.
   s.source_files = 'vehicle_link/Sources/vehicle_link/**/*'
   s.dependency 'Flutter'
   s.platform = :ios, '15.0'
+  # Live Activity chỉ có từ iOS 16.1: liên kết yếu để máy iOS 15 vẫn mở được app.
+  s.weak_frameworks = 'ActivityKit'
 
   # Flutter.framework does not contain a i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

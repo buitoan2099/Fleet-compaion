@@ -50,6 +50,9 @@ class TripCubit extends Cubit<TripScreenState> {
 
   Future<Result<String>> start(TripSettings settings) => _trips.start(settings);
 
+  /// Ghi tiếp chuyến đang gián đoạn (cùng chuyến, điểm nối tiếp).
+  Future<Result<Unit>> resume(TripSettings settings) => _trips.resume(settings);
+
   Future<Result<Unit>> stop() => _trips.stop();
 
   /// App quay lại từ nền: chuyến có thể đã bị gián đoạn.

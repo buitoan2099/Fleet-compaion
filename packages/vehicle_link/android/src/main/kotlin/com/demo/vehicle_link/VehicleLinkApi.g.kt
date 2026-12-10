@@ -780,6 +780,13 @@ interface VehicleLinkHostApi {
   /** Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'. */
   suspend fun startTrip(config: TripConfig): String
   suspend fun stopTrip()
+  /**
+   * Ghi tiếp chuyến đang **gián đoạn** (cùng id, cùng journal, seq nối tiếp).
+   * [config] gửi lại: chữ thông báo theo ngôn ngữ app hiện tại; iOS không lưu
+   * cấu hình chuyến. Lỗi: 'NO_TRIP', 'TRIP_ACTIVE' (đang ghi),
+   * 'PERMISSION_DENIED', 'GPS_OFF', 'START_FAILED'.
+   */
+  suspend fun resumeTrip(config: TripConfig)
   fun currentTrip(): TripStatus?
   /** Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq. */
   suspend fun readTrackPoints(tripId: String, afterSeq: Long, limit: Long): List<TrackPoint>
@@ -790,6 +797,12 @@ interface VehicleLinkHostApi {
    * Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
    */
   suspend fun deleteTripJournal(tripId: String)
+  /**
+   * `true` một lần sau khi người dùng bấm thông báo chuyến đi (đang ghi /
+   * gián đoạn) để mở app; đọc xong thì xoá. App gọi khi khởi động và mỗi lần
+   * quay lại từ nền. iOS luôn `false` (không có thông báo chuyến đi).
+   */
+  fun consumeOpenTripRequest(): Boolean
 
   companion object {
     /** The codec used by VehicleLinkHostApi. */
@@ -1026,6 +1039,26 @@ interface VehicleLinkHostApi {
         }
       }
       run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.resumeTrip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val configArg = args[0] as TripConfig
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.resumeTrip(configArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                VehicleLinkApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
@@ -1093,6 +1126,21 @@ interface VehicleLinkHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.consumeOpenTripRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.consumeOpenTripRequest())
+            } catch (exception: Throwable) {
+              VehicleLinkApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

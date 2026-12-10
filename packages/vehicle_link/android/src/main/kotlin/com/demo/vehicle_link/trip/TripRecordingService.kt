@@ -81,9 +81,8 @@ class TripRecordingService : Service() {
                 .setName(config.notificationTitle)
                 .build(),
         )
-        val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
-            PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
-        }
+        // Bấm → mở thẳng màn chuyến đi đang ghi.
+        val open = TripOpenIntent.pending(this, OPEN_REQUEST_CODE)
         val stop = PendingIntent.getService(
             this,
             1,
@@ -132,6 +131,7 @@ class TripRecordingService : Service() {
         const val ACTION_STOP = "com.demo.vehicle_link.STOP_TRIP"
         private const val CHANNEL_ID = "trip_recording"
         private const val NOTIFICATION_ID = 1042
+        private const val OPEN_REQUEST_CODE = 2 // 1 = nút Dừng
 
         /** Phải gọi khi app đang hiển thị (Android 12+ chặn FGS khởi động từ nền). */
         fun start(context: Context) =
