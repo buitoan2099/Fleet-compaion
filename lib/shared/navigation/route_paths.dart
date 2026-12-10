@@ -19,4 +19,11 @@ abstract class RoutePaths {
 
   /// Chuyến đang ghi – toàn màn, ẩn thanh điều hướng (tránh chạm nhầm khi lái).
   static const tripRecording = '/trip/recording';
+
+  /// Màn 12 · Ghi nhận sự cố – ngoài khung tab.
+  static const incidentPattern = '/incident/:id';
+  static String incident(String id) => '/incident/$id';
+
+  /// Tạo sự cố mới rồi mở màn 12. Query tuỳ chọn: `tripId`, `lat`, `lng`.
+  static const incidentNew = '/incident/new';
 }

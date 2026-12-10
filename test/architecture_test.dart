@@ -17,7 +17,8 @@ const Map<String, Set<String>> _moduleDeps = {
   'vehicle': {},
   'location': {},
   'trip': {'location'},
-  'sync': {'trip'},
+  'evidence': {},
+  'sync': {'trip', 'evidence'},
 };
 
 /// Ngoại lệ đã duyệt: (file nguồn, import đích) – để trống càng lâu càng tốt.
@@ -30,6 +31,10 @@ const Set<(String, String)> _allowed = {
   (
     'shared/database/app_database.dart',
     'package:fleet_companion/modules/sync/data/local/sync_tables.dart',
+  ),
+  (
+    'shared/database/app_database.dart',
+    'package:fleet_companion/modules/evidence/data/local/evidence_tables.dart',
   ),
 };
 

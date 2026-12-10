@@ -1583,12 +1583,1286 @@ class SyncJobsCompanion extends UpdateCompanion<SyncJobRow> {
   }
 }
 
+class $IncidentsTable extends Incidents
+    with TableInfo<$IncidentsTable, IncidentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IncidentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<String> tripId = GeneratedColumn<String>(
+    'trip_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _occurredAtMsMeta = const VerificationMeta(
+    'occurredAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtMs = GeneratedColumn<int>(
+    'occurred_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metaVersionMeta = const VerificationMeta(
+    'metaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> metaVersion = GeneratedColumn<int>(
+    'meta_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncedMetaVersionMeta = const VerificationMeta(
+    'syncedMetaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> syncedMetaVersion = GeneratedColumn<int>(
+    'synced_meta_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tripId,
+    type,
+    note,
+    lat,
+    lng,
+    occurredAtMs,
+    metaVersion,
+    syncedMetaVersion,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'incidents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IncidentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('trip_id')) {
+      context.handle(
+        _tripIdMeta,
+        tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta),
+      );
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    }
+    if (data.containsKey('occurred_at_ms')) {
+      context.handle(
+        _occurredAtMsMeta,
+        occurredAtMs.isAcceptableOrUnknown(
+          data['occurred_at_ms']!,
+          _occurredAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMsMeta);
+    }
+    if (data.containsKey('meta_version')) {
+      context.handle(
+        _metaVersionMeta,
+        metaVersion.isAcceptableOrUnknown(
+          data['meta_version']!,
+          _metaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced_meta_version')) {
+      context.handle(
+        _syncedMetaVersionMeta,
+        syncedMetaVersion.isAcceptableOrUnknown(
+          data['synced_meta_version']!,
+          _syncedMetaVersionMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IncidentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IncidentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      tripId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trip_id'],
+      ),
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      ),
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      ),
+      occurredAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_ms'],
+      )!,
+      metaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meta_version'],
+      )!,
+      syncedMetaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_meta_version'],
+      )!,
+    );
+  }
+
+  @override
+  $IncidentsTable createAlias(String alias) {
+    return $IncidentsTable(attachedDatabase, alias);
+  }
+}
+
+class IncidentRow extends DataClass implements Insertable<IncidentRow> {
+  final String id;
+  final String? tripId;
+
+  /// `harshBraking` / `dtc` / `geofence` / `other`.
+  final String type;
+  final String note;
+  final double? lat;
+  final double? lng;
+  final int occurredAtMs;
+  final int metaVersion;
+  final int syncedMetaVersion;
+  const IncidentRow({
+    required this.id,
+    this.tripId,
+    required this.type,
+    required this.note,
+    this.lat,
+    this.lng,
+    required this.occurredAtMs,
+    required this.metaVersion,
+    required this.syncedMetaVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || tripId != null) {
+      map['trip_id'] = Variable<String>(tripId);
+    }
+    map['type'] = Variable<String>(type);
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || lat != null) {
+      map['lat'] = Variable<double>(lat);
+    }
+    if (!nullToAbsent || lng != null) {
+      map['lng'] = Variable<double>(lng);
+    }
+    map['occurred_at_ms'] = Variable<int>(occurredAtMs);
+    map['meta_version'] = Variable<int>(metaVersion);
+    map['synced_meta_version'] = Variable<int>(syncedMetaVersion);
+    return map;
+  }
+
+  IncidentsCompanion toCompanion(bool nullToAbsent) {
+    return IncidentsCompanion(
+      id: Value(id),
+      tripId: tripId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tripId),
+      type: Value(type),
+      note: Value(note),
+      lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
+      lng: lng == null && nullToAbsent ? const Value.absent() : Value(lng),
+      occurredAtMs: Value(occurredAtMs),
+      metaVersion: Value(metaVersion),
+      syncedMetaVersion: Value(syncedMetaVersion),
+    );
+  }
+
+  factory IncidentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IncidentRow(
+      id: serializer.fromJson<String>(json['id']),
+      tripId: serializer.fromJson<String?>(json['tripId']),
+      type: serializer.fromJson<String>(json['type']),
+      note: serializer.fromJson<String>(json['note']),
+      lat: serializer.fromJson<double?>(json['lat']),
+      lng: serializer.fromJson<double?>(json['lng']),
+      occurredAtMs: serializer.fromJson<int>(json['occurredAtMs']),
+      metaVersion: serializer.fromJson<int>(json['metaVersion']),
+      syncedMetaVersion: serializer.fromJson<int>(json['syncedMetaVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tripId': serializer.toJson<String?>(tripId),
+      'type': serializer.toJson<String>(type),
+      'note': serializer.toJson<String>(note),
+      'lat': serializer.toJson<double?>(lat),
+      'lng': serializer.toJson<double?>(lng),
+      'occurredAtMs': serializer.toJson<int>(occurredAtMs),
+      'metaVersion': serializer.toJson<int>(metaVersion),
+      'syncedMetaVersion': serializer.toJson<int>(syncedMetaVersion),
+    };
+  }
+
+  IncidentRow copyWith({
+    String? id,
+    Value<String?> tripId = const Value.absent(),
+    String? type,
+    String? note,
+    Value<double?> lat = const Value.absent(),
+    Value<double?> lng = const Value.absent(),
+    int? occurredAtMs,
+    int? metaVersion,
+    int? syncedMetaVersion,
+  }) => IncidentRow(
+    id: id ?? this.id,
+    tripId: tripId.present ? tripId.value : this.tripId,
+    type: type ?? this.type,
+    note: note ?? this.note,
+    lat: lat.present ? lat.value : this.lat,
+    lng: lng.present ? lng.value : this.lng,
+    occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+    metaVersion: metaVersion ?? this.metaVersion,
+    syncedMetaVersion: syncedMetaVersion ?? this.syncedMetaVersion,
+  );
+  IncidentRow copyWithCompanion(IncidentsCompanion data) {
+    return IncidentRow(
+      id: data.id.present ? data.id.value : this.id,
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      type: data.type.present ? data.type.value : this.type,
+      note: data.note.present ? data.note.value : this.note,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      occurredAtMs: data.occurredAtMs.present
+          ? data.occurredAtMs.value
+          : this.occurredAtMs,
+      metaVersion: data.metaVersion.present
+          ? data.metaVersion.value
+          : this.metaVersion,
+      syncedMetaVersion: data.syncedMetaVersion.present
+          ? data.syncedMetaVersion.value
+          : this.syncedMetaVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncidentRow(')
+          ..write('id: $id, ')
+          ..write('tripId: $tripId, ')
+          ..write('type: $type, ')
+          ..write('note: $note, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('metaVersion: $metaVersion, ')
+          ..write('syncedMetaVersion: $syncedMetaVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    tripId,
+    type,
+    note,
+    lat,
+    lng,
+    occurredAtMs,
+    metaVersion,
+    syncedMetaVersion,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IncidentRow &&
+          other.id == this.id &&
+          other.tripId == this.tripId &&
+          other.type == this.type &&
+          other.note == this.note &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.occurredAtMs == this.occurredAtMs &&
+          other.metaVersion == this.metaVersion &&
+          other.syncedMetaVersion == this.syncedMetaVersion);
+}
+
+class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
+  final Value<String> id;
+  final Value<String?> tripId;
+  final Value<String> type;
+  final Value<String> note;
+  final Value<double?> lat;
+  final Value<double?> lng;
+  final Value<int> occurredAtMs;
+  final Value<int> metaVersion;
+  final Value<int> syncedMetaVersion;
+  final Value<int> rowid;
+  const IncidentsCompanion({
+    this.id = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.note = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.occurredAtMs = const Value.absent(),
+    this.metaVersion = const Value.absent(),
+    this.syncedMetaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IncidentsCompanion.insert({
+    required String id,
+    this.tripId = const Value.absent(),
+    required String type,
+    this.note = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    required int occurredAtMs,
+    this.metaVersion = const Value.absent(),
+    this.syncedMetaVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       occurredAtMs = Value(occurredAtMs);
+  static Insertable<IncidentRow> custom({
+    Expression<String>? id,
+    Expression<String>? tripId,
+    Expression<String>? type,
+    Expression<String>? note,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<int>? occurredAtMs,
+    Expression<int>? metaVersion,
+    Expression<int>? syncedMetaVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tripId != null) 'trip_id': tripId,
+      if (type != null) 'type': type,
+      if (note != null) 'note': note,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (occurredAtMs != null) 'occurred_at_ms': occurredAtMs,
+      if (metaVersion != null) 'meta_version': metaVersion,
+      if (syncedMetaVersion != null) 'synced_meta_version': syncedMetaVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IncidentsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? tripId,
+    Value<String>? type,
+    Value<String>? note,
+    Value<double?>? lat,
+    Value<double?>? lng,
+    Value<int>? occurredAtMs,
+    Value<int>? metaVersion,
+    Value<int>? syncedMetaVersion,
+    Value<int>? rowid,
+  }) {
+    return IncidentsCompanion(
+      id: id ?? this.id,
+      tripId: tripId ?? this.tripId,
+      type: type ?? this.type,
+      note: note ?? this.note,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+      metaVersion: metaVersion ?? this.metaVersion,
+      syncedMetaVersion: syncedMetaVersion ?? this.syncedMetaVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tripId.present) {
+      map['trip_id'] = Variable<String>(tripId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (occurredAtMs.present) {
+      map['occurred_at_ms'] = Variable<int>(occurredAtMs.value);
+    }
+    if (metaVersion.present) {
+      map['meta_version'] = Variable<int>(metaVersion.value);
+    }
+    if (syncedMetaVersion.present) {
+      map['synced_meta_version'] = Variable<int>(syncedMetaVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncidentsCompanion(')
+          ..write('id: $id, ')
+          ..write('tripId: $tripId, ')
+          ..write('type: $type, ')
+          ..write('note: $note, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('metaVersion: $metaVersion, ')
+          ..write('syncedMetaVersion: $syncedMetaVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EvidenceItemsTable extends EvidenceItems
+    with TableInfo<$EvidenceItemsTable, EvidenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EvidenceItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _incidentIdMeta = const VerificationMeta(
+    'incidentId',
+  );
+  @override
+  late final GeneratedColumn<String> incidentId = GeneratedColumn<String>(
+    'incident_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeMeta = const VerificationMeta('mime');
+  @override
+  late final GeneratedColumn<String> mime = GeneratedColumn<String>(
+    'mime',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _uploadIdMeta = const VerificationMeta(
+    'uploadId',
+  );
+  @override
+  late final GeneratedColumn<String> uploadId = GeneratedColumn<String>(
+    'upload_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadedBytesMeta = const VerificationMeta(
+    'uploadedBytes',
+  );
+  @override
+  late final GeneratedColumn<int> uploadedBytes = GeneratedColumn<int>(
+    'uploaded_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _chunkSizeMeta = const VerificationMeta(
+    'chunkSize',
+  );
+  @override
+  late final GeneratedColumn<int> chunkSize = GeneratedColumn<int>(
+    'chunk_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1 << 20),
+  );
+  static const VerificationMeta _createdAtMsMeta = const VerificationMeta(
+    'createdAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtMs = GeneratedColumn<int>(
+    'created_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    incidentId,
+    path,
+    fileName,
+    mime,
+    sizeBytes,
+    sha256,
+    state,
+    uploadId,
+    uploadedBytes,
+    chunkSize,
+    createdAtMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'evidence';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EvidenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('incident_id')) {
+      context.handle(
+        _incidentIdMeta,
+        incidentId.isAcceptableOrUnknown(data['incident_id']!, _incidentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_incidentIdMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('mime')) {
+      context.handle(
+        _mimeMeta,
+        mime.isAcceptableOrUnknown(data['mime']!, _mimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mimeMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('upload_id')) {
+      context.handle(
+        _uploadIdMeta,
+        uploadId.isAcceptableOrUnknown(data['upload_id']!, _uploadIdMeta),
+      );
+    }
+    if (data.containsKey('uploaded_bytes')) {
+      context.handle(
+        _uploadedBytesMeta,
+        uploadedBytes.isAcceptableOrUnknown(
+          data['uploaded_bytes']!,
+          _uploadedBytesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('chunk_size')) {
+      context.handle(
+        _chunkSizeMeta,
+        chunkSize.isAcceptableOrUnknown(data['chunk_size']!, _chunkSizeMeta),
+      );
+    }
+    if (data.containsKey('created_at_ms')) {
+      context.handle(
+        _createdAtMsMeta,
+        createdAtMs.isAcceptableOrUnknown(
+          data['created_at_ms']!,
+          _createdAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  EvidenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EvidenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      incidentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}incident_id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      )!,
+      mime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      ),
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      uploadId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_id'],
+      ),
+      uploadedBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uploaded_bytes'],
+      )!,
+      chunkSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chunk_size'],
+      )!,
+      createdAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $EvidenceItemsTable createAlias(String alias) {
+    return $EvidenceItemsTable(attachedDatabase, alias);
+  }
+}
+
+class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
+  final String id;
+  final String incidentId;
+
+  /// Đường dẫn file đã copy vào thư mục app.
+  final String path;
+  final String fileName;
+  final String mime;
+  final int sizeBytes;
+
+  /// `null` = chưa tính xong (app chết giữa lúc hash → bước gửi tính lại).
+  final String? sha256;
+
+  /// `hashing` / `hashed` / `uploading` / `verified` / `mismatch` / `missingFile`.
+  final String state;
+  final String? uploadId;
+  final int uploadedBytes;
+  final int chunkSize;
+  final int createdAtMs;
+  const EvidenceRow({
+    required this.id,
+    required this.incidentId,
+    required this.path,
+    required this.fileName,
+    required this.mime,
+    required this.sizeBytes,
+    this.sha256,
+    required this.state,
+    this.uploadId,
+    required this.uploadedBytes,
+    required this.chunkSize,
+    required this.createdAtMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['incident_id'] = Variable<String>(incidentId);
+    map['path'] = Variable<String>(path);
+    map['file_name'] = Variable<String>(fileName);
+    map['mime'] = Variable<String>(mime);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    if (!nullToAbsent || sha256 != null) {
+      map['sha256'] = Variable<String>(sha256);
+    }
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || uploadId != null) {
+      map['upload_id'] = Variable<String>(uploadId);
+    }
+    map['uploaded_bytes'] = Variable<int>(uploadedBytes);
+    map['chunk_size'] = Variable<int>(chunkSize);
+    map['created_at_ms'] = Variable<int>(createdAtMs);
+    return map;
+  }
+
+  EvidenceItemsCompanion toCompanion(bool nullToAbsent) {
+    return EvidenceItemsCompanion(
+      id: Value(id),
+      incidentId: Value(incidentId),
+      path: Value(path),
+      fileName: Value(fileName),
+      mime: Value(mime),
+      sizeBytes: Value(sizeBytes),
+      sha256: sha256 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sha256),
+      state: Value(state),
+      uploadId: uploadId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadId),
+      uploadedBytes: Value(uploadedBytes),
+      chunkSize: Value(chunkSize),
+      createdAtMs: Value(createdAtMs),
+    );
+  }
+
+  factory EvidenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EvidenceRow(
+      id: serializer.fromJson<String>(json['id']),
+      incidentId: serializer.fromJson<String>(json['incidentId']),
+      path: serializer.fromJson<String>(json['path']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      mime: serializer.fromJson<String>(json['mime']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      sha256: serializer.fromJson<String?>(json['sha256']),
+      state: serializer.fromJson<String>(json['state']),
+      uploadId: serializer.fromJson<String?>(json['uploadId']),
+      uploadedBytes: serializer.fromJson<int>(json['uploadedBytes']),
+      chunkSize: serializer.fromJson<int>(json['chunkSize']),
+      createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'incidentId': serializer.toJson<String>(incidentId),
+      'path': serializer.toJson<String>(path),
+      'fileName': serializer.toJson<String>(fileName),
+      'mime': serializer.toJson<String>(mime),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'sha256': serializer.toJson<String?>(sha256),
+      'state': serializer.toJson<String>(state),
+      'uploadId': serializer.toJson<String?>(uploadId),
+      'uploadedBytes': serializer.toJson<int>(uploadedBytes),
+      'chunkSize': serializer.toJson<int>(chunkSize),
+      'createdAtMs': serializer.toJson<int>(createdAtMs),
+    };
+  }
+
+  EvidenceRow copyWith({
+    String? id,
+    String? incidentId,
+    String? path,
+    String? fileName,
+    String? mime,
+    int? sizeBytes,
+    Value<String?> sha256 = const Value.absent(),
+    String? state,
+    Value<String?> uploadId = const Value.absent(),
+    int? uploadedBytes,
+    int? chunkSize,
+    int? createdAtMs,
+  }) => EvidenceRow(
+    id: id ?? this.id,
+    incidentId: incidentId ?? this.incidentId,
+    path: path ?? this.path,
+    fileName: fileName ?? this.fileName,
+    mime: mime ?? this.mime,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    sha256: sha256.present ? sha256.value : this.sha256,
+    state: state ?? this.state,
+    uploadId: uploadId.present ? uploadId.value : this.uploadId,
+    uploadedBytes: uploadedBytes ?? this.uploadedBytes,
+    chunkSize: chunkSize ?? this.chunkSize,
+    createdAtMs: createdAtMs ?? this.createdAtMs,
+  );
+  EvidenceRow copyWithCompanion(EvidenceItemsCompanion data) {
+    return EvidenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      incidentId: data.incidentId.present
+          ? data.incidentId.value
+          : this.incidentId,
+      path: data.path.present ? data.path.value : this.path,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      mime: data.mime.present ? data.mime.value : this.mime,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      state: data.state.present ? data.state.value : this.state,
+      uploadId: data.uploadId.present ? data.uploadId.value : this.uploadId,
+      uploadedBytes: data.uploadedBytes.present
+          ? data.uploadedBytes.value
+          : this.uploadedBytes,
+      chunkSize: data.chunkSize.present ? data.chunkSize.value : this.chunkSize,
+      createdAtMs: data.createdAtMs.present
+          ? data.createdAtMs.value
+          : this.createdAtMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EvidenceRow(')
+          ..write('id: $id, ')
+          ..write('incidentId: $incidentId, ')
+          ..write('path: $path, ')
+          ..write('fileName: $fileName, ')
+          ..write('mime: $mime, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('state: $state, ')
+          ..write('uploadId: $uploadId, ')
+          ..write('uploadedBytes: $uploadedBytes, ')
+          ..write('chunkSize: $chunkSize, ')
+          ..write('createdAtMs: $createdAtMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    incidentId,
+    path,
+    fileName,
+    mime,
+    sizeBytes,
+    sha256,
+    state,
+    uploadId,
+    uploadedBytes,
+    chunkSize,
+    createdAtMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EvidenceRow &&
+          other.id == this.id &&
+          other.incidentId == this.incidentId &&
+          other.path == this.path &&
+          other.fileName == this.fileName &&
+          other.mime == this.mime &&
+          other.sizeBytes == this.sizeBytes &&
+          other.sha256 == this.sha256 &&
+          other.state == this.state &&
+          other.uploadId == this.uploadId &&
+          other.uploadedBytes == this.uploadedBytes &&
+          other.chunkSize == this.chunkSize &&
+          other.createdAtMs == this.createdAtMs);
+}
+
+class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
+  final Value<String> id;
+  final Value<String> incidentId;
+  final Value<String> path;
+  final Value<String> fileName;
+  final Value<String> mime;
+  final Value<int> sizeBytes;
+  final Value<String?> sha256;
+  final Value<String> state;
+  final Value<String?> uploadId;
+  final Value<int> uploadedBytes;
+  final Value<int> chunkSize;
+  final Value<int> createdAtMs;
+  final Value<int> rowid;
+  const EvidenceItemsCompanion({
+    this.id = const Value.absent(),
+    this.incidentId = const Value.absent(),
+    this.path = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.mime = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.state = const Value.absent(),
+    this.uploadId = const Value.absent(),
+    this.uploadedBytes = const Value.absent(),
+    this.chunkSize = const Value.absent(),
+    this.createdAtMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EvidenceItemsCompanion.insert({
+    required String id,
+    required String incidentId,
+    required String path,
+    required String fileName,
+    required String mime,
+    required int sizeBytes,
+    this.sha256 = const Value.absent(),
+    required String state,
+    this.uploadId = const Value.absent(),
+    this.uploadedBytes = const Value.absent(),
+    this.chunkSize = const Value.absent(),
+    required int createdAtMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       incidentId = Value(incidentId),
+       path = Value(path),
+       fileName = Value(fileName),
+       mime = Value(mime),
+       sizeBytes = Value(sizeBytes),
+       state = Value(state),
+       createdAtMs = Value(createdAtMs);
+  static Insertable<EvidenceRow> custom({
+    Expression<String>? id,
+    Expression<String>? incidentId,
+    Expression<String>? path,
+    Expression<String>? fileName,
+    Expression<String>? mime,
+    Expression<int>? sizeBytes,
+    Expression<String>? sha256,
+    Expression<String>? state,
+    Expression<String>? uploadId,
+    Expression<int>? uploadedBytes,
+    Expression<int>? chunkSize,
+    Expression<int>? createdAtMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (incidentId != null) 'incident_id': incidentId,
+      if (path != null) 'path': path,
+      if (fileName != null) 'file_name': fileName,
+      if (mime != null) 'mime': mime,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (sha256 != null) 'sha256': sha256,
+      if (state != null) 'state': state,
+      if (uploadId != null) 'upload_id': uploadId,
+      if (uploadedBytes != null) 'uploaded_bytes': uploadedBytes,
+      if (chunkSize != null) 'chunk_size': chunkSize,
+      if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EvidenceItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? incidentId,
+    Value<String>? path,
+    Value<String>? fileName,
+    Value<String>? mime,
+    Value<int>? sizeBytes,
+    Value<String?>? sha256,
+    Value<String>? state,
+    Value<String?>? uploadId,
+    Value<int>? uploadedBytes,
+    Value<int>? chunkSize,
+    Value<int>? createdAtMs,
+    Value<int>? rowid,
+  }) {
+    return EvidenceItemsCompanion(
+      id: id ?? this.id,
+      incidentId: incidentId ?? this.incidentId,
+      path: path ?? this.path,
+      fileName: fileName ?? this.fileName,
+      mime: mime ?? this.mime,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      sha256: sha256 ?? this.sha256,
+      state: state ?? this.state,
+      uploadId: uploadId ?? this.uploadId,
+      uploadedBytes: uploadedBytes ?? this.uploadedBytes,
+      chunkSize: chunkSize ?? this.chunkSize,
+      createdAtMs: createdAtMs ?? this.createdAtMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (incidentId.present) {
+      map['incident_id'] = Variable<String>(incidentId.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (mime.present) {
+      map['mime'] = Variable<String>(mime.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (uploadId.present) {
+      map['upload_id'] = Variable<String>(uploadId.value);
+    }
+    if (uploadedBytes.present) {
+      map['uploaded_bytes'] = Variable<int>(uploadedBytes.value);
+    }
+    if (chunkSize.present) {
+      map['chunk_size'] = Variable<int>(chunkSize.value);
+    }
+    if (createdAtMs.present) {
+      map['created_at_ms'] = Variable<int>(createdAtMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EvidenceItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('incidentId: $incidentId, ')
+          ..write('path: $path, ')
+          ..write('fileName: $fileName, ')
+          ..write('mime: $mime, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('state: $state, ')
+          ..write('uploadId: $uploadId, ')
+          ..write('uploadedBytes: $uploadedBytes, ')
+          ..write('chunkSize: $chunkSize, ')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $TripRecordsTable tripRecords = $TripRecordsTable(this);
   late final $TripPointsTable tripPoints = $TripPointsTable(this);
   late final $SyncJobsTable syncJobs = $SyncJobsTable(this);
+  late final $IncidentsTable incidents = $IncidentsTable(this);
+  late final $EvidenceItemsTable evidenceItems = $EvidenceItemsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1597,6 +2871,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tripRecords,
     tripPoints,
     syncJobs,
+    incidents,
+    evidenceItems,
   ];
 }
 
@@ -2401,6 +3677,643 @@ typedef $$SyncJobsTableProcessedTableManager =
       SyncJobRow,
       PrefetchHooks Function()
     >;
+typedef $$IncidentsTableCreateCompanionBuilder = IncidentsCompanion Function({
+  required String id,
+  Value<String?> tripId,
+  required String type,
+  Value<String> note,
+  Value<double?> lat,
+  Value<double?> lng,
+  required int occurredAtMs,
+  Value<int> metaVersion,
+  Value<int> syncedMetaVersion,
+  Value<int> rowid,
+});
+typedef $$IncidentsTableUpdateCompanionBuilder = IncidentsCompanion Function({
+  Value<String> id,
+  Value<String?> tripId,
+  Value<String> type,
+  Value<String> note,
+  Value<double?> lat,
+  Value<double?> lng,
+  Value<int> occurredAtMs,
+  Value<int> metaVersion,
+  Value<int> syncedMetaVersion,
+  Value<int> rowid,
+});
+
+class $$IncidentsTableFilterComposer
+    extends Composer<_$AppDatabase, $IncidentsTable> {
+  $$IncidentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tripId => $composableBuilder(
+    column: $table.tripId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get metaVersion => $composableBuilder(
+    column: $table.metaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedMetaVersion => $composableBuilder(
+    column: $table.syncedMetaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$IncidentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $IncidentsTable> {
+  $$IncidentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tripId => $composableBuilder(
+    column: $table.tripId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get metaVersion => $composableBuilder(
+    column: $table.metaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedMetaVersion => $composableBuilder(
+    column: $table.syncedMetaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$IncidentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $IncidentsTable> {
+  $$IncidentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get metaVersion => $composableBuilder(
+    column: $table.metaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncedMetaVersion => $composableBuilder(
+    column: $table.syncedMetaVersion,
+    builder: (column) => column,
+  );
+}
+
+class $$IncidentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $IncidentsTable,
+          IncidentRow,
+          $$IncidentsTableFilterComposer,
+          $$IncidentsTableOrderingComposer,
+          $$IncidentsTableAnnotationComposer,
+          $$IncidentsTableCreateCompanionBuilder,
+          $$IncidentsTableUpdateCompanionBuilder,
+          (
+            IncidentRow,
+            BaseReferences<_$AppDatabase, $IncidentsTable, IncidentRow>,
+          ),
+          IncidentRow,
+          PrefetchHooks Function()
+        > {
+  $$IncidentsTableTableManager(_$AppDatabase db, $IncidentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IncidentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IncidentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IncidentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> tripId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lng = const Value.absent(),
+                Value<int> occurredAtMs = const Value.absent(),
+                Value<int> metaVersion = const Value.absent(),
+                Value<int> syncedMetaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IncidentsCompanion(
+                id: id,
+                tripId: tripId,
+                type: type,
+                note: note,
+                lat: lat,
+                lng: lng,
+                occurredAtMs: occurredAtMs,
+                metaVersion: metaVersion,
+                syncedMetaVersion: syncedMetaVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> tripId = const Value.absent(),
+                required String type,
+                Value<String> note = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lng = const Value.absent(),
+                required int occurredAtMs,
+                Value<int> metaVersion = const Value.absent(),
+                Value<int> syncedMetaVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IncidentsCompanion.insert(
+                id: id,
+                tripId: tripId,
+                type: type,
+                note: note,
+                lat: lat,
+                lng: lng,
+                occurredAtMs: occurredAtMs,
+                metaVersion: metaVersion,
+                syncedMetaVersion: syncedMetaVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IncidentsTable, IncidentRow>(table),
+                  BaseReferences<_$AppDatabase, $IncidentsTable, IncidentRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$IncidentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $IncidentsTable,
+      IncidentRow,
+      $$IncidentsTableFilterComposer,
+      $$IncidentsTableOrderingComposer,
+      $$IncidentsTableAnnotationComposer,
+      $$IncidentsTableCreateCompanionBuilder,
+      $$IncidentsTableUpdateCompanionBuilder,
+      (
+        IncidentRow,
+        BaseReferences<_$AppDatabase, $IncidentsTable, IncidentRow>,
+      ),
+      IncidentRow,
+      PrefetchHooks Function()
+    >;
+typedef $$EvidenceItemsTableCreateCompanionBuilder =
+    EvidenceItemsCompanion Function({
+      required String id,
+      required String incidentId,
+      required String path,
+      required String fileName,
+      required String mime,
+      required int sizeBytes,
+      Value<String?> sha256,
+      required String state,
+      Value<String?> uploadId,
+      Value<int> uploadedBytes,
+      Value<int> chunkSize,
+      required int createdAtMs,
+      Value<int> rowid,
+    });
+typedef $$EvidenceItemsTableUpdateCompanionBuilder =
+    EvidenceItemsCompanion Function({
+      Value<String> id,
+      Value<String> incidentId,
+      Value<String> path,
+      Value<String> fileName,
+      Value<String> mime,
+      Value<int> sizeBytes,
+      Value<String?> sha256,
+      Value<String> state,
+      Value<String?> uploadId,
+      Value<int> uploadedBytes,
+      Value<int> chunkSize,
+      Value<int> createdAtMs,
+      Value<int> rowid,
+    });
+
+class $$EvidenceItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $EvidenceItemsTable> {
+  $$EvidenceItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mime => $composableBuilder(
+    column: $table.mime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uploadId => $composableBuilder(
+    column: $table.uploadId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uploadedBytes => $composableBuilder(
+    column: $table.uploadedBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chunkSize => $composableBuilder(
+    column: $table.chunkSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EvidenceItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $EvidenceItemsTable> {
+  $$EvidenceItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mime => $composableBuilder(
+    column: $table.mime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uploadId => $composableBuilder(
+    column: $table.uploadId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uploadedBytes => $composableBuilder(
+    column: $table.uploadedBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chunkSize => $composableBuilder(
+    column: $table.chunkSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EvidenceItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EvidenceItemsTable> {
+  $$EvidenceItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<String> get mime =>
+      $composableBuilder(column: $table.mime, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get uploadId =>
+      $composableBuilder(column: $table.uploadId, builder: (column) => column);
+
+  GeneratedColumn<int> get uploadedBytes => $composableBuilder(
+    column: $table.uploadedBytes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get chunkSize =>
+      $composableBuilder(column: $table.chunkSize, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtMs => $composableBuilder(
+    column: $table.createdAtMs,
+    builder: (column) => column,
+  );
+}
+
+class $$EvidenceItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EvidenceItemsTable,
+          EvidenceRow,
+          $$EvidenceItemsTableFilterComposer,
+          $$EvidenceItemsTableOrderingComposer,
+          $$EvidenceItemsTableAnnotationComposer,
+          $$EvidenceItemsTableCreateCompanionBuilder,
+          $$EvidenceItemsTableUpdateCompanionBuilder,
+          (
+            EvidenceRow,
+            BaseReferences<_$AppDatabase, $EvidenceItemsTable, EvidenceRow>,
+          ),
+          EvidenceRow,
+          PrefetchHooks Function()
+        > {
+  $$EvidenceItemsTableTableManager(_$AppDatabase db, $EvidenceItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EvidenceItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EvidenceItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EvidenceItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> incidentId = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> fileName = const Value.absent(),
+                Value<String> mime = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String?> sha256 = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String?> uploadId = const Value.absent(),
+                Value<int> uploadedBytes = const Value.absent(),
+                Value<int> chunkSize = const Value.absent(),
+                Value<int> createdAtMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EvidenceItemsCompanion(
+                id: id,
+                incidentId: incidentId,
+                path: path,
+                fileName: fileName,
+                mime: mime,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                state: state,
+                uploadId: uploadId,
+                uploadedBytes: uploadedBytes,
+                chunkSize: chunkSize,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String incidentId,
+                required String path,
+                required String fileName,
+                required String mime,
+                required int sizeBytes,
+                Value<String?> sha256 = const Value.absent(),
+                required String state,
+                Value<String?> uploadId = const Value.absent(),
+                Value<int> uploadedBytes = const Value.absent(),
+                Value<int> chunkSize = const Value.absent(),
+                required int createdAtMs,
+                Value<int> rowid = const Value.absent(),
+              }) => EvidenceItemsCompanion.insert(
+                id: id,
+                incidentId: incidentId,
+                path: path,
+                fileName: fileName,
+                mime: mime,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                state: state,
+                uploadId: uploadId,
+                uploadedBytes: uploadedBytes,
+                chunkSize: chunkSize,
+                createdAtMs: createdAtMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EvidenceItemsTable, EvidenceRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $EvidenceItemsTable,
+                    EvidenceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EvidenceItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EvidenceItemsTable,
+      EvidenceRow,
+      $$EvidenceItemsTableFilterComposer,
+      $$EvidenceItemsTableOrderingComposer,
+      $$EvidenceItemsTableAnnotationComposer,
+      $$EvidenceItemsTableCreateCompanionBuilder,
+      $$EvidenceItemsTableUpdateCompanionBuilder,
+      (
+        EvidenceRow,
+        BaseReferences<_$AppDatabase, $EvidenceItemsTable, EvidenceRow>,
+      ),
+      EvidenceRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2411,4 +4324,8 @@ class $AppDatabaseManager {
       $$TripPointsTableTableManager(_db, _db.tripPoints);
   $$SyncJobsTableTableManager get syncJobs =>
       $$SyncJobsTableTableManager(_db, _db.syncJobs);
+  $$IncidentsTableTableManager get incidents =>
+      $$IncidentsTableTableManager(_db, _db.incidents);
+  $$EvidenceItemsTableTableManager get evidenceItems =>
+      $$EvidenceItemsTableTableManager(_db, _db.evidenceItems);
 }

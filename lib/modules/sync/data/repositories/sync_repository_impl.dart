@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart';
 import 'package:fleet_companion/core/result/result.dart';
+import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/modules/sync/domain/entities/sync_status.dart';
 import 'package:fleet_companion/modules/sync/domain/repositories/sync_repository.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
@@ -21,18 +22,24 @@ import 'package:injectable/injectable.dart';
 /// - Mạng có lại → bỏ thời gian chờ, chạy ngay.
 ///
 /// Gửi lại an toàn vì mọi bước đều idempotent ở phía nguồn dữ liệu.
+///
+/// Nhiều nguồn ([_sources]), gửi theo thứ tự chuyến → sự cố → bằng chứng.
+/// Bằng chứng chỉ được [evidenceStepsPerPass] bước mỗi lượt rồi nhường: video
+/// 500 MB không giữ lượt cả chục phút trong khi điểm GPS mới phải chờ.
 @LazySingleton(as: SyncRepository)
 class SyncRepositoryImpl implements SyncRepository {
   SyncRepositoryImpl(
     AppDatabase db,
     TripSyncRepository trips,
+    EvidenceSyncRepository evidence,
     Connectivity connectivity,
-  ) : this.withOptions(db, trips, connectivity.onConnectivityChanged);
+  ) : this.withOptions(db, trips, evidence, connectivity.onConnectivityChanged);
 
   @visibleForTesting
   SyncRepositoryImpl.withOptions(
     this._db,
     this._trips,
+    this._evidence,
     this._connectivity, {
     DateTime Function()? now,
     Random? random,
@@ -41,11 +48,37 @@ class SyncRepositoryImpl implements SyncRepository {
 
   final AppDatabase _db;
   final TripSyncRepository _trips;
+  final EvidenceSyncRepository _evidence;
   final Stream<List<ConnectivityResult>> _connectivity;
   final DateTime Function() _now;
   final Random _random;
 
   static const maxBackoff = Duration(minutes: 5);
+
+  /// Số bước (≈ chunk 1 MB) một file bằng chứng được gửi trong một lượt.
+  static const evidenceStepsPerPass = 8;
+
+  /// Một loại dữ liệu cần gửi. Khoá `sync_jobs` = `<prefix>:<id>`.
+  late final List<_Source> _sources = [
+    (
+      prefix: 'trip',
+      pending: _trips.pendingUploads,
+      step: _trips.uploadStep,
+      maxSteps: null,
+    ),
+    (
+      prefix: 'incident',
+      pending: _evidence.pendingIncidents,
+      step: _evidence.uploadIncident,
+      maxSteps: null,
+    ),
+    (
+      prefix: 'evidence',
+      pending: _evidence.pendingEvidence,
+      step: _evidence.uploadStep,
+      maxSteps: evidenceStepsPerPass,
+    ),
+  ];
 
   final _statusController = StreamController<SyncStatus>.broadcast();
   SyncStatus _status = const SyncStatus();
@@ -78,7 +111,8 @@ class SyncRepositoryImpl implements SyncRepository {
           }
         }),
       )
-      ..add(_trips.changes.listen((_) => unawaited(syncNow())));
+      ..add(_trips.changes.listen((_) => unawaited(syncNow())))
+      ..add(_evidence.changes.listen((_) => unawaited(syncNow())));
     unawaited(syncNow());
   }
 
@@ -164,37 +198,47 @@ class SyncRepositoryImpl implements SyncRepository {
     if (global != null && global.nextAttemptAtMs > now) {
       return _lastGlobalFailure; // đang chờ mạng / đăng nhập: không gọi gì
     }
-    final pending = await _trips.pendingUploads();
-    if (pending case Err(:final failure)) return failure;
     Failure? lastFailure;
-    for (final id in pending.valueOrNull!) {
-      final key = 'trip:$id';
-      final job = await _job(key);
-      if (job != null && (job.failed || job.nextAttemptAtMs > now)) continue;
-      final (failure, progressed) = await _drain(key, job, global, () {
-        return _trips.uploadStep(id);
-      });
-      if (progressed) global = null; // _drain đã xoá sổ chung
-      if (failure != null && isGlobalFailure(failure)) {
-        _lastGlobalFailure = failure;
-        return failure;
+    for (final source in _sources) {
+      final pending = await source.pending();
+      if (pending case Err(:final failure)) return failure;
+      for (final id in pending.valueOrNull!) {
+        final key = '${source.prefix}:$id';
+        final job = await _job(key);
+        if (job != null && (job.failed || job.nextAttemptAtMs > now)) continue;
+        final (failure, progressed) = await _drain(
+          key,
+          job,
+          global,
+          () => source.step(id),
+          maxSteps: source.maxSteps,
+        );
+        if (progressed) global = null; // _drain đã xoá sổ chung
+        if (failure != null && isGlobalFailure(failure)) {
+          _lastGlobalFailure = failure;
+          return failure;
+        }
+        lastFailure = failure ?? lastFailure;
       }
-      lastFailure = failure ?? lastFailure;
     }
     return lastFailure;
   }
 
-  /// Gửi từng bước tới khi hết việc hoặc gặp lỗi. Trả (lỗi, đã có bước thành công).
-  /// Bước thành công → xoá sổ của mục và sổ chung (mạng đã ổn).
+  /// Gửi từng bước tới khi hết việc, gặp lỗi, hoặc đủ [maxSteps] (còn việc →
+  /// `_again`: lượt sau làm tiếp, sau khi các nguồn trước đã được gửi).
+  /// Trả (lỗi, đã có bước thành công). Bước thành công → xoá sổ của mục và sổ
+  /// chung (mạng đã ổn).
   Future<(Failure?, bool)> _drain(
     String key,
     SyncJobRow? job,
     SyncJobRow? global,
-    Future<Result<bool>> Function() step,
-  ) async {
+    Future<Result<bool>> Function() step, {
+    int? maxSteps,
+  }) async {
     var current = job;
     var globalRow = global;
     var progressed = false;
+    var steps = 0;
     _emit(_status.copyWith(running: true));
     while (true) {
       switch (await step()) {
@@ -210,6 +254,10 @@ class SyncRepositoryImpl implements SyncRepository {
             _lastGlobalFailure = null;
           }
           if (!more) return (null, progressed);
+          if (maxSteps != null && ++steps >= maxSteps) {
+            _again = true;
+            return (null, progressed);
+          }
         case Err(:final failure):
           if (isGlobalFailure(failure)) {
             await _recordFailure(globalKey, globalRow, failure);
@@ -259,20 +307,23 @@ class SyncRepositoryImpl implements SyncRepository {
   )..where((j) => j.key.equals(key))).getSingleOrNull();
 
   Future<SyncStatus> _summary() async {
-    final pending = (await _trips.pendingUploads()).valueOrNull ?? const [];
-    final keys = {for (final id in pending) 'trip:$id'};
+    final keys = {
+      for (final source in _sources)
+        for (final id in (await source.pending()).valueOrNull ?? const [])
+          '${source.prefix}:$id',
+    };
     final jobs = await _db.select(_db.syncJobs).get();
     // Mục đã xong thì bỏ sổ thử lại cũ (giữ sổ chung nếu còn mục chờ).
     final stale = [
       for (final j in jobs)
-        if (!keys.contains(j.key) && (j.key != globalKey || pending.isEmpty))
+        if (!keys.contains(j.key) && (j.key != globalKey || keys.isEmpty))
           j.key,
     ];
     if (stale.isNotEmpty) {
       await (_db.delete(_db.syncJobs)..where((j) => j.key.isIn(stale))).go();
     }
     return _status.copyWith(
-      pending: pending.length,
+      pending: keys.length,
       failed: jobs.where((j) => j.failed && keys.contains(j.key)).length,
     );
   }
@@ -313,3 +364,11 @@ class SyncRepositoryImpl implements SyncRepository {
     await _statusController.close();
   }
 }
+
+/// Một nguồn dữ liệu cần gửi. `maxSteps` `null` = gửi tới hết.
+typedef _Source = ({
+  String prefix,
+  Future<Result<List<String>>> Function() pending,
+  Future<Result<bool>> Function(String id) step,
+  int? maxSteps,
+});

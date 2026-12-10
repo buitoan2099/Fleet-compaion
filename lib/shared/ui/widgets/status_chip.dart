@@ -14,6 +14,7 @@ class StatusChip extends StatelessWidget {
     this.icon,
     this.showDot = false,
     this.pulse = false,
+    this.dense = false,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class StatusChip extends StatelessWidget {
   final String? icon;
   final bool showDot;
   final bool pulse;
+
+  /// Bản nhỏ (padding 4 × 8) – trong hàng của tile (`UploadStateChip`).
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,9 @@ class StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        padding: dense
+            ? const EdgeInsets.symmetric(vertical: 4, horizontal: 8)
+            : const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,

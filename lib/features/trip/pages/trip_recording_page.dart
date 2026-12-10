@@ -121,7 +121,10 @@ class _TripRecordingPageState extends State<TripRecordingPage> {
                 ),
               ),
             ),
-            TripSheet(onEnd: () => unawaited(TripActions.confirmEnd(context))),
+            TripSheet(
+              onEnd: () => unawaited(TripActions.confirmEnd(context)),
+              onReport: () => unawaited(TripActions.reportIncident(context)),
+            ),
           ],
         ),
       ),

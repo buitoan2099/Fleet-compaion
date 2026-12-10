@@ -10,14 +10,15 @@ import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Tấm cố định đáy màn đang ghi: 3 chỉ số + nút Kết thúc; gián đoạn →
-/// "Kết thúc" / "Ghi tiếp".
-///
-/// "Báo sự cố" (spec) chưa có – chờ màn 12.
+/// Tấm cố định đáy màn đang ghi: 3 chỉ số + "Báo sự cố" · "Kết thúc";
+/// gián đoạn → "Kết thúc" / "Ghi tiếp".
 class TripSheet extends StatelessWidget {
-  const TripSheet({required this.onEnd, super.key});
+  const TripSheet({required this.onEnd, required this.onReport, super.key});
 
   final VoidCallback onEnd;
+
+  /// Mở màn 12 (gắn chuyến + vị trí hiện tại); chuyến vẫn tiếp tục ghi.
+  final VoidCallback onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -74,18 +75,46 @@ class TripSheet extends StatelessWidget {
                 selector: (s) => s.status is TripInterrupted,
                 builder: (context, interrupted) => interrupted
                     ? const InterruptedTripButtons()
-                    : FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colors.error,
-                          foregroundColor: colors.onPrimary,
-                        ),
-                        onPressed: onEnd,
-                        icon: AppIcon(
-                          AppIcons.stop,
-                          size: 20,
-                          color: colors.onPrimary,
-                        ),
-                        label: Text(lang.endTrip),
+                    : Row(
+                        spacing: 10,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: OutlinedButton.icon(
+                              onPressed: onReport,
+                              icon: AppIcon(
+                                AppIcons.camera,
+                                size: 20,
+                                color: colors.text,
+                              ),
+                              label: Text(
+                                lang.incidentReport,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: colors.error,
+                                foregroundColor: colors.onPrimary,
+                              ),
+                              onPressed: onEnd,
+                              icon: AppIcon(
+                                AppIcons.stop,
+                                size: 20,
+                                color: colors.onPrimary,
+                              ),
+                              label: Text(
+                                lang.tripEndShort,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ],

@@ -1429,6 +1429,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop'**
   String get tripNotificationStop;
+
+  /// Button on the trip recording screen: open the incident report screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Report incident'**
+  String get incidentReport;
+
+  /// No description provided for @incidentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report incident'**
+  String get incidentTitle;
+
+  /// No description provided for @incidentNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get incidentNoteLabel;
+
+  /// No description provided for @incidentNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? (optional)'**
+  String get incidentNoteHint;
+
+  /// No description provided for @incidentTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get incidentTakePhoto;
+
+  /// No description provided for @incidentRecordVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record video'**
+  String get incidentRecordVideo;
+
+  /// No description provided for @incidentEvidenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence ({count})'**
+  String incidentEvidenceCount(int count);
+
+  /// No description provided for @incidentVerifiedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{verified}/{total} verified'**
+  String incidentVerifiedCount(int verified, int total);
+
+  /// No description provided for @incidentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos yet'**
+  String get incidentEmpty;
+
+  /// No description provided for @incidentNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get incidentNoLocation;
+
+  /// No description provided for @incidentTypeHarshBraking.
+  ///
+  /// In en, this message translates to:
+  /// **'Harsh braking'**
+  String get incidentTypeHarshBraking;
+
+  /// No description provided for @incidentTypeDtc.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine fault code'**
+  String get incidentTypeDtc;
+
+  /// No description provided for @incidentTypeGeofence.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the zone'**
+  String get incidentTypeGeofence;
+
+  /// No description provided for @incidentTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident'**
+  String get incidentTypeOther;
+
+  /// No description provided for @evidenceHashing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking'**
+  String get evidenceHashing;
+
+  /// No description provided for @evidenceHashingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'computing SHA-256'**
+  String get evidenceHashingDetail;
+
+  /// No description provided for @evidenceQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get evidenceQueued;
+
+  /// No description provided for @evidenceQueuedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'uploads when online'**
+  String get evidenceQueuedDetail;
+
+  /// No description provided for @evidenceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get evidenceVerified;
+
+  /// No description provided for @evidenceMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash mismatch'**
+  String get evidenceMismatch;
+
+  /// No description provided for @evidenceMismatchDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The server copy differs from the original – upload again'**
+  String get evidenceMismatchDetail;
+
+  /// No description provided for @evidenceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'File lost'**
+  String get evidenceMissing;
+
+  /// No description provided for @evidenceMissingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted from this device before the upload finished'**
+  String get evidenceMissingDetail;
+
+  /// No description provided for @evidenceUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get evidenceUploaded;
+
+  /// No description provided for @evidenceChunk.
+  ///
+  /// In en, this message translates to:
+  /// **'Chunk size'**
+  String get evidenceChunk;
+
+  /// Name of the hash algorithm; usually not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256'**
+  String get evidenceShaTitle;
+
+  /// No description provided for @evidenceShaPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not computed yet'**
+  String get evidenceShaPending;
+
+  /// No description provided for @evidenceShaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The server recomputes it after receiving every byte and compares → Verified'**
+  String get evidenceShaNote;
+
+  /// No description provided for @evidenceVerifiedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The server confirmed the SHA-256 matches'**
+  String get evidenceVerifiedNote;
+
+  /// No description provided for @evidenceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get evidenceCopied;
+
+  /// No description provided for @evidenceRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload again'**
+  String get evidenceRestart;
+
+  /// No description provided for @evidenceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get evidenceDelete;
+
+  /// No description provided for @evidenceDeleteFromDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from device'**
+  String get evidenceDeleteFromDevice;
+
+  /// No description provided for @evidenceDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this file?'**
+  String get evidenceDeleteConfirmTitle;
+
+  /// No description provided for @evidenceDeleteConfirmUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'The upload stops and the file is removed from this device.'**
+  String get evidenceDeleteConfirmUploading;
+
+  /// No description provided for @evidenceDeleteConfirmVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the copy on this device is removed. The server keeps its copy.'**
+  String get evidenceDeleteConfirmVerified;
+
+  /// No description provided for @uploadIndicatorActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {count} evidence files, {percent}%'**
+  String uploadIndicatorActive(int count, int percent);
+
+  /// No description provided for @uploadIndicatorErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} evidence files failed'**
+  String uploadIndicatorErrors(int count);
 }
 
 class _AppLocalizationsDelegate

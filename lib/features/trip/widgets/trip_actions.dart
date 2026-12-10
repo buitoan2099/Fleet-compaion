@@ -75,6 +75,21 @@ abstract final class TripActions {
     if (result case Err(:final failure)) _showError(context, failure);
   }
 
+  /// Màn 12 cho sự cố mới, gắn sẵn chuyến hiện tại + điểm GPS cuối.
+  static Future<void> reportIncident(BuildContext context) async {
+    final state = context.read<TripCubit>().state;
+    final last = state.points.lastOrNull;
+    final uri = Uri(
+      path: RoutePaths.incidentNew,
+      queryParameters: {
+        'tripId': ?state.status?.id,
+        if (last != null) 'lat': '${last.lat}',
+        if (last != null) 'lng': '${last.lng}',
+      },
+    );
+    await context.push(uri.toString());
+  }
+
   static Future<bool> _ensureLocation(
     BuildContext context,
     TripCubit cubit,

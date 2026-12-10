@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/native.dart';
 import 'package:fleet_companion/core/result/result.dart';
+import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/modules/sync/data/repositories/sync_repository_impl.dart';
 import 'package:fleet_companion/modules/sync/sync.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
@@ -12,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockTripSync extends Mock implements TripSyncRepository;
+
+class _MockEvidenceSync extends Mock implements EvidenceSyncRepository;
 
 /// jitter = 0.8 + 0.5 * 0.4 = 1.0 → backoff đúng 2^n giây.
 class _MidRandom implements Random {
@@ -28,6 +31,13 @@ class _MidRandom implements Random {
 void main() {
   late AppDatabase db;
   late _MockTripSync trips;
+  late _MockEvidenceSync evidence;
+
+  /// Số bước còn lại của mỗi file bằng chứng.
+  late Map<String, int> evidenceSteps;
+
+  /// Thứ tự gọi `uploadStep` của mọi nguồn: `trip:a`, `evidence:v`…
+  late List<String> calls;
   late StreamController<List<ConnectivityResult>> network;
   late StreamController<void> changes;
   late DateTime now;
@@ -40,6 +50,9 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     trips = _MockTripSync();
+    evidence = _MockEvidenceSync();
+    evidenceSteps = {};
+    calls = [];
     network = StreamController.broadcast();
     changes = StreamController.broadcast();
     now = DateTime.utc(2026, 12, 9, 8);
@@ -47,6 +60,21 @@ void main() {
     failWith = null;
 
     when(() => trips.changes).thenAnswer((_) => changes.stream);
+    when(() => evidence.changes).thenAnswer((_) => const Stream.empty());
+    when(() => evidence.pendingIncidents())
+        .thenAnswer((_) async => const Ok([]));
+    when(() => evidence.pendingEvidence()).thenAnswer(
+      (_) async => Ok([
+        for (final e in evidenceSteps.entries)
+          if (e.value > 0) e.key,
+      ]),
+    );
+    when(() => evidence.uploadStep(any())).thenAnswer((inv) async {
+      final id = inv.positionalArguments.first as String;
+      calls.add('evidence:$id');
+      evidenceSteps[id] = evidenceSteps[id]! - 1;
+      return Ok(evidenceSteps[id]! > 0);
+    });
     when(() => trips.pendingUploads()).thenAnswer(
       (_) async => Ok([
         for (final e in steps.entries)
@@ -57,6 +85,7 @@ void main() {
       final failure = failWith;
       if (failure != null) return Err(failure);
       final id = inv.positionalArguments.first as String;
+      calls.add('trip:$id');
       steps[id] = steps[id]! - 1;
       return Ok(steps[id]! > 0);
     });
@@ -64,6 +93,7 @@ void main() {
     sync = SyncRepositoryImpl.withOptions(
       db,
       trips,
+      evidence,
       network.stream,
       now: () => now,
       random: _MidRandom(),
@@ -302,6 +332,55 @@ void main() {
     await sync.syncNow();
 
     expect(steps['a'], 0);
+  });
+
+  group('nhiều nguồn', () {
+    test('bằng chứng gửi tối đa 8 bước rồi nhường chuyến đi', () async {
+      evidenceSteps = {'v': 20};
+      // Điểm GPS mới tới khi video đang tải dở (bước thứ 3).
+      when(() => evidence.uploadStep(any())).thenAnswer((inv) async {
+        final id = inv.positionalArguments.first as String;
+        calls.add('evidence:$id');
+        evidenceSteps[id] = evidenceSteps[id]! - 1;
+        if (evidenceSteps[id] == 17) steps = {'a': 1};
+        return Ok(evidenceSteps[id]! > 0);
+      });
+
+      await sync.syncNow();
+
+      final trip = calls.indexOf('trip:a');
+      final evidenceCalls = calls.where((c) => c == 'evidence:v').length;
+      expect(evidenceCalls, 20);
+      // 8 bước video → lượt mới bắt đầu từ chuyến → điểm GPS lên trước phần
+      // còn lại của video.
+      expect(trip, 8);
+      expect(await sync.watchStatus().first, SyncStatus(lastSyncedAt: now));
+    });
+
+    test(
+      'pending đếm cả file bằng chứng; lỗi riêng ghi khoá evidence:<id>',
+      () async {
+        evidenceSteps = {'v': 2};
+        when(() => evidence.uploadStep(any()))
+            .thenAnswer((_) async => const Err(ServerFailure(500)));
+
+        await sync.syncNow();
+
+        expect((await sync.watchStatus().first).pending, 1);
+        expect((await job('evidence:v'))?.attempts, 1);
+      },
+    );
+
+    test('mất mạng ở bước bằng chứng → dừng cả lượt, backoff chung', () async {
+      evidenceSteps = {'v': 2, 'w': 2};
+      when(() => evidence.uploadStep(any()))
+          .thenAnswer((_) async => const Err(NoInternetFailure()));
+
+      await sync.syncNow();
+
+      verify(() => evidence.uploadStep(any())).called(1);
+      expect(await job(SyncRepositoryImpl.globalKey), isNotNull);
+    });
   });
 
   test('backoff 2^n giây, tối đa 5 phút', () {

@@ -230,7 +230,7 @@ void main() {
   });
 
   group('TripRecordingPage', () {
-    testWidgets('đang ghi: chip đếm giờ, số liệu, nút End trip', (
+    testWidgets('đang ghi: chip đếm giờ, số liệu, Báo sự cố + End', (
       tester,
     ) async {
       final points = [_p(1), _p(2, speedMps: 10)];
@@ -248,7 +248,8 @@ void main() {
       expect(find.textContaining('RECORDING ·'), findsOneWidget);
       expect(find.text('36 km/h', findRichText: true), findsOneWidget);
       expect(find.text('0.1 km', findRichText: true), findsOneWidget);
-      expect(find.text('End trip'), findsOneWidget);
+      expect(find.text('Report incident'), findsOneWidget);
+      expect(find.text('End'), findsOneWidget);
     });
 
     testWidgets('chưa có điểm → chip "Waiting for GPS…", số liệu "–"', (
@@ -289,7 +290,7 @@ void main() {
       );
     });
 
-    testWidgets('bấm End trip → hỏi xác nhận; Cancel không dừng', (
+    testWidgets('bấm End → hỏi xác nhận; Cancel không dừng', (
       tester,
     ) async {
       await pump(
@@ -300,7 +301,7 @@ void main() {
         TripRecordingPage(tileProvider: _NoTiles()),
       );
 
-      await tester.tap(find.text('End trip'));
+      await tester.tap(find.text('End'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('End trip?'), findsOneWidget);

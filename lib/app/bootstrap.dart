@@ -4,6 +4,7 @@ import 'package:fleet_companion/app/app.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/modules/sync/sync.dart';
 import 'package:fleet_companion/modules/vehicle/vehicle.dart';
 import 'package:fleet_companion/shared/loading/loading_controller.dart';
@@ -15,6 +16,9 @@ import 'package:flutter/material.dart';
 Future<void> bootstrap(AppConfig config) async {
   WidgetsFlutterBinding.ensureInitialized();
   await configureDependencies(config);
+  // Dọn file bằng chứng mồ côi (app chết giữa lúc copy) – phải trước khi UI
+  // thêm được file mới. Nhanh: chỉ liệt kê thư mục bằng chứng.
+  await getIt<EvidenceRepository>().cleanUpFiles();
   // Đăng xuất / phiên hết hạn → ngắt xe (người khác có thể dùng máy) và tắt
   // loading còn treo của request cũ (vé cũ kết thúc muộn bị bỏ qua).
   getIt<AuthRepository>()

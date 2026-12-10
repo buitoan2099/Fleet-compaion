@@ -858,4 +858,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripNotificationStop => 'Stop';
+
+  @override
+  String get incidentReport => 'Report incident';
+
+  @override
+  String get incidentTitle => 'Report incident';
+
+  @override
+  String get incidentNoteLabel => 'Note';
+
+  @override
+  String get incidentNoteHint => 'What happened? (optional)';
+
+  @override
+  String get incidentTakePhoto => 'Take photo';
+
+  @override
+  String get incidentRecordVideo => 'Record video';
+
+  @override
+  String incidentEvidenceCount(int count) {
+    return 'Evidence ($count)';
+  }
+
+  @override
+  String incidentVerifiedCount(int verified, int total) {
+    return '$verified/$total verified';
+  }
+
+  @override
+  String get incidentEmpty => 'No photos or videos yet';
+
+  @override
+  String get incidentNoLocation => 'No location';
+
+  @override
+  String get incidentTypeHarshBraking => 'Harsh braking';
+
+  @override
+  String get incidentTypeDtc => 'Engine fault code';
+
+  @override
+  String get incidentTypeGeofence => 'Left the zone';
+
+  @override
+  String get incidentTypeOther => 'Incident';
+
+  @override
+  String get evidenceHashing => 'Checking';
+
+  @override
+  String get evidenceHashingDetail => 'computing SHA-256';
+
+  @override
+  String get evidenceQueued => 'Queued';
+
+  @override
+  String get evidenceQueuedDetail => 'uploads when online';
+
+  @override
+  String get evidenceVerified => 'Verified';
+
+  @override
+  String get evidenceMismatch => 'Hash mismatch';
+
+  @override
+  String get evidenceMismatchDetail =>
+      'The server copy differs from the original – upload again';
+
+  @override
+  String get evidenceMissing => 'File lost';
+
+  @override
+  String get evidenceMissingDetail =>
+      'Deleted from this device before the upload finished';
+
+  @override
+  String get evidenceUploaded => 'Uploaded';
+
+  @override
+  String get evidenceChunk => 'Chunk size';
+
+  @override
+  String get evidenceShaTitle => 'SHA-256';
+
+  @override
+  String get evidenceShaPending => 'Not computed yet';
+
+  @override
+  String get evidenceShaNote =>
+      'The server recomputes it after receiving every byte and compares → Verified';
+
+  @override
+  String get evidenceVerifiedNote => 'The server confirmed the SHA-256 matches';
+
+  @override
+  String get evidenceCopied => 'Copied';
+
+  @override
+  String get evidenceRestart => 'Upload again';
+
+  @override
+  String get evidenceDelete => 'Delete';
+
+  @override
+  String get evidenceDeleteFromDevice => 'Delete from device';
+
+  @override
+  String get evidenceDeleteConfirmTitle => 'Delete this file?';
+
+  @override
+  String get evidenceDeleteConfirmUploading =>
+      'The upload stops and the file is removed from this device.';
+
+  @override
+  String get evidenceDeleteConfirmVerified =>
+      'Only the copy on this device is removed. The server keeps its copy.';
+
+  @override
+  String uploadIndicatorActive(int count, int percent) {
+    return 'Uploading $count evidence files, $percent%';
+  }
+
+  @override
+  String uploadIndicatorErrors(int count) {
+    return '$count evidence files failed';
+  }
 }

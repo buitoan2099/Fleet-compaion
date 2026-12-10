@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
@@ -58,9 +59,12 @@ class LoggingInterceptor extends Interceptor {
       key: _sensitiveHeaders.contains(key.toLowerCase()) ? _hidden : value,
   };
 
-  /// Che giá trị của trường nhạy cảm ở mọi tầng Map / List.
+  /// Che giá trị của trường nhạy cảm ở mọi tầng Map / List. Body nhị phân
+  /// (chunk tải file 1 MB) → chỉ ghi kích thước, không in cả mảng byte.
   @visibleForTesting
   static Object? redact(Object? data) => switch (data) {
+    Uint8List() => '<${data.length} bytes>',
+    Stream<dynamic>() => '<stream>',
     Map<dynamic, dynamic>() => {
       for (final MapEntry(:key, :value) in data.entries)
         key: _sensitiveFields.contains(key) ? _hidden : redact(value),

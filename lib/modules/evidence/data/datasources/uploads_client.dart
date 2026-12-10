@@ -1,0 +1,49 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:fleet_companion/modules/evidence/data/models/evidence_upload_dto.dart';
+import 'package:injectable/injectable.dart';
+
+@lazySingleton
+class UploadsClient {
+  UploadsClient(this._dio);
+  final Dio _dio;
+  Future<UploadSessionDto> create(CreateUploadDto body) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/uploads',
+      data: body.toJson(),
+    );
+    return UploadSessionDto.fromJson(res.data!);
+  }
+
+  Future<int> head(String uploadId) async {
+    final res = await _dio.head<void>('/uploads/$uploadId');
+    return _offset(res);
+  }
+
+  static int _offset(Response<void> res) =>
+      int.parse(res.headers.value('upload-offset') ?? '0');
+
+  /// Body là Stream (Dio mã hoá List<[int]> thành JSON nếu truyền thẳng).
+  Future<int> patch(String uploadId, int offset, Uint8List bytes) async {
+    final res = await _dio.patch<void>(
+      '/uploads/$uploadId',
+      data: Stream.value(bytes),
+      options: Options(
+        headers: {
+          'Upload-Offset': offset,
+          Headers.contentLengthHeader: bytes.length,
+          Headers.contentTypeHeader: 'application/offset+octet-stream',
+        },
+        sendTimeout: const Duration(seconds: 60),
+      ),
+    );
+    return _offset(res);
+  }
+
+  Future<void> complete(String uploadId) =>
+      _dio.post<void>('/uploads/$uploadId/complete');
+
+  Future<void> putIncident(String id, IncidentUploadDto body) =>
+      _dio.put<void>('/incidents/$id', data: body.toJson());
+}

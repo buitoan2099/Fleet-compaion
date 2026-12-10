@@ -84,6 +84,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Fleet Companion uses the camera to take photos and videos of incidents as evidence.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Fleet Companion records sound with incident videos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fleet Companion needs photo access to attach incident evidence.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use Face ID to sign in quickly.</string>
 	<key>UIBackgroundModes</key>

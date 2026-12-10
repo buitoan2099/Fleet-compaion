@@ -843,4 +843,130 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tripNotificationStop => 'Dừng';
+
+  @override
+  String get incidentReport => 'Báo sự cố';
+
+  @override
+  String get incidentTitle => 'Ghi nhận sự cố';
+
+  @override
+  String get incidentNoteLabel => 'Ghi chú';
+
+  @override
+  String get incidentNoteHint => 'Chuyện gì đã xảy ra? (không bắt buộc)';
+
+  @override
+  String get incidentTakePhoto => 'Chụp ảnh';
+
+  @override
+  String get incidentRecordVideo => 'Quay video';
+
+  @override
+  String incidentEvidenceCount(int count) {
+    return 'Bằng chứng ($count)';
+  }
+
+  @override
+  String incidentVerifiedCount(int verified, int total) {
+    return '$verified/$total đã xác minh';
+  }
+
+  @override
+  String get incidentEmpty => 'Chưa có ảnh hoặc video';
+
+  @override
+  String get incidentNoLocation => 'Chưa có vị trí';
+
+  @override
+  String get incidentTypeHarshBraking => 'Phanh gấp';
+
+  @override
+  String get incidentTypeDtc => 'Mã lỗi động cơ';
+
+  @override
+  String get incidentTypeGeofence => 'Ra khỏi vùng';
+
+  @override
+  String get incidentTypeOther => 'Sự cố';
+
+  @override
+  String get evidenceHashing => 'Đang kiểm';
+
+  @override
+  String get evidenceHashingDetail => 'đang tính SHA-256';
+
+  @override
+  String get evidenceQueued => 'Chờ tải';
+
+  @override
+  String get evidenceQueuedDetail => 'tải khi có mạng';
+
+  @override
+  String get evidenceVerified => 'Đã xác minh';
+
+  @override
+  String get evidenceMismatch => 'Sai hash';
+
+  @override
+  String get evidenceMismatchDetail =>
+      'File trên server khác file gốc – tải lại';
+
+  @override
+  String get evidenceMissing => 'File đã mất';
+
+  @override
+  String get evidenceMissingDetail => 'File bị xoá khỏi máy trước khi tải xong';
+
+  @override
+  String get evidenceUploaded => 'Đã tải';
+
+  @override
+  String get evidenceChunk => 'Kích thước chunk';
+
+  @override
+  String get evidenceShaTitle => 'SHA-256';
+
+  @override
+  String get evidenceShaPending => 'Chưa tính xong';
+
+  @override
+  String get evidenceShaNote =>
+      'Server tự tính lại khi nhận đủ và so khớp → Đã xác minh';
+
+  @override
+  String get evidenceVerifiedNote => 'Server xác nhận SHA-256 trùng khớp';
+
+  @override
+  String get evidenceCopied => 'Đã sao chép';
+
+  @override
+  String get evidenceRestart => 'Tải lại từ đầu';
+
+  @override
+  String get evidenceDelete => 'Xoá';
+
+  @override
+  String get evidenceDeleteFromDevice => 'Xoá khỏi máy';
+
+  @override
+  String get evidenceDeleteConfirmTitle => 'Xoá file này?';
+
+  @override
+  String get evidenceDeleteConfirmUploading =>
+      'Việc tải sẽ dừng và file bị xoá khỏi máy.';
+
+  @override
+  String get evidenceDeleteConfirmVerified =>
+      'Chỉ xoá bản trên máy. Bản trên server vẫn được giữ.';
+
+  @override
+  String uploadIndicatorActive(int count, int percent) {
+    return 'Đang tải $count bằng chứng, $percent%';
+  }
+
+  @override
+  String uploadIndicatorErrors(int count) {
+    return '$count bằng chứng lỗi';
+  }
 }

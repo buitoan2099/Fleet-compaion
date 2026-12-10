@@ -6,9 +6,30 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class AdaptiveScaffold extends StatelessWidget {
-  const AdaptiveScaffold({required this.shell, super.key});
+  const AdaptiveScaffold({required this.shell, this.overlay, super.key});
 
   final StatefulNavigationShell shell;
+
+  /// Nút nổi góc dưới trái vùng nội dung, trên mọi tab (vd nút đang tải bằng
+  /// chứng). `app/` ghép vào – khung không biết feature nào.
+  final Widget? overlay;
+
+  /// Đặt [overlay] cách mép trái 16, cách đáy vùng nội dung 16 (= trên thanh
+  /// điều hướng 16 ở màn hẹp).
+  Widget _content() {
+    final overlay = this.overlay;
+    if (overlay == null) return shell;
+    return Stack(
+      children: [
+        shell,
+        Positioned(
+          left: 16,
+          bottom: 16,
+          child: SafeArea(top: false, right: false, child: overlay),
+        ),
+      ],
+    );
+  }
 
   void _onSelectTab(int index) =>
       shell.goBranch(index, initialLocation: index == shell.currentIndex);
@@ -26,7 +47,7 @@ class AdaptiveScaffold extends StatelessWidget {
     return ResponsiveBuilder(
       compact: (context) {
         return Scaffold(
-          body: shell,
+          body: _content(),
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.currentIndex,
             onDestinationSelected: _onSelectTab,
@@ -66,7 +87,7 @@ class AdaptiveScaffold extends StatelessWidget {
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: shell),
+          Expanded(child: _content()),
         ],
       ),
     );
