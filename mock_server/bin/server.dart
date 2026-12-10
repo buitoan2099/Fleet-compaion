@@ -3,14 +3,18 @@ import 'dart:io';
 import 'package:mock_server/auth_api.dart';
 import 'package:mock_server/faults.dart';
 import 'package:mock_server/trips_api.dart';
+import 'package:mock_server/uploads_api.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 /// Chạy: `PORT=8081 dart run bin/server.dart`
 /// `ACCESS_TTL_SEC=30` → access token hết hạn nhanh, để thử luồng refresh.
-/// `FAIL_RATE=0.3` / `ACK_LOSS=0.3` / `LATENCY_MS=500` → gây lỗi cho `/trips*`
-/// (thử đồng bộ offline: gửi lại không trùng, không mất).
+/// `FAIL_RATE=0.3` / `ACK_LOSS=0.3` / `LATENCY_MS=500` → gây lỗi cho `/trips*`,
+/// `/uploads*`, `/incidents*` (thử đồng bộ offline: gửi lại không trùng, không mất).
+/// `DROP_AFTER_BYTES=300000` → mỗi PATCH upload chỉ ghi chừng đó byte rồi 500
+/// (đứt giữa chunk). `STORAGE_DIR` (mặc định `storage`) → nơi lưu file tải lên.
+/// `UPLOAD_TTL_SEC` (mặc định 86400) → phiên tải bị bỏ quá chừng đó thì xoá.
 void main(List<String> args) async {
   final env = Platform.environment;
   final accessTtl = int.tryParse(env['ACCESS_TTL_SEC'] ?? '');
@@ -21,10 +25,21 @@ void main(List<String> args) async {
   );
 
   final trips = TripsApi(ownerOf: auth.phoneOf);
+  final uploads = UploadsApi(
+    ownerOf: auth.phoneOf,
+    storage: Directory(env['STORAGE_DIR'] ?? 'storage'),
+    dropAfterBytes: int.tryParse(env['DROP_AFTER_BYTES'] ?? ''),
+    sessionTtl: Duration(
+      seconds: int.tryParse(env['UPLOAD_TTL_SEC'] ?? '') ?? 86400,
+    ),
+  );
+  final orphans = await uploads.removeOrphanParts();
+  if (orphans > 0) print('Removed $orphans orphan upload part(s)');
 
   final router = Router()
     ..get('/health', (Request _) => Response.ok('ok\n'))
     ..mount('/', trips.router.call)
+    ..mount('/', uploads.router.call)
     ..mount('/', auth.router.call);
 
   final handler = const Pipeline()
@@ -36,6 +51,7 @@ void main(List<String> args) async {
           latency: Duration(
             milliseconds: int.tryParse(env['LATENCY_MS'] ?? '') ?? 0,
           ),
+          paths: const ['trips', 'uploads', 'incidents'],
         ),
       )
       .addHandler(router.call);
