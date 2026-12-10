@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fleet_companion/app/app.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
+import 'package:fleet_companion/modules/alert/alert.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/modules/sync/sync.dart';
@@ -35,5 +36,8 @@ Future<void> bootstrap(AppConfig config) async {
       .watchSession()
       .where((s) => s is AuthSignedIn)
       .listen((_) => unawaited(sync.syncNow(force: true)));
+  // Cảnh báo từ telemetry: nghe suốt lúc app sống (mọi tab, cả khi màn
+  // Cảnh báo chưa mở) để badge và toast có ngay.
+  getIt<AlertMonitor>().start();
   runApp(const App());
 }

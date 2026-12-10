@@ -68,3 +68,23 @@ _PointsAckDto _$PointsAckDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$PointsAckDtoToJson(_PointsAckDto instance) =>
     <String, dynamic>{'ackSeq': instance.ackSeq};
+
+_TripPointsDto _$TripPointsDtoFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('_TripPointsDto', json, ($checkedConvert) {
+      final val = _TripPointsDto(
+        points: $checkedConvert(
+          'points',
+          (v) => (v as List<dynamic>)
+              .map(
+                (e) => TrackPointUploadDto.fromJson(e as Map<String, dynamic>),
+              )
+              .toList(),
+        ),
+      );
+      return val;
+    });
+
+Map<String, dynamic> _$TripPointsDtoToJson(_TripPointsDto instance) =>
+    <String, dynamic>{
+      'points': instance.points.map((e) => e.toJson()).toList(),
+    };

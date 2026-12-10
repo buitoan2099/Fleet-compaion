@@ -610,6 +610,102 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get alertDetailTitle => 'Alert details';
+
+  @override
+  String get alertDuringTrip => 'During a trip';
+
+  @override
+  String alertDtcDescription(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'P0301': 'Cylinder 1 misfire',
+      'P0171': 'System too lean (bank 1)',
+      'P0420': 'Catalyst efficiency below threshold',
+      'P0217': 'Engine overheating',
+      'other': 'Engine fault – check the service manual',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get alertStatCode => 'Code';
+
+  @override
+  String get alertStatSpeed => 'Speed';
+
+  @override
+  String get alertStatFirstSeen => 'First seen';
+
+  @override
+  String get alertStatFuelLeft => 'Fuel left';
+
+  @override
+  String get alertStatRange => 'Est. range';
+
+  @override
+  String get alertStatThreshold => 'Threshold';
+
+  @override
+  String get alertStatTime => 'Time';
+
+  @override
+  String get alertLocation => 'Location';
+
+  @override
+  String get alertDescription => 'Description';
+
+  @override
+  String get alertNoLocation => 'No location (outside a trip)';
+
+  @override
+  String get alertMapNoPoints => 'No route data around this time';
+
+  @override
+  String get alertMapCaption => 'Route 2 minutes before and after';
+
+  @override
+  String get alertEvidenceTitle => 'Incident evidence';
+
+  @override
+  String alertEvidenceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String alertEvidenceUploading(int count) {
+    return '$count uploading';
+  }
+
+  @override
+  String get alertRecordIncident => 'Report incident';
+
+  @override
+  String get alertViewTrip => 'View trip';
+
+  @override
+  String get alertMarkHandled => 'Mark handled';
+
+  @override
+  String alertHandledAt(String time) {
+    return 'Handled · $time';
+  }
+
+  @override
+  String get alertNotFound => 'This alert no longer exists';
+
+  @override
+  String get alertBackToList => 'Back to alerts';
+
+  @override
+  String get alertSwipeRead => 'Mark as read';
+
+  @override
   String get historyThisWeek => 'This week';
 
   @override
@@ -635,6 +731,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
     return '$date · $distanceString km · $duration';
   }
+
+  @override
+  String historyTripTitle(String time) {
+    return 'Trip at $time';
+  }
+
+  @override
+  String get historyDailyDistance => 'Distance per day (km)';
+
+  @override
+  String get historyDrivingTime => 'Driving time';
+
+  @override
+  String get historyTodayShort => 'Today';
+
+  @override
+  String get historyWeekdayFormat => 'E';
+
+  @override
+  String historyChartSemantics(String total, int trips) {
+    return 'Distance in the last 7 days: $total km, $trips trips';
+  }
+
+  @override
+  String get tripDetailNotFound => 'Trip not found';
+
+  @override
+  String get tripDetailNoPoints =>
+      'No route points were recorded for this trip';
+
+  @override
+  String get tripDetailRouteOnServer =>
+      'This route is stored on the server. Connect to the internet to view it.';
+
+  @override
+  String get tripDetailChartCaption =>
+      'Vertical axis: km/h · horizontal axis: time';
+
+  @override
+  String tripDetailMaxLine(int speed) {
+    return 'max $speed';
+  }
+
+  @override
+  String tripDetailAvgSpeed(int speed) {
+    return 'Avg $speed km/h';
+  }
+
+  @override
+  String get tripDetailInterrupted =>
+      'This trip was interrupted before it ended';
 
   @override
   String get syncStatusPending => 'Pending';

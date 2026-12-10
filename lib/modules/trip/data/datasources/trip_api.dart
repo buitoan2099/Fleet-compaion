@@ -35,4 +35,11 @@ class TripApi {
     );
     return PointsAckDto.fromJson(res.data!).ackSeq;
   }
+
+  /// Mọi điểm server đang có của chuyến, theo seq (màn chi tiết khi điểm trên
+  /// máy đã bị dọn).
+  Future<List<TrackPointUploadDto>> getPoints(String id) async {
+    final res = await _dio.get<Map<String, dynamic>>('/trips/$id/points');
+    return TripPointsDto.fromJson(res.data!).points;
+  }
 }

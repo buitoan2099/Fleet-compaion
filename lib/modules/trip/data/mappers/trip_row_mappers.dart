@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:fleet_companion/modules/trip/data/models/trip_upload_dto.dart';
 import 'package:fleet_companion/modules/trip/domain/entities/track_point.dart';
+import 'package:fleet_companion/modules/trip/domain/entities/trip_status.dart';
+import 'package:fleet_companion/modules/trip/domain/entities/trip_summary.dart';
 import 'package:fleet_companion/shared/database/app_database.dart';
 
 /// Dòng Drift ↔ entity ↔ DTO gửi server. Chỉ lớp data dùng.
@@ -49,5 +51,32 @@ extension TripRowMapper on TripRow {
     status: status,
     interruptReason: interruptReason,
     distanceM: distanceM,
+  );
+
+  TripSummary toSummary() => TripSummary(
+    id: id,
+    startedAt: DateTime.fromMillisecondsSinceEpoch(startedAtMs, isUtc: true),
+    endedAt: endedAtMs == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(endedAtMs!, isUtc: true),
+    distanceM: distanceM ?? 0,
+    interruptReason: interruptReason == null
+        ? null
+        : TripInterruptReason.values.asNameMap()[interruptReason] ??
+              TripInterruptReason.unknown,
+    pointCount: lastSeq,
+    synced: syncedSeq >= lastSeq && syncedMetaVersion >= metaVersion,
+  );
+}
+
+extension TrackPointDtoMapper on TrackPointUploadDto {
+  TrackPoint toEntity() => TrackPoint(
+    seq: seq,
+    lat: lat,
+    lng: lng,
+    recordedAt: DateTime.fromMillisecondsSinceEpoch(recordedAtMs, isUtc: true),
+    speedMps: speedMps,
+    headingDeg: headingDeg,
+    accuracyM: accuracyM,
   );
 }

@@ -13,6 +13,7 @@ class ListItemCard extends StatelessWidget {
     this.highlighted = false,
     this.dimmed = false,
     this.crossAxisAlignment = CrossAxisAlignment.center,
+    this.subtitleMaxLines,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class ListItemCard extends StatelessWidget {
 
   /// `start` khi subtitle nhiều dòng (Alert), `center` khi 1–2 dòng.
   final CrossAxisAlignment crossAxisAlignment;
+
+  /// Có → cắt bớt bằng `…` (AlertTile: 2 dòng).
+  final int? subtitleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,10 @@ class ListItemCard extends StatelessWidget {
                       if (subtitle case final subtitle?)
                         Text(
                           subtitle,
+                          maxLines: subtitleMaxLines,
+                          overflow: subtitleMaxLines == null
+                              ? null
+                              : TextOverflow.ellipsis,
                           style: text.bodySmall?.copyWith(
                             color: colors.textMuted,
                           ),

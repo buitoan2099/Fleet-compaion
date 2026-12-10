@@ -1,7 +1,7 @@
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
-import 'package:fleet_companion/features/trip/widgets/inline_stat.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
+import 'package:fleet_companion/shared/ui/widgets/inline_stat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';

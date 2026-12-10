@@ -1064,6 +1064,156 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No unread alerts} =1{1 unread alert} other{{count} unread alerts}}'**
   String alertsUnreadSemantics(int count);
 
+  /// No description provided for @alertDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert details'**
+  String get alertDetailTitle;
+
+  /// No description provided for @alertDuringTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'During a trip'**
+  String get alertDuringTrip;
+
+  /// No description provided for @alertDtcDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, P0301{Cylinder 1 misfire} P0171{System too lean (bank 1)} P0420{Catalyst efficiency below threshold} P0217{Engine overheating} other{Engine fault – check the service manual}}'**
+  String alertDtcDescription(String code);
+
+  /// No description provided for @alertStatCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get alertStatCode;
+
+  /// No description provided for @alertStatSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get alertStatSpeed;
+
+  /// No description provided for @alertStatFirstSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'First seen'**
+  String get alertStatFirstSeen;
+
+  /// No description provided for @alertStatFuelLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel left'**
+  String get alertStatFuelLeft;
+
+  /// No description provided for @alertStatRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. range'**
+  String get alertStatRange;
+
+  /// No description provided for @alertStatThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get alertStatThreshold;
+
+  /// No description provided for @alertStatTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get alertStatTime;
+
+  /// No description provided for @alertLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get alertLocation;
+
+  /// No description provided for @alertDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get alertDescription;
+
+  /// No description provided for @alertNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No location (outside a trip)'**
+  String get alertNoLocation;
+
+  /// No description provided for @alertMapNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No route data around this time'**
+  String get alertMapNoPoints;
+
+  /// No description provided for @alertMapCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Route 2 minutes before and after'**
+  String get alertMapCaption;
+
+  /// No description provided for @alertEvidenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident evidence'**
+  String get alertEvidenceTitle;
+
+  /// No description provided for @alertEvidenceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String alertEvidenceCount(int count);
+
+  /// No description provided for @alertEvidenceUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} uploading'**
+  String alertEvidenceUploading(int count);
+
+  /// No description provided for @alertRecordIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'Report incident'**
+  String get alertRecordIncident;
+
+  /// No description provided for @alertViewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip'**
+  String get alertViewTrip;
+
+  /// No description provided for @alertMarkHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark handled'**
+  String get alertMarkHandled;
+
+  /// No description provided for @alertHandledAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Handled · {time}'**
+  String alertHandledAt(String time);
+
+  /// No description provided for @alertNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This alert no longer exists'**
+  String get alertNotFound;
+
+  /// No description provided for @alertBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to alerts'**
+  String get alertBackToList;
+
+  /// No description provided for @alertSwipeRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get alertSwipeRead;
+
   /// No description provided for @historyThisWeek.
   ///
   /// In en, this message translates to:
@@ -1099,6 +1249,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{date} · {distance} km · {duration}'**
   String historyTripSummary(String date, double distance, String duration);
+
+  /// No description provided for @historyTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip at {time}'**
+  String historyTripTitle(String time);
+
+  /// No description provided for @historyDailyDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance per day (km)'**
+  String get historyDailyDistance;
+
+  /// No description provided for @historyDrivingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving time'**
+  String get historyDrivingTime;
+
+  /// No description provided for @historyTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyTodayShort;
+
+  /// intl DateFormat pattern for weekday labels under the weekly chart (en: Mon, vi: T2).
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get historyWeekdayFormat;
+
+  /// No description provided for @historyChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance in the last 7 days: {total} km, {trips} trips'**
+  String historyChartSemantics(String total, int trips);
+
+  /// No description provided for @tripDetailNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip not found'**
+  String get tripDetailNotFound;
+
+  /// No description provided for @tripDetailNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'No route points were recorded for this trip'**
+  String get tripDetailNoPoints;
+
+  /// No description provided for @tripDetailRouteOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This route is stored on the server. Connect to the internet to view it.'**
+  String get tripDetailRouteOnServer;
+
+  /// No description provided for @tripDetailChartCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical axis: km/h · horizontal axis: time'**
+  String get tripDetailChartCaption;
+
+  /// No description provided for @tripDetailMaxLine.
+  ///
+  /// In en, this message translates to:
+  /// **'max {speed}'**
+  String tripDetailMaxLine(int speed);
+
+  /// No description provided for @tripDetailAvgSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {speed} km/h'**
+  String tripDetailAvgSpeed(int speed);
+
+  /// No description provided for @tripDetailInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip was interrupted before it ended'**
+  String get tripDetailInterrupted;
 
   /// No description provided for @syncStatusPending.
   ///

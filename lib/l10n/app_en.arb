@@ -352,6 +352,59 @@
       }
     }
   },
+  "alertDetailTitle": "Alert details",
+  "alertDuringTrip": "During a trip",
+  "alertDtcDescription": "{code, select, P0301{Cylinder 1 misfire} P0171{System too lean (bank 1)} P0420{Catalyst efficiency below threshold} P0217{Engine overheating} other{Engine fault – check the service manual}}",
+  "@alertDtcDescription": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "alertStatCode": "Code",
+  "alertStatSpeed": "Speed",
+  "alertStatFirstSeen": "First seen",
+  "alertStatFuelLeft": "Fuel left",
+  "alertStatRange": "Est. range",
+  "alertStatThreshold": "Threshold",
+  "alertStatTime": "Time",
+  "alertLocation": "Location",
+  "alertDescription": "Description",
+  "alertNoLocation": "No location (outside a trip)",
+  "alertMapNoPoints": "No route data around this time",
+  "alertMapCaption": "Route 2 minutes before and after",
+  "alertEvidenceTitle": "Incident evidence",
+  "alertEvidenceCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@alertEvidenceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertEvidenceUploading": "{count} uploading",
+  "@alertEvidenceUploading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertRecordIncident": "Report incident",
+  "alertViewTrip": "View trip",
+  "alertMarkHandled": "Mark handled",
+  "alertHandledAt": "Handled · {time}",
+  "@alertHandledAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertNotFound": "This alert no longer exists",
+  "alertBackToList": "Back to alerts",
+  "alertSwipeRead": "Mark as read",
   "historyThisWeek": "This week",
   "historyTrips": "Trips",
   "historyDrivingScore": "Driving score",
@@ -375,6 +428,53 @@
       }
     }
   },
+  "historyTripTitle": "Trip at {time}",
+  "@historyTripTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDailyDistance": "Distance per day (km)",
+  "historyDrivingTime": "Driving time",
+  "historyTodayShort": "Today",
+  "historyWeekdayFormat": "E",
+  "@historyWeekdayFormat": {
+    "description": "intl DateFormat pattern for weekday labels under the weekly chart (en: Mon, vi: T2)."
+  },
+  "historyChartSemantics": "Distance in the last 7 days: {total} km, {trips} trips",
+  "@historyChartSemantics": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetailNotFound": "Trip not found",
+  "tripDetailNoPoints": "No route points were recorded for this trip",
+  "tripDetailRouteOnServer": "This route is stored on the server. Connect to the internet to view it.",
+  "tripDetailChartCaption": "Vertical axis: km/h · horizontal axis: time",
+  "tripDetailMaxLine": "max {speed}",
+  "@tripDetailMaxLine": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetailAvgSpeed": "Avg {speed} km/h",
+  "@tripDetailAvgSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "int"
+      }
+    }
+  },
+  "tripDetailInterrupted": "This trip was interrupted before it ended",
   "syncStatusPending": "Pending",
   "syncStatusSynced": "Synced",
   "tripStatusInterrupted": "Interrupted",

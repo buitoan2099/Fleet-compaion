@@ -46,3 +46,13 @@ abstract class PointsAckDto with _$PointsAckDto {
   factory PointsAckDto.fromJson(Map<String, dynamic> json) =>
       _$PointsAckDtoFromJson(json);
 }
+
+/// Trả về của `GET /trips/<id>/points` – điểm đúng như client đã gửi.
+@freezed
+abstract class TripPointsDto with _$TripPointsDto {
+  const factory TripPointsDto({required List<TrackPointUploadDto> points}) =
+      _TripPointsDto;
+
+  factory TripPointsDto.fromJson(Map<String, dynamic> json) =>
+      _$TripPointsDtoFromJson(json);
+}

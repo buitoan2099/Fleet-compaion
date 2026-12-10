@@ -603,6 +603,97 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get alertDetailTitle => 'Chi tiết cảnh báo';
+
+  @override
+  String get alertDuringTrip => 'Trong chuyến đi';
+
+  @override
+  String alertDtcDescription(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'P0301': 'Bỏ máy xi-lanh 1',
+      'P0171': 'Hỗn hợp nhiên liệu quá nghèo (dãy 1)',
+      'P0420': 'Bộ xúc tác hiệu suất thấp',
+      'P0217': 'Động cơ quá nhiệt',
+      'other': 'Lỗi động cơ – xem tài liệu sửa chữa',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get alertStatCode => 'Mã';
+
+  @override
+  String get alertStatSpeed => 'Tốc độ';
+
+  @override
+  String get alertStatFirstSeen => 'Lần đầu';
+
+  @override
+  String get alertStatFuelLeft => 'Còn lại';
+
+  @override
+  String get alertStatRange => 'Ước tính';
+
+  @override
+  String get alertStatThreshold => 'Ngưỡng';
+
+  @override
+  String get alertStatTime => 'Thời điểm';
+
+  @override
+  String get alertLocation => 'Vị trí';
+
+  @override
+  String get alertDescription => 'Mô tả';
+
+  @override
+  String get alertNoLocation => 'Không có vị trí (ngoài chuyến đi)';
+
+  @override
+  String get alertMapNoPoints =>
+      'Không có dữ liệu lộ trình quanh thời điểm này';
+
+  @override
+  String get alertMapCaption => 'Lộ trình 2 phút trước và sau';
+
+  @override
+  String get alertEvidenceTitle => 'Bằng chứng sự cố';
+
+  @override
+  String alertEvidenceCount(int count) {
+    return '$count tệp';
+  }
+
+  @override
+  String alertEvidenceUploading(int count) {
+    return '$count đang tải';
+  }
+
+  @override
+  String get alertRecordIncident => 'Ghi nhận sự cố';
+
+  @override
+  String get alertViewTrip => 'Xem chuyến đi';
+
+  @override
+  String get alertMarkHandled => 'Đã xử lý';
+
+  @override
+  String alertHandledAt(String time) {
+    return 'Đã xử lý · $time';
+  }
+
+  @override
+  String get alertNotFound => 'Cảnh báo không còn tồn tại';
+
+  @override
+  String get alertBackToList => 'Về danh sách cảnh báo';
+
+  @override
+  String get alertSwipeRead => 'Đánh dấu đã đọc';
+
+  @override
   String get historyThisWeek => 'Tuần này';
 
   @override
@@ -628,6 +719,55 @@ class AppLocalizationsVi extends AppLocalizations {
 
     return '$date · $distanceString km · $duration';
   }
+
+  @override
+  String historyTripTitle(String time) {
+    return 'Chuyến $time';
+  }
+
+  @override
+  String get historyDailyDistance => 'Quãng đường mỗi ngày (km)';
+
+  @override
+  String get historyDrivingTime => 'Thời gian lái';
+
+  @override
+  String get historyTodayShort => 'Nay';
+
+  @override
+  String get historyWeekdayFormat => 'EEEEE';
+
+  @override
+  String historyChartSemantics(String total, int trips) {
+    return 'Quãng đường 7 ngày qua: $total km, $trips chuyến';
+  }
+
+  @override
+  String get tripDetailNotFound => 'Không tìm thấy chuyến đi';
+
+  @override
+  String get tripDetailNoPoints =>
+      'Chuyến này không ghi được điểm lộ trình nào';
+
+  @override
+  String get tripDetailRouteOnServer =>
+      'Lộ trình đã lưu trên server. Kết nối mạng để xem.';
+
+  @override
+  String get tripDetailChartCaption => 'Trục dọc: km/h · trục ngang: giờ';
+
+  @override
+  String tripDetailMaxLine(int speed) {
+    return 'max $speed';
+  }
+
+  @override
+  String tripDetailAvgSpeed(int speed) {
+    return 'TB $speed km/h';
+  }
+
+  @override
+  String get tripDetailInterrupted => 'Chuyến bị gián đoạn trước khi kết thúc';
 
   @override
   String get syncStatusPending => 'Chờ';

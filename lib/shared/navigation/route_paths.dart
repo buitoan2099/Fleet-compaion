@@ -26,4 +26,12 @@ abstract class RoutePaths {
 
   /// Tạo sự cố mới rồi mở màn 12. Query tuỳ chọn: `tripId`, `lat`, `lng`.
   static const incidentNew = '/incident/new';
+
+  /// Màn 15 · Chi tiết cảnh báo – ngoài khung tab (push từ Cảnh báo / toast).
+  static const alertPattern = '/alerts/:id';
+  static String alert(String id) => '/alerts/$id';
+
+  /// Màn 08 · Chi tiết chuyến – ngoài khung tab (push từ Lịch sử).
+  static const historyTripPattern = '/history/trip/:id';
+  static String historyTrip(String id) => '/history/trip/$id';
 }

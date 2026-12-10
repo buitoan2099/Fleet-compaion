@@ -2,12 +2,20 @@ import 'dart:async';
 
 import 'package:fleet_companion/app/config/app_config.dart';
 import 'package:fleet_companion/app/di/injection.dart';
+import 'package:fleet_companion/features/alerts/bloc/alert_badge_cubit.dart';
+import 'package:fleet_companion/features/alerts/bloc/alert_detail_cubit.dart';
+import 'package:fleet_companion/features/alerts/bloc/alerts_cubit.dart';
+import 'package:fleet_companion/features/alerts/pages/alert_detail_page.dart';
 import 'package:fleet_companion/features/alerts/pages/alerts_page.dart';
+import 'package:fleet_companion/features/alerts/widgets/alert_badge_scope.dart';
 import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart';
 import 'package:fleet_companion/features/connection/pages/connection_page.dart';
 import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart';
 import 'package:fleet_companion/features/dashboard/pages/dashboard_page.dart';
+import 'package:fleet_companion/features/history/bloc/history_bloc.dart';
+import 'package:fleet_companion/features/history/bloc/trip_detail_cubit.dart';
 import 'package:fleet_companion/features/history/pages/history_page.dart';
+import 'package:fleet_companion/features/history/pages/trip_detail_page.dart';
 import 'package:fleet_companion/features/incident/bloc/incident_report_cubit.dart';
 import 'package:fleet_companion/features/incident/bloc/upload_indicator_cubit.dart';
 import 'package:fleet_companion/features/incident/pages/incident_report_page.dart';
@@ -25,6 +33,7 @@ import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/pages/trip_page.dart';
 import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
+import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
 import 'package:flutter/widgets.dart';
@@ -64,12 +73,24 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => AdaptiveScaffold(
-        shell: shell,
-        // Nút nổi đang tải bằng chứng – trên mọi tab, không ở màn toàn màn.
-        overlay: BlocProvider(
-          create: (_) => getIt<UploadIndicatorCubit>(),
-          child: const UploadIndicator(),
+      // Badge cảnh báo chưa đọc + toast cảnh báo mới: sống cùng khung tab.
+      builder: (context, state, shell) => BlocProvider(
+        create: (_) => getIt<AlertBadgeCubit>(),
+        child: AlertBadgeScope(
+          builder: (context, unread) => AdaptiveScaffold(
+            shell: shell,
+            badges: {
+              _alertsTab: TabBadge(
+                count: unread,
+                semanticLabel: context.lang.alertsUnreadSemantics(unread),
+              ),
+            },
+            // Nút nổi đang tải bằng chứng – trên mọi tab, không ở màn toàn màn.
+            overlay: BlocProvider(
+              create: (_) => getIt<UploadIndicatorCubit>(),
+              child: const UploadIndicator(),
+            ),
+          ),
         ),
       ),
       branches: [
@@ -89,8 +110,22 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
             child: const TripPage(),
           ),
         ),
-        _branch(RoutePaths.alerts, const AlertsPage()),
-        _branch(RoutePaths.history, const HistoryPage()),
+        // Nghe danh sách liên tục (stream) – nhánh giữ sống nên Cubit cũng vậy.
+        _branch(
+          RoutePaths.alerts,
+          BlocProvider(
+            create: (_) => getIt<AlertsCubit>(),
+            child: const AlertsPage(),
+          ),
+        ),
+        _branch(
+          RoutePaths.history,
+          BlocProvider(
+            // Màn tự gửi HistoryRefreshed mỗi khi hiện lên (kể cả lần đầu).
+            create: (_) => getIt<HistoryBloc>(),
+            child: const HistoryPage(),
+          ),
+        ),
         _branch(
           RoutePaths.settings,
           MultiBlocProvider(
@@ -149,6 +184,30 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         child: const IncidentReportPage(),
       ),
     ),
+    // Màn 15: ngoài khung tab, push từ danh sách hoặc toast cảnh báo mới.
+    GoRoute(
+      path: RoutePaths.alertPattern,
+      builder: (context, state) => BlocProvider(
+        create: (_) {
+          final cubit = getIt<AlertDetailCubit>();
+          unawaited(cubit.open(state.pathParameters['id']!));
+          return cubit;
+        },
+        child: const AlertDetailPage(),
+      ),
+    ),
+    // Màn 08: ngoài khung tab (che thanh điều hướng, nút quay lại riêng).
+    GoRoute(
+      path: RoutePaths.historyTripPattern,
+      builder: (context, state) => BlocProvider(
+        create: (_) {
+          final cubit = getIt<TripDetailCubit>();
+          unawaited(cubit.open(state.pathParameters['id']!));
+          return cubit;
+        },
+        child: const TripDetailPage(),
+      ),
+    ),
     // Cubit riêng của màn (trạng thái chuyến nằm ở TripRepository, dùng chung).
     GoRoute(
       path: RoutePaths.tripRecording,
@@ -159,6 +218,9 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
     ),
   ],
 );
+
+/// Vị trí tab Cảnh báo trong `branches` (badge số chưa đọc).
+const _alertsTab = 2;
 
 StatefulShellBranch _branch(String path, Widget page) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (context, state) => page)],

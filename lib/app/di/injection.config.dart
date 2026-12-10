@@ -13,11 +13,21 @@
 import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:dio/dio.dart' as _i361;
 import 'package:fleet_companion/app/config/app_config.dart' as _i333;
-import 'package:fleet_companion/app/di/register_module.dart' as _i223;
+import 'package:fleet_companion/app/di/register_module.dart' as _i224;
+import 'package:fleet_companion/features/alerts/bloc/alert_badge_cubit.dart'
+    as _i1024;
+import 'package:fleet_companion/features/alerts/bloc/alert_detail_cubit.dart'
+    as _i223;
+import 'package:fleet_companion/features/alerts/bloc/alerts_cubit.dart'
+    as _i737;
 import 'package:fleet_companion/features/connection/bloc/connection_cubit.dart'
     as _i632;
 import 'package:fleet_companion/features/dashboard/bloc/dashboard_cubit.dart'
     as _i813;
+import 'package:fleet_companion/features/history/bloc/history_bloc.dart'
+    as _i142;
+import 'package:fleet_companion/features/history/bloc/trip_detail_cubit.dart'
+    as _i679;
 import 'package:fleet_companion/features/incident/bloc/incident_report_cubit.dart'
     as _i810;
 import 'package:fleet_companion/features/incident/bloc/upload_indicator_cubit.dart'
@@ -32,6 +42,15 @@ import 'package:fleet_companion/features/settings/bloc/sync_status_cubit.dart'
 import 'package:fleet_companion/features/splash/bloc/splash_cubit.dart'
     as _i287;
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart' as _i993;
+import 'package:fleet_companion/modules/alert/alert.dart' as _i56;
+import 'package:fleet_companion/modules/alert/data/repositories/alert_monitor_impl.dart'
+    as _i148;
+import 'package:fleet_companion/modules/alert/data/repositories/alert_repository_impl.dart'
+    as _i517;
+import 'package:fleet_companion/modules/alert/domain/repositories/alert_monitor.dart'
+    as _i258;
+import 'package:fleet_companion/modules/alert/domain/repositories/alert_repository.dart'
+    as _i272;
 import 'package:fleet_companion/modules/auth/auth.dart' as _i101;
 import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart'
     as _i218;
@@ -76,10 +95,14 @@ import 'package:fleet_companion/modules/sync/domain/repositories/sync_repository
 import 'package:fleet_companion/modules/sync/sync.dart' as _i683;
 import 'package:fleet_companion/modules/trip/data/datasources/trip_api.dart'
     as _i127;
+import 'package:fleet_companion/modules/trip/data/repositories/trip_history_repository_impl.dart'
+    as _i668;
 import 'package:fleet_companion/modules/trip/data/repositories/trip_repository_impl.dart'
     as _i164;
 import 'package:fleet_companion/modules/trip/data/repositories/trip_sync_repository_impl.dart'
     as _i344;
+import 'package:fleet_companion/modules/trip/domain/repositories/trip_history_repository.dart'
+    as _i932;
 import 'package:fleet_companion/modules/trip/domain/repositories/trip_repository.dart'
     as _i372;
 import 'package:fleet_companion/modules/trip/domain/repositories/trip_sync_repository.dart'
@@ -140,6 +163,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i786.LoadingController>(
       () => _i786.LoadingController(gh<_i25.LoadingCubit>()),
     );
+    gh.lazySingleton<_i272.AlertRepository>(
+      () => _i517.AlertRepositoryImpl(gh<_i141.AppDatabase>()),
+    );
     gh.lazySingleton<_i239.KeyValueStore>(
       () => _i239.SharedPrefsStore(gh<_i460.SharedPreferences>()),
     );
@@ -179,8 +205,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i682.VehicleLinkClient>(),
       ),
     );
+    gh.factory<_i737.AlertsCubit>(
+      () => _i737.AlertsCubit(gh<_i56.AlertRepository>()),
+    );
     gh.lazySingleton<_i301.AppPrefsStore>(
       () => _i301.AppPrefsStore(gh<_i239.KeyValueStore>()),
+    );
+    gh.lazySingleton<_i258.AlertMonitor>(
+      () => _i148.AlertMonitorImpl(
+        gh<_i625.VehicleRepository>(),
+        gh<_i1031.TripRepository>(),
+        gh<_i272.AlertRepository>(),
+      ),
     );
     gh.factory<_i166.UploadIndicatorCubit>(
       () => _i166.UploadIndicatorCubit(gh<_i185.EvidenceRepository>()),
@@ -189,6 +225,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i810.IncidentReportCubit(
         gh<_i185.EvidenceRepository>(),
         gh<_i638.MediaPicker>(),
+      ),
+    );
+    gh.factory<_i1024.AlertBadgeCubit>(
+      () => _i1024.AlertBadgeCubit(
+        gh<_i56.AlertRepository>(),
+        gh<_i56.AlertMonitor>(),
       ),
     );
     gh.factory<_i993.TripCubit>(
@@ -263,6 +305,19 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i264.UploadsClient(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i127.TripApi>(() => _i127.TripApi(gh<_i361.Dio>()));
+    gh.lazySingleton<_i932.TripHistoryRepository>(
+      () => _i668.TripHistoryRepositoryImpl(
+        gh<_i141.AppDatabase>(),
+        gh<_i127.TripApi>(),
+      ),
+    );
+    gh.factory<_i223.AlertDetailCubit>(
+      () => _i223.AlertDetailCubit(
+        gh<_i56.AlertRepository>(),
+        gh<_i1031.TripHistoryRepository>(),
+        gh<_i185.EvidenceRepository>(),
+      ),
+    );
     gh.lazySingleton<_i542.TripSyncRepository>(
       () => _i344.TripSyncRepositoryImpl(
         gh<_i141.AppDatabase>(),
@@ -286,6 +341,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i895.Connectivity>(),
       ),
     );
+    gh.factory<_i142.HistoryBloc>(
+      () => _i142.HistoryBloc(
+        gh<_i1031.TripHistoryRepository>(),
+        gh<_i683.SyncRepository>(),
+      ),
+    );
+    gh.factory<_i679.TripDetailCubit>(
+      () => _i679.TripDetailCubit(
+        gh<_i1031.TripHistoryRepository>(),
+        gh<_i683.SyncRepository>(),
+      ),
+    );
     gh.factory<_i1020.SyncStatusCubit>(
       () => _i1020.SyncStatusCubit(gh<_i683.SyncRepository>()),
     );
@@ -293,4 +360,4 @@ extension GetItInjectableX on _i174.GetIt {
   }
 }
 
-class _$RegisterModule extends _i223.RegisterModule {}
+class _$RegisterModule extends _i224.RegisterModule {}

@@ -854,4 +854,280 @@ as int,
 
 }
 
+
+/// @nodoc
+mixin _$TripPointsDto {
+
+ List<TrackPointUploadDto> get points;
+/// Create a copy of TripPointsDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TripPointsDtoCopyWith<TripPointsDto> get copyWith => _$TripPointsDtoCopyWithImpl<TripPointsDto>(this as TripPointsDto, _$identity);
+
+  /// Serializes this TripPointsDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TripPointsDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripPointsDto&&const DeepCollectionEquality().equals(other.points, _this.points));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TripPointsDto;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.points));
+}
+
+@override
+String toString() {
+  final _this = this as TripPointsDto;
+  return 'TripPointsDto(points: ${_this.points})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TripPointsDtoCopyWith<$Res>  {
+  factory $TripPointsDtoCopyWith(TripPointsDto value, $Res Function(TripPointsDto) _then) = _$TripPointsDtoCopyWithImpl;
+@useResult
+$Res call({
+ List<TrackPointUploadDto> points
+});
+
+
+
+
+}
+/// @nodoc
+class _$TripPointsDtoCopyWithImpl<$Res>
+    implements $TripPointsDtoCopyWith<$Res> {
+  _$TripPointsDtoCopyWithImpl(this._self, this._then);
+
+  final TripPointsDto _self;
+  final $Res Function(TripPointsDto) _then;
+
+/// Create a copy of TripPointsDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? points = null,}) {
+  return _then(TripPointsDto(
+points: null == points ? _self.points : points // ignore: cast_nullable_to_non_nullable
+as List<TrackPointUploadDto>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TripPointsDto].
+extension TripPointsDtoPatterns on TripPointsDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TripPointsDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TripPointsDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TripPointsDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _TripPointsDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TripPointsDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TripPointsDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<TrackPointUploadDto> points)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TripPointsDto() when $default != null:
+return $default(_that.points);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<TrackPointUploadDto> points)  $default,) {final _that = this;
+switch (_that) {
+case _TripPointsDto():
+return $default(_that.points);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<TrackPointUploadDto> points)?  $default,) {final _that = this;
+switch (_that) {
+case _TripPointsDto() when $default != null:
+return $default(_that.points);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TripPointsDto implements TripPointsDto {
+  const _TripPointsDto({required  List<TrackPointUploadDto> points}): _points = points;
+  factory _TripPointsDto.fromJson(Map<String, dynamic> json) => _$TripPointsDtoFromJson(json);
+
+ final  List<TrackPointUploadDto> _points;
+@override List<TrackPointUploadDto> get points {
+  if (_points is EqualUnmodifiableListView) return _points;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_points);
+}
+
+
+/// Create a copy of TripPointsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TripPointsDtoCopyWith<_TripPointsDto> get copyWith => __$TripPointsDtoCopyWithImpl<_TripPointsDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TripPointsDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripPointsDto&&const DeepCollectionEquality().equals(other.points, _points));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_points));
+}
+
+@override
+String toString() {
+    return 'TripPointsDto(points: $points)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TripPointsDtoCopyWith<$Res> implements $TripPointsDtoCopyWith<$Res> {
+  factory _$TripPointsDtoCopyWith(_TripPointsDto value, $Res Function(_TripPointsDto) _then) = __$TripPointsDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ List<TrackPointUploadDto> points
+});
+
+
+
+
+}
+/// @nodoc
+class __$TripPointsDtoCopyWithImpl<$Res>
+    implements _$TripPointsDtoCopyWith<$Res> {
+  __$TripPointsDtoCopyWithImpl(this._self, this._then);
+
+  final _TripPointsDto _self;
+  final $Res Function(_TripPointsDto) _then;
+
+/// Create a copy of TripPointsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? points = null,}) {
+  return _then(_TripPointsDto(
+points: null == points ? _self._points : points // ignore: cast_nullable_to_non_nullable
+as List<TrackPointUploadDto>,
+  ));
+}
+
+
+}
+
 // dart format on

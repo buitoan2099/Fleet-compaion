@@ -14,7 +14,11 @@ class BaseMap extends StatelessWidget {
     this.initialZoom = 16,
     this.route = const [],
     this.start,
+    this.end,
     this.current,
+    this.event,
+    this.eventColor,
+    this.fitRoute = false,
     this.onPositionChanged,
     this.onMapReady,
     this.tileProvider,
@@ -26,7 +30,19 @@ class BaseMap extends StatelessWidget {
   final double initialZoom;
   final List<LatLng> route;
   final LatLng? start;
+
+  /// Điểm kết thúc (màn chi tiết chuyến) – chấm màu error.
+  final LatLng? end;
   final LatLng? current;
+
+  /// Điểm sự kiện (màn chi tiết cảnh báo): chấm 8 + vòng 22 màu [eventColor]
+  /// (mặc định `warning`).
+  final LatLng? event;
+  final Color? eventColor;
+
+  /// Mở bản đồ đã thu / phóng vừa cả [route] (bỏ qua [initialCenter] /
+  /// [initialZoom] khi có ≥ 2 điểm).
+  final bool fitRoute;
 
   /// `hasGesture` = true khi người dùng kéo / phóng bản đồ (không phải code move).
   final PositionCallback? onPositionChanged;
@@ -51,6 +67,13 @@ class BaseMap extends StatelessWidget {
       options: MapOptions(
         initialCenter: initialCenter,
         initialZoom: initialZoom,
+        initialCameraFit: fitRoute && route.length >= 2
+            ? CameraFit.coordinates(
+                coordinates: route,
+                padding: const EdgeInsets.all(28),
+                maxZoom: 17,
+              )
+            : null,
         // Nhỏ hơn ~3 thì cả thế giới hẹp hơn màn hình → flutter_map vẽ lặp
         // lộ trình / điểm ở mỗi bản sao thế giới, trông như nhiều xe.
         minZoom: minZoom,
@@ -83,6 +106,28 @@ class BaseMap extends StatelessWidget {
                 borderColor: colors.background,
                 borderStrokeWidth: 3,
               ),
+            if (end case final end?)
+              CircleMarker(
+                point: end,
+                radius: 8,
+                color: colors.error,
+                borderColor: colors.background,
+                borderStrokeWidth: 3,
+              ),
+            if (event case final event?) ...[
+              CircleMarker(
+                point: event,
+                radius: 22,
+                color: (eventColor ?? colors.warning).withValues(alpha: 0.25),
+              ),
+              CircleMarker(
+                point: event,
+                radius: 8,
+                color: eventColor ?? colors.warning,
+                borderColor: colors.background,
+                borderStrokeWidth: 3,
+              ),
+            ],
             if (current case final current?) ...[
               CircleMarker(
                 point: current,

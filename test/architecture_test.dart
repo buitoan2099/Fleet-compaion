@@ -17,6 +17,7 @@ const Map<String, Set<String>> _moduleDeps = {
   'vehicle': {},
   'location': {},
   'trip': {'location'},
+  'alert': {'vehicle', 'trip'},
   'evidence': {},
   'sync': {'trip', 'evidence'},
 };
@@ -35,6 +36,10 @@ const Set<(String, String)> _allowed = {
   (
     'shared/database/app_database.dart',
     'package:fleet_companion/modules/evidence/data/local/evidence_tables.dart',
+  ),
+  (
+    'shared/database/app_database.dart',
+    'package:fleet_companion/modules/alert/data/local/alert_tables.dart',
   ),
 };
 

@@ -2855,6 +2855,679 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
   }
 }
 
+class $AlertsTable extends Alerts with TableInfo<$AlertsTable, AlertRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dedupeKeyMeta = const VerificationMeta(
+    'dedupeKey',
+  );
+  @override
+  late final GeneratedColumn<String> dedupeKey = GeneratedColumn<String>(
+    'dedupe_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMsMeta = const VerificationMeta(
+    'occurredAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtMs = GeneratedColumn<int>(
+    'occurred_at_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readMeta = const VerificationMeta('read');
+  @override
+  late final GeneratedColumn<bool> read = GeneratedColumn<bool>(
+    'read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _handledAtMsMeta = const VerificationMeta(
+    'handledAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> handledAtMs = GeneratedColumn<int>(
+    'handled_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<String> tripId = GeneratedColumn<String>(
+    'trip_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _incidentIdMeta = const VerificationMeta(
+    'incidentId',
+  );
+  @override
+  late final GeneratedColumn<String> incidentId = GeneratedColumn<String>(
+    'incident_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fuelPercentMeta = const VerificationMeta(
+    'fuelPercent',
+  );
+  @override
+  late final GeneratedColumn<double> fuelPercent = GeneratedColumn<double>(
+    'fuel_percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _speedKmhMeta = const VerificationMeta(
+    'speedKmh',
+  );
+  @override
+  late final GeneratedColumn<double> speedKmh = GeneratedColumn<double>(
+    'speed_kmh',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    dedupeKey,
+    occurredAtMs,
+    read,
+    handledAtMs,
+    tripId,
+    incidentId,
+    code,
+    fuelPercent,
+    speedKmh,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alerts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlertRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('dedupe_key')) {
+      context.handle(
+        _dedupeKeyMeta,
+        dedupeKey.isAcceptableOrUnknown(data['dedupe_key']!, _dedupeKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dedupeKeyMeta);
+    }
+    if (data.containsKey('occurred_at_ms')) {
+      context.handle(
+        _occurredAtMsMeta,
+        occurredAtMs.isAcceptableOrUnknown(
+          data['occurred_at_ms']!,
+          _occurredAtMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMsMeta);
+    }
+    if (data.containsKey('read')) {
+      context.handle(
+        _readMeta,
+        read.isAcceptableOrUnknown(data['read']!, _readMeta),
+      );
+    }
+    if (data.containsKey('handled_at_ms')) {
+      context.handle(
+        _handledAtMsMeta,
+        handledAtMs.isAcceptableOrUnknown(
+          data['handled_at_ms']!,
+          _handledAtMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trip_id')) {
+      context.handle(
+        _tripIdMeta,
+        tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta),
+      );
+    }
+    if (data.containsKey('incident_id')) {
+      context.handle(
+        _incidentIdMeta,
+        incidentId.isAcceptableOrUnknown(data['incident_id']!, _incidentIdMeta),
+      );
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    }
+    if (data.containsKey('fuel_percent')) {
+      context.handle(
+        _fuelPercentMeta,
+        fuelPercent.isAcceptableOrUnknown(
+          data['fuel_percent']!,
+          _fuelPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('speed_kmh')) {
+      context.handle(
+        _speedKmhMeta,
+        speedKmh.isAcceptableOrUnknown(data['speed_kmh']!, _speedKmhMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AlertRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlertRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      dedupeKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dedupe_key'],
+      )!,
+      occurredAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_ms'],
+      )!,
+      read: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}read'],
+      )!,
+      handledAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}handled_at_ms'],
+      ),
+      tripId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trip_id'],
+      ),
+      incidentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}incident_id'],
+      ),
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      ),
+      fuelPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fuel_percent'],
+      ),
+      speedKmh: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}speed_kmh'],
+      ),
+    );
+  }
+
+  @override
+  $AlertsTable createAlias(String alias) {
+    return $AlertsTable(attachedDatabase, alias);
+  }
+}
+
+class AlertRow extends DataClass implements Insertable<AlertRow> {
+  final String id;
+
+  /// Tên `AlertType`.
+  final String type;
+
+  /// Khoá chống lặp (`dtc:P0301`, `lowFuel`) – tìm cảnh báo cùng khoá gần nhất.
+  final String dedupeKey;
+  final int occurredAtMs;
+  final bool read;
+  final int? handledAtMs;
+  final String? tripId;
+  final String? incidentId;
+  final String? code;
+  final double? fuelPercent;
+  final double? speedKmh;
+  const AlertRow({
+    required this.id,
+    required this.type,
+    required this.dedupeKey,
+    required this.occurredAtMs,
+    required this.read,
+    this.handledAtMs,
+    this.tripId,
+    this.incidentId,
+    this.code,
+    this.fuelPercent,
+    this.speedKmh,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['type'] = Variable<String>(type);
+    map['dedupe_key'] = Variable<String>(dedupeKey);
+    map['occurred_at_ms'] = Variable<int>(occurredAtMs);
+    map['read'] = Variable<bool>(read);
+    if (!nullToAbsent || handledAtMs != null) {
+      map['handled_at_ms'] = Variable<int>(handledAtMs);
+    }
+    if (!nullToAbsent || tripId != null) {
+      map['trip_id'] = Variable<String>(tripId);
+    }
+    if (!nullToAbsent || incidentId != null) {
+      map['incident_id'] = Variable<String>(incidentId);
+    }
+    if (!nullToAbsent || code != null) {
+      map['code'] = Variable<String>(code);
+    }
+    if (!nullToAbsent || fuelPercent != null) {
+      map['fuel_percent'] = Variable<double>(fuelPercent);
+    }
+    if (!nullToAbsent || speedKmh != null) {
+      map['speed_kmh'] = Variable<double>(speedKmh);
+    }
+    return map;
+  }
+
+  AlertsCompanion toCompanion(bool nullToAbsent) {
+    return AlertsCompanion(
+      id: Value(id),
+      type: Value(type),
+      dedupeKey: Value(dedupeKey),
+      occurredAtMs: Value(occurredAtMs),
+      read: Value(read),
+      handledAtMs: handledAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(handledAtMs),
+      tripId: tripId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tripId),
+      incidentId: incidentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(incidentId),
+      code: code == null && nullToAbsent ? const Value.absent() : Value(code),
+      fuelPercent: fuelPercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fuelPercent),
+      speedKmh: speedKmh == null && nullToAbsent
+          ? const Value.absent()
+          : Value(speedKmh),
+    );
+  }
+
+  factory AlertRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlertRow(
+      id: serializer.fromJson<String>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      dedupeKey: serializer.fromJson<String>(json['dedupeKey']),
+      occurredAtMs: serializer.fromJson<int>(json['occurredAtMs']),
+      read: serializer.fromJson<bool>(json['read']),
+      handledAtMs: serializer.fromJson<int?>(json['handledAtMs']),
+      tripId: serializer.fromJson<String?>(json['tripId']),
+      incidentId: serializer.fromJson<String?>(json['incidentId']),
+      code: serializer.fromJson<String?>(json['code']),
+      fuelPercent: serializer.fromJson<double?>(json['fuelPercent']),
+      speedKmh: serializer.fromJson<double?>(json['speedKmh']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer.toJson<String>(type),
+      'dedupeKey': serializer.toJson<String>(dedupeKey),
+      'occurredAtMs': serializer.toJson<int>(occurredAtMs),
+      'read': serializer.toJson<bool>(read),
+      'handledAtMs': serializer.toJson<int?>(handledAtMs),
+      'tripId': serializer.toJson<String?>(tripId),
+      'incidentId': serializer.toJson<String?>(incidentId),
+      'code': serializer.toJson<String?>(code),
+      'fuelPercent': serializer.toJson<double?>(fuelPercent),
+      'speedKmh': serializer.toJson<double?>(speedKmh),
+    };
+  }
+
+  AlertRow copyWith({
+    String? id,
+    String? type,
+    String? dedupeKey,
+    int? occurredAtMs,
+    bool? read,
+    Value<int?> handledAtMs = const Value.absent(),
+    Value<String?> tripId = const Value.absent(),
+    Value<String?> incidentId = const Value.absent(),
+    Value<String?> code = const Value.absent(),
+    Value<double?> fuelPercent = const Value.absent(),
+    Value<double?> speedKmh = const Value.absent(),
+  }) => AlertRow(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    dedupeKey: dedupeKey ?? this.dedupeKey,
+    occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+    read: read ?? this.read,
+    handledAtMs: handledAtMs.present ? handledAtMs.value : this.handledAtMs,
+    tripId: tripId.present ? tripId.value : this.tripId,
+    incidentId: incidentId.present ? incidentId.value : this.incidentId,
+    code: code.present ? code.value : this.code,
+    fuelPercent: fuelPercent.present ? fuelPercent.value : this.fuelPercent,
+    speedKmh: speedKmh.present ? speedKmh.value : this.speedKmh,
+  );
+  AlertRow copyWithCompanion(AlertsCompanion data) {
+    return AlertRow(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      dedupeKey: data.dedupeKey.present ? data.dedupeKey.value : this.dedupeKey,
+      occurredAtMs: data.occurredAtMs.present
+          ? data.occurredAtMs.value
+          : this.occurredAtMs,
+      read: data.read.present ? data.read.value : this.read,
+      handledAtMs: data.handledAtMs.present
+          ? data.handledAtMs.value
+          : this.handledAtMs,
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      incidentId: data.incidentId.present
+          ? data.incidentId.value
+          : this.incidentId,
+      code: data.code.present ? data.code.value : this.code,
+      fuelPercent: data.fuelPercent.present
+          ? data.fuelPercent.value
+          : this.fuelPercent,
+      speedKmh: data.speedKmh.present ? data.speedKmh.value : this.speedKmh,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertRow(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('read: $read, ')
+          ..write('handledAtMs: $handledAtMs, ')
+          ..write('tripId: $tripId, ')
+          ..write('incidentId: $incidentId, ')
+          ..write('code: $code, ')
+          ..write('fuelPercent: $fuelPercent, ')
+          ..write('speedKmh: $speedKmh')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    dedupeKey,
+    occurredAtMs,
+    read,
+    handledAtMs,
+    tripId,
+    incidentId,
+    code,
+    fuelPercent,
+    speedKmh,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlertRow &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.dedupeKey == this.dedupeKey &&
+          other.occurredAtMs == this.occurredAtMs &&
+          other.read == this.read &&
+          other.handledAtMs == this.handledAtMs &&
+          other.tripId == this.tripId &&
+          other.incidentId == this.incidentId &&
+          other.code == this.code &&
+          other.fuelPercent == this.fuelPercent &&
+          other.speedKmh == this.speedKmh);
+}
+
+class AlertsCompanion extends UpdateCompanion<AlertRow> {
+  final Value<String> id;
+  final Value<String> type;
+  final Value<String> dedupeKey;
+  final Value<int> occurredAtMs;
+  final Value<bool> read;
+  final Value<int?> handledAtMs;
+  final Value<String?> tripId;
+  final Value<String?> incidentId;
+  final Value<String?> code;
+  final Value<double?> fuelPercent;
+  final Value<double?> speedKmh;
+  final Value<int> rowid;
+  const AlertsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.dedupeKey = const Value.absent(),
+    this.occurredAtMs = const Value.absent(),
+    this.read = const Value.absent(),
+    this.handledAtMs = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.incidentId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.fuelPercent = const Value.absent(),
+    this.speedKmh = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AlertsCompanion.insert({
+    required String id,
+    required String type,
+    required String dedupeKey,
+    required int occurredAtMs,
+    this.read = const Value.absent(),
+    this.handledAtMs = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.incidentId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.fuelPercent = const Value.absent(),
+    this.speedKmh = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       dedupeKey = Value(dedupeKey),
+       occurredAtMs = Value(occurredAtMs);
+  static Insertable<AlertRow> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<String>? dedupeKey,
+    Expression<int>? occurredAtMs,
+    Expression<bool>? read,
+    Expression<int>? handledAtMs,
+    Expression<String>? tripId,
+    Expression<String>? incidentId,
+    Expression<String>? code,
+    Expression<double>? fuelPercent,
+    Expression<double>? speedKmh,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (dedupeKey != null) 'dedupe_key': dedupeKey,
+      if (occurredAtMs != null) 'occurred_at_ms': occurredAtMs,
+      if (read != null) 'read': read,
+      if (handledAtMs != null) 'handled_at_ms': handledAtMs,
+      if (tripId != null) 'trip_id': tripId,
+      if (incidentId != null) 'incident_id': incidentId,
+      if (code != null) 'code': code,
+      if (fuelPercent != null) 'fuel_percent': fuelPercent,
+      if (speedKmh != null) 'speed_kmh': speedKmh,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AlertsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? type,
+    Value<String>? dedupeKey,
+    Value<int>? occurredAtMs,
+    Value<bool>? read,
+    Value<int?>? handledAtMs,
+    Value<String?>? tripId,
+    Value<String?>? incidentId,
+    Value<String?>? code,
+    Value<double?>? fuelPercent,
+    Value<double?>? speedKmh,
+    Value<int>? rowid,
+  }) {
+    return AlertsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      dedupeKey: dedupeKey ?? this.dedupeKey,
+      occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+      read: read ?? this.read,
+      handledAtMs: handledAtMs ?? this.handledAtMs,
+      tripId: tripId ?? this.tripId,
+      incidentId: incidentId ?? this.incidentId,
+      code: code ?? this.code,
+      fuelPercent: fuelPercent ?? this.fuelPercent,
+      speedKmh: speedKmh ?? this.speedKmh,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (dedupeKey.present) {
+      map['dedupe_key'] = Variable<String>(dedupeKey.value);
+    }
+    if (occurredAtMs.present) {
+      map['occurred_at_ms'] = Variable<int>(occurredAtMs.value);
+    }
+    if (read.present) {
+      map['read'] = Variable<bool>(read.value);
+    }
+    if (handledAtMs.present) {
+      map['handled_at_ms'] = Variable<int>(handledAtMs.value);
+    }
+    if (tripId.present) {
+      map['trip_id'] = Variable<String>(tripId.value);
+    }
+    if (incidentId.present) {
+      map['incident_id'] = Variable<String>(incidentId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (fuelPercent.present) {
+      map['fuel_percent'] = Variable<double>(fuelPercent.value);
+    }
+    if (speedKmh.present) {
+      map['speed_kmh'] = Variable<double>(speedKmh.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('dedupeKey: $dedupeKey, ')
+          ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('read: $read, ')
+          ..write('handledAtMs: $handledAtMs, ')
+          ..write('tripId: $tripId, ')
+          ..write('incidentId: $incidentId, ')
+          ..write('code: $code, ')
+          ..write('fuelPercent: $fuelPercent, ')
+          ..write('speedKmh: $speedKmh, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2863,6 +3536,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SyncJobsTable syncJobs = $SyncJobsTable(this);
   late final $IncidentsTable incidents = $IncidentsTable(this);
   late final $EvidenceItemsTable evidenceItems = $EvidenceItemsTable(this);
+  late final $AlertsTable alerts = $AlertsTable(this);
+  late final Index alertsKeyTime = Index(
+    'alerts_key_time',
+    'CREATE INDEX alerts_key_time ON alerts (dedupe_key, occurred_at_ms)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2873,6 +3551,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncJobs,
     incidents,
     evidenceItems,
+    alerts,
+    alertsKeyTime,
   ];
 }
 
@@ -4314,6 +4994,329 @@ typedef $$EvidenceItemsTableProcessedTableManager =
       EvidenceRow,
       PrefetchHooks Function()
     >;
+typedef $$AlertsTableCreateCompanionBuilder = AlertsCompanion Function({
+  required String id,
+  required String type,
+  required String dedupeKey,
+  required int occurredAtMs,
+  Value<bool> read,
+  Value<int?> handledAtMs,
+  Value<String?> tripId,
+  Value<String?> incidentId,
+  Value<String?> code,
+  Value<double?> fuelPercent,
+  Value<double?> speedKmh,
+  Value<int> rowid,
+});
+typedef $$AlertsTableUpdateCompanionBuilder = AlertsCompanion Function({
+  Value<String> id,
+  Value<String> type,
+  Value<String> dedupeKey,
+  Value<int> occurredAtMs,
+  Value<bool> read,
+  Value<int?> handledAtMs,
+  Value<String?> tripId,
+  Value<String?> incidentId,
+  Value<String?> code,
+  Value<double?> fuelPercent,
+  Value<double?> speedKmh,
+  Value<int> rowid,
+});
+
+class $$AlertsTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertsTable> {
+  $$AlertsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get read => $composableBuilder(
+    column: $table.read,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get handledAtMs => $composableBuilder(
+    column: $table.handledAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tripId => $composableBuilder(
+    column: $table.tripId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fuelPercent => $composableBuilder(
+    column: $table.fuelPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get speedKmh => $composableBuilder(
+    column: $table.speedKmh,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AlertsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertsTable> {
+  $$AlertsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dedupeKey => $composableBuilder(
+    column: $table.dedupeKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get read => $composableBuilder(
+    column: $table.read,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get handledAtMs => $composableBuilder(
+    column: $table.handledAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tripId => $composableBuilder(
+    column: $table.tripId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fuelPercent => $composableBuilder(
+    column: $table.fuelPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get speedKmh => $composableBuilder(
+    column: $table.speedKmh,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AlertsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertsTable> {
+  $$AlertsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get dedupeKey =>
+      $composableBuilder(column: $table.dedupeKey, builder: (column) => column);
+
+  GeneratedColumn<int> get occurredAtMs => $composableBuilder(
+    column: $table.occurredAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get read =>
+      $composableBuilder(column: $table.read, builder: (column) => column);
+
+  GeneratedColumn<int> get handledAtMs => $composableBuilder(
+    column: $table.handledAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => column);
+
+  GeneratedColumn<String> get incidentId => $composableBuilder(
+    column: $table.incidentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<double> get fuelPercent => $composableBuilder(
+    column: $table.fuelPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get speedKmh =>
+      $composableBuilder(column: $table.speedKmh, builder: (column) => column);
+}
+
+class $$AlertsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertsTable,
+          AlertRow,
+          $$AlertsTableFilterComposer,
+          $$AlertsTableOrderingComposer,
+          $$AlertsTableAnnotationComposer,
+          $$AlertsTableCreateCompanionBuilder,
+          $$AlertsTableUpdateCompanionBuilder,
+          (AlertRow, BaseReferences<_$AppDatabase, $AlertsTable, AlertRow>),
+          AlertRow,
+          PrefetchHooks Function()
+        > {
+  $$AlertsTableTableManager(_$AppDatabase db, $AlertsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlertsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlertsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> dedupeKey = const Value.absent(),
+                Value<int> occurredAtMs = const Value.absent(),
+                Value<bool> read = const Value.absent(),
+                Value<int?> handledAtMs = const Value.absent(),
+                Value<String?> tripId = const Value.absent(),
+                Value<String?> incidentId = const Value.absent(),
+                Value<String?> code = const Value.absent(),
+                Value<double?> fuelPercent = const Value.absent(),
+                Value<double?> speedKmh = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertsCompanion(
+                id: id,
+                type: type,
+                dedupeKey: dedupeKey,
+                occurredAtMs: occurredAtMs,
+                read: read,
+                handledAtMs: handledAtMs,
+                tripId: tripId,
+                incidentId: incidentId,
+                code: code,
+                fuelPercent: fuelPercent,
+                speedKmh: speedKmh,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String type,
+                required String dedupeKey,
+                required int occurredAtMs,
+                Value<bool> read = const Value.absent(),
+                Value<int?> handledAtMs = const Value.absent(),
+                Value<String?> tripId = const Value.absent(),
+                Value<String?> incidentId = const Value.absent(),
+                Value<String?> code = const Value.absent(),
+                Value<double?> fuelPercent = const Value.absent(),
+                Value<double?> speedKmh = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AlertsCompanion.insert(
+                id: id,
+                type: type,
+                dedupeKey: dedupeKey,
+                occurredAtMs: occurredAtMs,
+                read: read,
+                handledAtMs: handledAtMs,
+                tripId: tripId,
+                incidentId: incidentId,
+                code: code,
+                fuelPercent: fuelPercent,
+                speedKmh: speedKmh,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlertsTable, AlertRow>(table),
+                  BaseReferences<_$AppDatabase, $AlertsTable, AlertRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AlertsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertsTable,
+      AlertRow,
+      $$AlertsTableFilterComposer,
+      $$AlertsTableOrderingComposer,
+      $$AlertsTableAnnotationComposer,
+      $$AlertsTableCreateCompanionBuilder,
+      $$AlertsTableUpdateCompanionBuilder,
+      (AlertRow, BaseReferences<_$AppDatabase, $AlertsTable, AlertRow>),
+      AlertRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4328,4 +5331,6 @@ class $AppDatabaseManager {
       $$IncidentsTableTableManager(_db, _db.incidents);
   $$EvidenceItemsTableTableManager get evidenceItems =>
       $$EvidenceItemsTableTableManager(_db, _db.evidenceItems);
+  $$AlertsTableTableManager get alerts =>
+      $$AlertsTableTableManager(_db, _db.alerts);
 }

@@ -5,10 +5,28 @@ import 'package:fleet_companion/shared/ui/responsive/responsive_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+/// Badge số trên một tab (vd số cảnh báo chưa đọc).
+class TabBadge {
+  const TabBadge({required this.count, required this.semanticLabel});
+
+  final int count;
+
+  /// Trình đọc màn hình đọc thay cho con số ("2 cảnh báo chưa đọc").
+  final String semanticLabel;
+}
+
 class AdaptiveScaffold extends StatelessWidget {
-  const AdaptiveScaffold({required this.shell, this.overlay, super.key});
+  const AdaptiveScaffold({
+    required this.shell,
+    this.overlay,
+    this.badges = const {},
+    super.key,
+  });
 
   final StatefulNavigationShell shell;
+
+  /// Chỉ số tab → badge. `app/` ghép vào (khung không biết feature nào).
+  final Map<int, TabBadge> badges;
 
   /// Nút nổi góc dưới trái vùng nội dung, trên mọi tab (vd nút đang tải bằng
   /// chứng). `app/` ghép vào – khung không biết feature nào.
@@ -28,6 +46,21 @@ class AdaptiveScaffold extends StatelessWidget {
           child: SafeArea(top: false, right: false, child: overlay),
         ),
       ],
+    );
+  }
+
+  /// Icon tab, kèm badge nếu có: > 9 hiện "9+", 0 thì ẩn.
+  Widget _icon(int index, String icon) {
+    final badge = badges[index];
+    if (badge == null || badge.count <= 0) return AppIcon(icon);
+    return Semantics(
+      label: badge.semanticLabel,
+      child: Badge(
+        label: ExcludeSemantics(
+          child: Text(badge.count > 9 ? '9+' : '${badge.count}'),
+        ),
+        child: AppIcon(icon),
+      ),
     );
   }
 
@@ -52,8 +85,8 @@ class AdaptiveScaffold extends StatelessWidget {
             selectedIndex: shell.currentIndex,
             onDestinationSelected: _onSelectTab,
             destinations: [
-              for (final (icon, label) in tabs)
-                NavigationDestination(icon: AppIcon(icon), label: label),
+              for (final (i, (icon, label)) in tabs.indexed)
+                NavigationDestination(icon: _icon(i, icon), label: label),
             ],
           ),
         );
@@ -76,9 +109,9 @@ class AdaptiveScaffold extends StatelessWidget {
                   ? NavigationRailLabelType.none
                   : NavigationRailLabelType.all,
               destinations: [
-                for (final (icon, label) in tabs)
+                for (final (i, (icon, label)) in tabs.indexed)
                   NavigationRailDestination(
-                    icon: AppIcon(icon),
+                    icon: _icon(i, icon),
                     label: Text(label),
                   ),
               ],
