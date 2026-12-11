@@ -13,7 +13,7 @@ Cách chạy nhanh: xem `README.md`. File này ghi lại cấu hình nền tản
 | `android/app/build.gradle.kts` | `compileSdk = 37` (androidx.core mới cần) + core library desugaring (flutter_local_notifications cần) |
 | `android/gradle.properties` | `android.suppressUnsupportedCompileSdk=37` |
 | `MainActivity.kt` | Đổi sang `FlutterFragmentActivity` (local_auth cần) |
-| `ios/Podfile` | `platform :ios, '15.0'` |
+| `ios/Podfile` | `platform :ios, '16.0'` |
 | `ios/Runner/Info.plist` | Lời xin quyền vị trí/Bluetooth/chuyển động/Face ID, background modes, BGTask id, ngôn ngữ vi/en |
 
 ## Script dựng ban đầu `tool/setup.sh`
