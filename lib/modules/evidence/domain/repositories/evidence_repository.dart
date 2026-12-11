@@ -15,6 +15,9 @@ abstract interface class EvidenceRepository {
 
   Stream<Incident?> watchIncident(String incidentId);
 
+  /// Mọi sự cố trên máy (cả nháp), mới nhất trước, kèm đếm file.
+  Stream<List<IncidentOverview>> watchIncidents();
+
   Future<Result<Unit>> updateNote(String incidentId, String note);
 
   /// Copy file vào thư mục app → hàng `hashing` → hash trong isolate → `hashed`.
@@ -33,8 +36,19 @@ abstract interface class EvidenceRepository {
   /// `mismatch` → hash lại file hiện tại, bỏ phiên cũ, tải lại từ đầu.
   Future<Result<Unit>> restart(String evidenceId);
 
-  /// Xoá file trên máy (file đã verified vẫn còn trên server).
+  /// Nháp → chỉ xoá trên máy. Đã gửi và có phiên trên server → báo server
+  /// xoá (`DELETE`) trước, được mới xoá trên máy; mất mạng →
+  /// `Err`, không xoá gì.
   Future<Result<Unit>> delete(String evidenceId);
+
+  /// "Gửi sự cố": hết nháp → hàng đợi đồng bộ gửi sự cố + file. Không cần
+  /// mạng (gửi khi có mạng). Gọi lại → không đổi gì.
+  Future<Result<Unit>> submit(String incidentId);
+
+  /// Hỏi server (`GET /incidents/<id>`) sau khi gửi xong: file trên máy đã
+  /// xác minh mà server không có (server mất dữ liệu) → đưa về hàng đợi tải lại.
+  /// Server chưa có sự cố → không làm gì (hàng đợi sẽ gửi).
+  Future<Result<Unit>> refreshFromServer(String incidentId);
 
   /// Dọn `.tmp` + file không còn hàng Drift (app chết giữa lúc copy).
   /// Gọi **một lần** trong bootstrap, trước `runApp`.

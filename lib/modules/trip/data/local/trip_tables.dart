@@ -14,7 +14,14 @@ class TripRecords extends Table {
   /// Id do native tạo (UUID) – cũng là id trên server.
   TextColumn get id => text()();
   IntColumn get startedAtMs => integer()();
+
+  /// Kết thúc: giờ kết thúc. Đang gián đoạn: giờ dừng ghi (ghi tiếp → xoá);
+  /// kết thúc lúc còn gián đoạn → giữ giá trị này làm giờ kết thúc.
   IntColumn get endedAtMs => integer().nullable()();
+
+  /// Tổng thời gian không ghi (app bị tắt / gián đoạn rồi ghi tiếp). Thời lượng
+  /// chuyến = `endedAtMs − startedAtMs − pausedMs`.
+  IntColumn get pausedMs => integer().withDefault(const Constant(0))();
 
   /// `recording` / `interrupted` / `finished`.
   TextColumn get status => text()();

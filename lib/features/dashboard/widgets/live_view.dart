@@ -13,6 +13,7 @@ import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,10 +28,6 @@ import 'package:intl/intl.dart';
 /// bằng [_watch] → chỉ ô có **số hiển thị** đổi mới rebuild.
 class LiveView extends StatelessWidget {
   const LiveView({this.readFailure, this.lost = false, super.key});
-
-  /// Hẹp hơn → lưới 2 cột: StatTile (tỉ lệ 1,45) cần rộng ~170 mới không
-  /// tràn chữ → 4 ô + 3 khe 12.
-  static const _fourColumnsMinWidth = 720.0;
 
   final Failure? readFailure;
   final bool lost;
@@ -128,7 +125,8 @@ class LiveView extends StatelessWidget {
                         // Theo độ rộng thật của khối (pane trái 400 trên màn rộng vẫn 2 cột),
                         // không theo cửa sổ.
                         builder: (context, box) => GridView.count(
-                          crossAxisCount: box.maxWidth < _fourColumnsMinWidth
+                          crossAxisCount:
+                              box.maxWidth < Breakpoints.statGridFourColumns
                               ? 2
                               : 4,
                           shrinkWrap: true,

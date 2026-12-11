@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:fleet_companion/app/config/app_config.dart';
+import 'package:fleet_companion/modules/alert/alert.dart';
 import 'package:fleet_companion/shared/database/app_database.dart';
 import 'package:fleet_companion/shared/network/clients/dio_client.dart';
 import 'package:fleet_companion/shared/network/contracts/token_provider.dart';
@@ -69,4 +70,9 @@ abstract class RegisterModule {
 
   @lazySingleton
   Connectivity get connectivity => Connectivity();
+
+  /// Khoảng chặn cảnh báo trùng: dev 1 phút để thử lại simulator nhanh.
+  @Named(AlertDetector.repeatAfterName)
+  Duration alertRepeatAfter(AppConfig config) =>
+      config.isDev ? AlertDetector.repeatAfterDev : AlertDetector.repeatAfter;
 }

@@ -6,6 +6,7 @@ import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,7 +55,7 @@ class _LocationPermissionPageState extends State<LocationPermissionPage> {
         child: Center(
           child: ConstrainedBox(
             // Nội dung dạng đọc: tối đa 480, căn giữa trên màn rộng.
-            constraints: const BoxConstraints(maxWidth: 480),
+            constraints: const BoxConstraints(maxWidth: ContentWidth.form),
             child:
                 BlocBuilder<LocationPermissionCubit, LocationPermissionState>(
                   builder: (context, state) => Column(

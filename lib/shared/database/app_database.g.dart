@@ -40,6 +40,18 @@ class $TripRecordsTable extends TripRecords
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pausedMsMeta = const VerificationMeta(
+    'pausedMs',
+  );
+  @override
+  late final GeneratedColumn<int> pausedMs = GeneratedColumn<int>(
+    'paused_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -139,6 +151,7 @@ class $TripRecordsTable extends TripRecords
     id,
     startedAtMs,
     endedAtMs,
+    pausedMs,
     status,
     interruptReason,
     distanceM,
@@ -180,6 +193,12 @@ class $TripRecordsTable extends TripRecords
       context.handle(
         _endedAtMsMeta,
         endedAtMs.isAcceptableOrUnknown(data['ended_at_ms']!, _endedAtMsMeta),
+      );
+    }
+    if (data.containsKey('paused_ms')) {
+      context.handle(
+        _pausedMsMeta,
+        pausedMs.isAcceptableOrUnknown(data['paused_ms']!, _pausedMsMeta),
       );
     }
     if (data.containsKey('status')) {
@@ -265,6 +284,10 @@ class $TripRecordsTable extends TripRecords
         DriftSqlType.int,
         data['${effectivePrefix}ended_at_ms'],
       ),
+      pausedMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paused_ms'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -310,7 +333,14 @@ class TripRow extends DataClass implements Insertable<TripRow> {
   /// Id do native tạo (UUID) – cũng là id trên server.
   final String id;
   final int startedAtMs;
+
+  /// Kết thúc: giờ kết thúc. Đang gián đoạn: giờ dừng ghi (ghi tiếp → xoá);
+  /// kết thúc lúc còn gián đoạn → giữ giá trị này làm giờ kết thúc.
   final int? endedAtMs;
+
+  /// Tổng thời gian không ghi (app bị tắt / gián đoạn rồi ghi tiếp). Thời lượng
+  /// chuyến = `endedAtMs − startedAtMs − pausedMs`.
+  final int pausedMs;
 
   /// `recording` / `interrupted` / `finished`.
   final String status;
@@ -334,6 +364,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     required this.id,
     required this.startedAtMs,
     this.endedAtMs,
+    required this.pausedMs,
     required this.status,
     this.interruptReason,
     this.distanceM,
@@ -351,6 +382,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     if (!nullToAbsent || endedAtMs != null) {
       map['ended_at_ms'] = Variable<int>(endedAtMs);
     }
+    map['paused_ms'] = Variable<int>(pausedMs);
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || interruptReason != null) {
       map['interrupt_reason'] = Variable<String>(interruptReason);
@@ -373,6 +405,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       endedAtMs: endedAtMs == null && nullToAbsent
           ? const Value.absent()
           : Value(endedAtMs),
+      pausedMs: Value(pausedMs),
       status: Value(status),
       interruptReason: interruptReason == null && nullToAbsent
           ? const Value.absent()
@@ -397,6 +430,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       id: serializer.fromJson<String>(json['id']),
       startedAtMs: serializer.fromJson<int>(json['startedAtMs']),
       endedAtMs: serializer.fromJson<int?>(json['endedAtMs']),
+      pausedMs: serializer.fromJson<int>(json['pausedMs']),
       status: serializer.fromJson<String>(json['status']),
       interruptReason: serializer.fromJson<String?>(json['interruptReason']),
       distanceM: serializer.fromJson<double?>(json['distanceM']),
@@ -414,6 +448,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
       'id': serializer.toJson<String>(id),
       'startedAtMs': serializer.toJson<int>(startedAtMs),
       'endedAtMs': serializer.toJson<int?>(endedAtMs),
+      'pausedMs': serializer.toJson<int>(pausedMs),
       'status': serializer.toJson<String>(status),
       'interruptReason': serializer.toJson<String?>(interruptReason),
       'distanceM': serializer.toJson<double?>(distanceM),
@@ -429,6 +464,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     String? id,
     int? startedAtMs,
     Value<int?> endedAtMs = const Value.absent(),
+    int? pausedMs,
     String? status,
     Value<String?> interruptReason = const Value.absent(),
     Value<double?> distanceM = const Value.absent(),
@@ -441,6 +477,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     id: id ?? this.id,
     startedAtMs: startedAtMs ?? this.startedAtMs,
     endedAtMs: endedAtMs.present ? endedAtMs.value : this.endedAtMs,
+    pausedMs: pausedMs ?? this.pausedMs,
     status: status ?? this.status,
     interruptReason: interruptReason.present
         ? interruptReason.value
@@ -459,6 +496,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ? data.startedAtMs.value
           : this.startedAtMs,
       endedAtMs: data.endedAtMs.present ? data.endedAtMs.value : this.endedAtMs,
+      pausedMs: data.pausedMs.present ? data.pausedMs.value : this.pausedMs,
       status: data.status.present ? data.status.value : this.status,
       interruptReason: data.interruptReason.present
           ? data.interruptReason.value
@@ -484,6 +522,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           ..write('id: $id, ')
           ..write('startedAtMs: $startedAtMs, ')
           ..write('endedAtMs: $endedAtMs, ')
+          ..write('pausedMs: $pausedMs, ')
           ..write('status: $status, ')
           ..write('interruptReason: $interruptReason, ')
           ..write('distanceM: $distanceM, ')
@@ -501,6 +540,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
     id,
     startedAtMs,
     endedAtMs,
+    pausedMs,
     status,
     interruptReason,
     distanceM,
@@ -517,6 +557,7 @@ class TripRow extends DataClass implements Insertable<TripRow> {
           other.id == this.id &&
           other.startedAtMs == this.startedAtMs &&
           other.endedAtMs == this.endedAtMs &&
+          other.pausedMs == this.pausedMs &&
           other.status == this.status &&
           other.interruptReason == this.interruptReason &&
           other.distanceM == this.distanceM &&
@@ -531,6 +572,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
   final Value<String> id;
   final Value<int> startedAtMs;
   final Value<int?> endedAtMs;
+  final Value<int> pausedMs;
   final Value<String> status;
   final Value<String?> interruptReason;
   final Value<double?> distanceM;
@@ -544,6 +586,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
     this.id = const Value.absent(),
     this.startedAtMs = const Value.absent(),
     this.endedAtMs = const Value.absent(),
+    this.pausedMs = const Value.absent(),
     this.status = const Value.absent(),
     this.interruptReason = const Value.absent(),
     this.distanceM = const Value.absent(),
@@ -558,6 +601,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
     required String id,
     required int startedAtMs,
     this.endedAtMs = const Value.absent(),
+    this.pausedMs = const Value.absent(),
     required String status,
     this.interruptReason = const Value.absent(),
     this.distanceM = const Value.absent(),
@@ -574,6 +618,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
     Expression<String>? id,
     Expression<int>? startedAtMs,
     Expression<int>? endedAtMs,
+    Expression<int>? pausedMs,
     Expression<String>? status,
     Expression<String>? interruptReason,
     Expression<double>? distanceM,
@@ -588,6 +633,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
       if (id != null) 'id': id,
       if (startedAtMs != null) 'started_at_ms': startedAtMs,
       if (endedAtMs != null) 'ended_at_ms': endedAtMs,
+      if (pausedMs != null) 'paused_ms': pausedMs,
       if (status != null) 'status': status,
       if (interruptReason != null) 'interrupt_reason': interruptReason,
       if (distanceM != null) 'distance_m': distanceM,
@@ -604,6 +650,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
     Value<String>? id,
     Value<int>? startedAtMs,
     Value<int?>? endedAtMs,
+    Value<int>? pausedMs,
     Value<String>? status,
     Value<String?>? interruptReason,
     Value<double?>? distanceM,
@@ -618,6 +665,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
       id: id ?? this.id,
       startedAtMs: startedAtMs ?? this.startedAtMs,
       endedAtMs: endedAtMs ?? this.endedAtMs,
+      pausedMs: pausedMs ?? this.pausedMs,
       status: status ?? this.status,
       interruptReason: interruptReason ?? this.interruptReason,
       distanceM: distanceM ?? this.distanceM,
@@ -641,6 +689,9 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
     }
     if (endedAtMs.present) {
       map['ended_at_ms'] = Variable<int>(endedAtMs.value);
+    }
+    if (pausedMs.present) {
+      map['paused_ms'] = Variable<int>(pausedMs.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
@@ -678,6 +729,7 @@ class TripRecordsCompanion extends UpdateCompanion<TripRow> {
           ..write('id: $id, ')
           ..write('startedAtMs: $startedAtMs, ')
           ..write('endedAtMs: $endedAtMs, ')
+          ..write('pausedMs: $pausedMs, ')
           ..write('status: $status, ')
           ..write('interruptReason: $interruptReason, ')
           ..write('distanceM: $distanceM, ')
@@ -1655,6 +1707,17 @@ class $IncidentsTable extends Incidents
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _submittedAtMsMeta = const VerificationMeta(
+    'submittedAtMs',
+  );
+  @override
+  late final GeneratedColumn<int> submittedAtMs = GeneratedColumn<int>(
+    'submitted_at_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _metaVersionMeta = const VerificationMeta(
     'metaVersion',
   );
@@ -1688,6 +1751,7 @@ class $IncidentsTable extends Incidents
     lat,
     lng,
     occurredAtMs,
+    submittedAtMs,
     metaVersion,
     syncedMetaVersion,
   ];
@@ -1751,6 +1815,15 @@ class $IncidentsTable extends Incidents
     } else if (isInserting) {
       context.missing(_occurredAtMsMeta);
     }
+    if (data.containsKey('submitted_at_ms')) {
+      context.handle(
+        _submittedAtMsMeta,
+        submittedAtMs.isAcceptableOrUnknown(
+          data['submitted_at_ms']!,
+          _submittedAtMsMeta,
+        ),
+      );
+    }
     if (data.containsKey('meta_version')) {
       context.handle(
         _metaVersionMeta,
@@ -1806,6 +1879,10 @@ class $IncidentsTable extends Incidents
         DriftSqlType.int,
         data['${effectivePrefix}occurred_at_ms'],
       )!,
+      submittedAtMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}submitted_at_ms'],
+      ),
       metaVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}meta_version'],
@@ -1833,6 +1910,9 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
   final double? lat;
   final double? lng;
   final int occurredAtMs;
+
+  /// `null` = nháp (không gửi gì). Có giá trị = người dùng đã bấm "Gửi sự cố".
+  final int? submittedAtMs;
   final int metaVersion;
   final int syncedMetaVersion;
   const IncidentRow({
@@ -1843,6 +1923,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
     this.lat,
     this.lng,
     required this.occurredAtMs,
+    this.submittedAtMs,
     required this.metaVersion,
     required this.syncedMetaVersion,
   });
@@ -1862,6 +1943,9 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
       map['lng'] = Variable<double>(lng);
     }
     map['occurred_at_ms'] = Variable<int>(occurredAtMs);
+    if (!nullToAbsent || submittedAtMs != null) {
+      map['submitted_at_ms'] = Variable<int>(submittedAtMs);
+    }
     map['meta_version'] = Variable<int>(metaVersion);
     map['synced_meta_version'] = Variable<int>(syncedMetaVersion);
     return map;
@@ -1878,6 +1962,9 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
       lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
       lng: lng == null && nullToAbsent ? const Value.absent() : Value(lng),
       occurredAtMs: Value(occurredAtMs),
+      submittedAtMs: submittedAtMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(submittedAtMs),
       metaVersion: Value(metaVersion),
       syncedMetaVersion: Value(syncedMetaVersion),
     );
@@ -1896,6 +1983,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
       lat: serializer.fromJson<double?>(json['lat']),
       lng: serializer.fromJson<double?>(json['lng']),
       occurredAtMs: serializer.fromJson<int>(json['occurredAtMs']),
+      submittedAtMs: serializer.fromJson<int?>(json['submittedAtMs']),
       metaVersion: serializer.fromJson<int>(json['metaVersion']),
       syncedMetaVersion: serializer.fromJson<int>(json['syncedMetaVersion']),
     );
@@ -1911,6 +1999,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
       'lat': serializer.toJson<double?>(lat),
       'lng': serializer.toJson<double?>(lng),
       'occurredAtMs': serializer.toJson<int>(occurredAtMs),
+      'submittedAtMs': serializer.toJson<int?>(submittedAtMs),
       'metaVersion': serializer.toJson<int>(metaVersion),
       'syncedMetaVersion': serializer.toJson<int>(syncedMetaVersion),
     };
@@ -1924,6 +2013,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
     Value<double?> lat = const Value.absent(),
     Value<double?> lng = const Value.absent(),
     int? occurredAtMs,
+    Value<int?> submittedAtMs = const Value.absent(),
     int? metaVersion,
     int? syncedMetaVersion,
   }) => IncidentRow(
@@ -1934,6 +2024,9 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
     lat: lat.present ? lat.value : this.lat,
     lng: lng.present ? lng.value : this.lng,
     occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+    submittedAtMs: submittedAtMs.present
+        ? submittedAtMs.value
+        : this.submittedAtMs,
     metaVersion: metaVersion ?? this.metaVersion,
     syncedMetaVersion: syncedMetaVersion ?? this.syncedMetaVersion,
   );
@@ -1948,6 +2041,9 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
       occurredAtMs: data.occurredAtMs.present
           ? data.occurredAtMs.value
           : this.occurredAtMs,
+      submittedAtMs: data.submittedAtMs.present
+          ? data.submittedAtMs.value
+          : this.submittedAtMs,
       metaVersion: data.metaVersion.present
           ? data.metaVersion.value
           : this.metaVersion,
@@ -1967,6 +2063,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
           ..write('lat: $lat, ')
           ..write('lng: $lng, ')
           ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('submittedAtMs: $submittedAtMs, ')
           ..write('metaVersion: $metaVersion, ')
           ..write('syncedMetaVersion: $syncedMetaVersion')
           ..write(')'))
@@ -1982,6 +2079,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
     lat,
     lng,
     occurredAtMs,
+    submittedAtMs,
     metaVersion,
     syncedMetaVersion,
   );
@@ -1996,6 +2094,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
           other.lat == this.lat &&
           other.lng == this.lng &&
           other.occurredAtMs == this.occurredAtMs &&
+          other.submittedAtMs == this.submittedAtMs &&
           other.metaVersion == this.metaVersion &&
           other.syncedMetaVersion == this.syncedMetaVersion);
 }
@@ -2008,6 +2107,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
   final Value<double?> lat;
   final Value<double?> lng;
   final Value<int> occurredAtMs;
+  final Value<int?> submittedAtMs;
   final Value<int> metaVersion;
   final Value<int> syncedMetaVersion;
   final Value<int> rowid;
@@ -2019,6 +2119,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
     this.lat = const Value.absent(),
     this.lng = const Value.absent(),
     this.occurredAtMs = const Value.absent(),
+    this.submittedAtMs = const Value.absent(),
     this.metaVersion = const Value.absent(),
     this.syncedMetaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2031,6 +2132,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
     this.lat = const Value.absent(),
     this.lng = const Value.absent(),
     required int occurredAtMs,
+    this.submittedAtMs = const Value.absent(),
     this.metaVersion = const Value.absent(),
     this.syncedMetaVersion = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2045,6 +2147,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
     Expression<double>? lat,
     Expression<double>? lng,
     Expression<int>? occurredAtMs,
+    Expression<int>? submittedAtMs,
     Expression<int>? metaVersion,
     Expression<int>? syncedMetaVersion,
     Expression<int>? rowid,
@@ -2057,6 +2160,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
       if (lat != null) 'lat': lat,
       if (lng != null) 'lng': lng,
       if (occurredAtMs != null) 'occurred_at_ms': occurredAtMs,
+      if (submittedAtMs != null) 'submitted_at_ms': submittedAtMs,
       if (metaVersion != null) 'meta_version': metaVersion,
       if (syncedMetaVersion != null) 'synced_meta_version': syncedMetaVersion,
       if (rowid != null) 'rowid': rowid,
@@ -2071,6 +2175,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
     Value<double?>? lat,
     Value<double?>? lng,
     Value<int>? occurredAtMs,
+    Value<int?>? submittedAtMs,
     Value<int>? metaVersion,
     Value<int>? syncedMetaVersion,
     Value<int>? rowid,
@@ -2083,6 +2188,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
       occurredAtMs: occurredAtMs ?? this.occurredAtMs,
+      submittedAtMs: submittedAtMs ?? this.submittedAtMs,
       metaVersion: metaVersion ?? this.metaVersion,
       syncedMetaVersion: syncedMetaVersion ?? this.syncedMetaVersion,
       rowid: rowid ?? this.rowid,
@@ -2113,6 +2219,9 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
     if (occurredAtMs.present) {
       map['occurred_at_ms'] = Variable<int>(occurredAtMs.value);
     }
+    if (submittedAtMs.present) {
+      map['submitted_at_ms'] = Variable<int>(submittedAtMs.value);
+    }
     if (metaVersion.present) {
       map['meta_version'] = Variable<int>(metaVersion.value);
     }
@@ -2135,6 +2244,7 @@ class IncidentsCompanion extends UpdateCompanion<IncidentRow> {
           ..write('lat: $lat, ')
           ..write('lng: $lng, ')
           ..write('occurredAtMs: $occurredAtMs, ')
+          ..write('submittedAtMs: $submittedAtMs, ')
           ..write('metaVersion: $metaVersion, ')
           ..write('syncedMetaVersion: $syncedMetaVersion, ')
           ..write('rowid: $rowid')
@@ -2273,6 +2383,17 @@ class $EvidenceItemsTable extends EvidenceItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2287,6 +2408,7 @@ class $EvidenceItemsTable extends EvidenceItems
     uploadedBytes,
     chunkSize,
     createdAtMs,
+    durationMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2391,6 +2513,12 @@ class $EvidenceItemsTable extends EvidenceItems
     } else if (isInserting) {
       context.missing(_createdAtMsMeta);
     }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
     return context;
   }
 
@@ -2448,6 +2576,10 @@ class $EvidenceItemsTable extends EvidenceItems
         DriftSqlType.int,
         data['${effectivePrefix}created_at_ms'],
       )!,
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      ),
     );
   }
 
@@ -2476,6 +2608,10 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
   final int uploadedBytes;
   final int chunkSize;
   final int createdAtMs;
+
+  /// Thời lượng video (đọc `mvhd` lúc thêm file); `null` = ảnh, hoặc định
+  /// dạng không đọc được.
+  final int? durationMs;
   const EvidenceRow({
     required this.id,
     required this.incidentId,
@@ -2489,6 +2625,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
     required this.uploadedBytes,
     required this.chunkSize,
     required this.createdAtMs,
+    this.durationMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2509,6 +2646,9 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
     map['uploaded_bytes'] = Variable<int>(uploadedBytes);
     map['chunk_size'] = Variable<int>(chunkSize);
     map['created_at_ms'] = Variable<int>(createdAtMs);
+    if (!nullToAbsent || durationMs != null) {
+      map['duration_ms'] = Variable<int>(durationMs);
+    }
     return map;
   }
 
@@ -2530,6 +2670,9 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
       uploadedBytes: Value(uploadedBytes),
       chunkSize: Value(chunkSize),
       createdAtMs: Value(createdAtMs),
+      durationMs: durationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationMs),
     );
   }
 
@@ -2551,6 +2694,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
       uploadedBytes: serializer.fromJson<int>(json['uploadedBytes']),
       chunkSize: serializer.fromJson<int>(json['chunkSize']),
       createdAtMs: serializer.fromJson<int>(json['createdAtMs']),
+      durationMs: serializer.fromJson<int?>(json['durationMs']),
     );
   }
   @override
@@ -2569,6 +2713,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
       'uploadedBytes': serializer.toJson<int>(uploadedBytes),
       'chunkSize': serializer.toJson<int>(chunkSize),
       'createdAtMs': serializer.toJson<int>(createdAtMs),
+      'durationMs': serializer.toJson<int?>(durationMs),
     };
   }
 
@@ -2585,6 +2730,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
     int? uploadedBytes,
     int? chunkSize,
     int? createdAtMs,
+    Value<int?> durationMs = const Value.absent(),
   }) => EvidenceRow(
     id: id ?? this.id,
     incidentId: incidentId ?? this.incidentId,
@@ -2598,6 +2744,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
     uploadedBytes: uploadedBytes ?? this.uploadedBytes,
     chunkSize: chunkSize ?? this.chunkSize,
     createdAtMs: createdAtMs ?? this.createdAtMs,
+    durationMs: durationMs.present ? durationMs.value : this.durationMs,
   );
   EvidenceRow copyWithCompanion(EvidenceItemsCompanion data) {
     return EvidenceRow(
@@ -2619,6 +2766,9 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
       createdAtMs: data.createdAtMs.present
           ? data.createdAtMs.value
           : this.createdAtMs,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
     );
   }
 
@@ -2636,7 +2786,8 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
           ..write('uploadId: $uploadId, ')
           ..write('uploadedBytes: $uploadedBytes, ')
           ..write('chunkSize: $chunkSize, ')
-          ..write('createdAtMs: $createdAtMs')
+          ..write('createdAtMs: $createdAtMs, ')
+          ..write('durationMs: $durationMs')
           ..write(')'))
         .toString();
   }
@@ -2655,6 +2806,7 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
     uploadedBytes,
     chunkSize,
     createdAtMs,
+    durationMs,
   );
   @override
   bool operator ==(Object other) =>
@@ -2671,7 +2823,8 @@ class EvidenceRow extends DataClass implements Insertable<EvidenceRow> {
           other.uploadId == this.uploadId &&
           other.uploadedBytes == this.uploadedBytes &&
           other.chunkSize == this.chunkSize &&
-          other.createdAtMs == this.createdAtMs);
+          other.createdAtMs == this.createdAtMs &&
+          other.durationMs == this.durationMs);
 }
 
 class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
@@ -2687,6 +2840,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
   final Value<int> uploadedBytes;
   final Value<int> chunkSize;
   final Value<int> createdAtMs;
+  final Value<int?> durationMs;
   final Value<int> rowid;
   const EvidenceItemsCompanion({
     this.id = const Value.absent(),
@@ -2701,6 +2855,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
     this.uploadedBytes = const Value.absent(),
     this.chunkSize = const Value.absent(),
     this.createdAtMs = const Value.absent(),
+    this.durationMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EvidenceItemsCompanion.insert({
@@ -2716,6 +2871,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
     this.uploadedBytes = const Value.absent(),
     this.chunkSize = const Value.absent(),
     required int createdAtMs,
+    this.durationMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        incidentId = Value(incidentId),
@@ -2738,6 +2894,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
     Expression<int>? uploadedBytes,
     Expression<int>? chunkSize,
     Expression<int>? createdAtMs,
+    Expression<int>? durationMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2753,6 +2910,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
       if (uploadedBytes != null) 'uploaded_bytes': uploadedBytes,
       if (chunkSize != null) 'chunk_size': chunkSize,
       if (createdAtMs != null) 'created_at_ms': createdAtMs,
+      if (durationMs != null) 'duration_ms': durationMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2770,6 +2928,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
     Value<int>? uploadedBytes,
     Value<int>? chunkSize,
     Value<int>? createdAtMs,
+    Value<int?>? durationMs,
     Value<int>? rowid,
   }) {
     return EvidenceItemsCompanion(
@@ -2785,6 +2944,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
       uploadedBytes: uploadedBytes ?? this.uploadedBytes,
       chunkSize: chunkSize ?? this.chunkSize,
       createdAtMs: createdAtMs ?? this.createdAtMs,
+      durationMs: durationMs ?? this.durationMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2828,6 +2988,9 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
     if (createdAtMs.present) {
       map['created_at_ms'] = Variable<int>(createdAtMs.value);
     }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2849,6 +3012,7 @@ class EvidenceItemsCompanion extends UpdateCompanion<EvidenceRow> {
           ..write('uploadedBytes: $uploadedBytes, ')
           ..write('chunkSize: $chunkSize, ')
           ..write('createdAtMs: $createdAtMs, ')
+          ..write('durationMs: $durationMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3561,6 +3725,7 @@ typedef $$TripRecordsTableCreateCompanionBuilder =
       required String id,
       required int startedAtMs,
       Value<int?> endedAtMs,
+      Value<int> pausedMs,
       required String status,
       Value<String?> interruptReason,
       Value<double?> distanceM,
@@ -3576,6 +3741,7 @@ typedef $$TripRecordsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<int> startedAtMs,
       Value<int?> endedAtMs,
+      Value<int> pausedMs,
       Value<String> status,
       Value<String?> interruptReason,
       Value<double?> distanceM,
@@ -3608,6 +3774,11 @@ class $$TripRecordsTableFilterComposer
 
   ColumnFilters<int> get endedAtMs => $composableBuilder(
     column: $table.endedAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pausedMs => $composableBuilder(
+    column: $table.pausedMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3676,6 +3847,11 @@ class $$TripRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get pausedMs => $composableBuilder(
+    column: $table.pausedMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -3736,6 +3912,9 @@ class $$TripRecordsTableAnnotationComposer
 
   GeneratedColumn<int> get endedAtMs =>
       $composableBuilder(column: $table.endedAtMs, builder: (column) => column);
+
+  GeneratedColumn<int> get pausedMs =>
+      $composableBuilder(column: $table.pausedMs, builder: (column) => column);
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -3801,6 +3980,7 @@ class $$TripRecordsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<int> startedAtMs = const Value.absent(),
                 Value<int?> endedAtMs = const Value.absent(),
+                Value<int> pausedMs = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> interruptReason = const Value.absent(),
                 Value<double?> distanceM = const Value.absent(),
@@ -3814,6 +3994,7 @@ class $$TripRecordsTableTableManager
                 id: id,
                 startedAtMs: startedAtMs,
                 endedAtMs: endedAtMs,
+                pausedMs: pausedMs,
                 status: status,
                 interruptReason: interruptReason,
                 distanceM: distanceM,
@@ -3829,6 +4010,7 @@ class $$TripRecordsTableTableManager
                 required String id,
                 required int startedAtMs,
                 Value<int?> endedAtMs = const Value.absent(),
+                Value<int> pausedMs = const Value.absent(),
                 required String status,
                 Value<String?> interruptReason = const Value.absent(),
                 Value<double?> distanceM = const Value.absent(),
@@ -3842,6 +4024,7 @@ class $$TripRecordsTableTableManager
                 id: id,
                 startedAtMs: startedAtMs,
                 endedAtMs: endedAtMs,
+                pausedMs: pausedMs,
                 status: status,
                 interruptReason: interruptReason,
                 distanceM: distanceM,
@@ -4365,6 +4548,7 @@ typedef $$IncidentsTableCreateCompanionBuilder = IncidentsCompanion Function({
   Value<double?> lat,
   Value<double?> lng,
   required int occurredAtMs,
+  Value<int?> submittedAtMs,
   Value<int> metaVersion,
   Value<int> syncedMetaVersion,
   Value<int> rowid,
@@ -4377,6 +4561,7 @@ typedef $$IncidentsTableUpdateCompanionBuilder = IncidentsCompanion Function({
   Value<double?> lat,
   Value<double?> lng,
   Value<int> occurredAtMs,
+  Value<int?> submittedAtMs,
   Value<int> metaVersion,
   Value<int> syncedMetaVersion,
   Value<int> rowid,
@@ -4423,6 +4608,11 @@ class $$IncidentsTableFilterComposer
 
   ColumnFilters<int> get occurredAtMs => $composableBuilder(
     column: $table.occurredAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get submittedAtMs => $composableBuilder(
+    column: $table.submittedAtMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4481,6 +4671,11 @@ class $$IncidentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get submittedAtMs => $composableBuilder(
+    column: $table.submittedAtMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get metaVersion => $composableBuilder(
     column: $table.metaVersion,
     builder: (column) => ColumnOrderings(column),
@@ -4521,6 +4716,11 @@ class $$IncidentsTableAnnotationComposer
 
   GeneratedColumn<int> get occurredAtMs => $composableBuilder(
     column: $table.occurredAtMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get submittedAtMs => $composableBuilder(
+    column: $table.submittedAtMs,
     builder: (column) => column,
   );
 
@@ -4573,6 +4773,7 @@ class $$IncidentsTableTableManager
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lng = const Value.absent(),
                 Value<int> occurredAtMs = const Value.absent(),
+                Value<int?> submittedAtMs = const Value.absent(),
                 Value<int> metaVersion = const Value.absent(),
                 Value<int> syncedMetaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4584,6 +4785,7 @@ class $$IncidentsTableTableManager
                 lat: lat,
                 lng: lng,
                 occurredAtMs: occurredAtMs,
+                submittedAtMs: submittedAtMs,
                 metaVersion: metaVersion,
                 syncedMetaVersion: syncedMetaVersion,
                 rowid: rowid,
@@ -4597,6 +4799,7 @@ class $$IncidentsTableTableManager
                 Value<double?> lat = const Value.absent(),
                 Value<double?> lng = const Value.absent(),
                 required int occurredAtMs,
+                Value<int?> submittedAtMs = const Value.absent(),
                 Value<int> metaVersion = const Value.absent(),
                 Value<int> syncedMetaVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4608,6 +4811,7 @@ class $$IncidentsTableTableManager
                 lat: lat,
                 lng: lng,
                 occurredAtMs: occurredAtMs,
+                submittedAtMs: submittedAtMs,
                 metaVersion: metaVersion,
                 syncedMetaVersion: syncedMetaVersion,
                 rowid: rowid,
@@ -4660,6 +4864,7 @@ typedef $$EvidenceItemsTableCreateCompanionBuilder =
       Value<int> uploadedBytes,
       Value<int> chunkSize,
       required int createdAtMs,
+      Value<int?> durationMs,
       Value<int> rowid,
     });
 typedef $$EvidenceItemsTableUpdateCompanionBuilder =
@@ -4676,6 +4881,7 @@ typedef $$EvidenceItemsTableUpdateCompanionBuilder =
       Value<int> uploadedBytes,
       Value<int> chunkSize,
       Value<int> createdAtMs,
+      Value<int?> durationMs,
       Value<int> rowid,
     });
 
@@ -4745,6 +4951,11 @@ class $$EvidenceItemsTableFilterComposer
 
   ColumnFilters<int> get createdAtMs => $composableBuilder(
     column: $table.createdAtMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4817,6 +5028,11 @@ class $$EvidenceItemsTableOrderingComposer
     column: $table.createdAtMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$EvidenceItemsTableAnnotationComposer
@@ -4869,6 +5085,11 @@ class $$EvidenceItemsTableAnnotationComposer
     column: $table.createdAtMs,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
 }
 
 class $$EvidenceItemsTableTableManager
@@ -4914,6 +5135,7 @@ class $$EvidenceItemsTableTableManager
                 Value<int> uploadedBytes = const Value.absent(),
                 Value<int> chunkSize = const Value.absent(),
                 Value<int> createdAtMs = const Value.absent(),
+                Value<int?> durationMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EvidenceItemsCompanion(
                 id: id,
@@ -4928,6 +5150,7 @@ class $$EvidenceItemsTableTableManager
                 uploadedBytes: uploadedBytes,
                 chunkSize: chunkSize,
                 createdAtMs: createdAtMs,
+                durationMs: durationMs,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4944,6 +5167,7 @@ class $$EvidenceItemsTableTableManager
                 Value<int> uploadedBytes = const Value.absent(),
                 Value<int> chunkSize = const Value.absent(),
                 required int createdAtMs,
+                Value<int?> durationMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EvidenceItemsCompanion.insert(
                 id: id,
@@ -4958,6 +5182,7 @@ class $$EvidenceItemsTableTableManager
                 uploadedBytes: uploadedBytes,
                 chunkSize: chunkSize,
                 createdAtMs: createdAtMs,
+                durationMs: durationMs,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

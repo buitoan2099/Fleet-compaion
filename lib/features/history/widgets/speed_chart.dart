@@ -8,7 +8,11 @@ import 'package:flutter/material.dart';
 
 /// Tốc độ theo thời gian (km/h): trục Y 3 vạch, trục X 4 mốc giờ, đường "max"
 /// nét đứt, chạm → "17:58 · 54 km/h".
-class SpeedChart extends StatelessWidget {
+///
+/// Chuyến dài: chụm 2 ngón phóng to **chỉ trục thời gian** (trục km/h giữ
+/// nguyên để vẫn so được với vạch max), kéo ngang để xem; mốc giờ dày lên theo
+/// mức phóng. Đã phóng → nút "Đặt lại".
+class SpeedChart extends StatefulWidget {
   const SpeedChart({required this.samples, this.maxKmh, super.key});
 
   /// ≥ 2 mốc, theo thời gian.
@@ -23,8 +27,73 @@ class SpeedChart extends StatelessWidget {
     return math.max(step, (maxKmh / step).ceil() * step).toDouble();
   }
 
+  /// Mức phóng tối đa: ~12 mốc tốc độ trên một màn khi phóng hết, trần 10×.
+  /// Chuyến ngắn (≤ 12 mốc) → 1 = không phóng.
+  static double maxScaleFor(int samples) =>
+      (samples / 12).clamp(1, 10).toDouble();
+
+  @override
+  State<SpeedChart> createState() => _SpeedChartState();
+}
+
+class _SpeedChartState extends State<SpeedChart> {
+  final _transform = TransformationController();
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final maxScale = SpeedChart.maxScaleFor(widget.samples.length);
+    if (maxScale <= 1) return _chart(context, 1, zoomable: false);
+    final lang = context.lang;
+    final small = context.textTheme.bodySmall?.copyWith(
+      color: context.appColors.textMuted,
+    );
+    return ListenableBuilder(
+      listenable: _transform,
+      builder: (context, _) {
+        final scale = _transform.value.getMaxScaleOnAxis();
+        final zoomed = scale > 1.01;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _chart(context, scale, zoomable: true, maxScale: maxScale),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(lang.tripDetailChartZoomHint, style: small),
+                ),
+                // Giữ chiều cao cố định → bật / tắt nút không làm card nhảy.
+                SizedBox(
+                  height: 40,
+                  child: zoomed
+                      ? TextButton(
+                          onPressed: () =>
+                              _transform.value = Matrix4.identity(),
+                          child: Text(lang.tripDetailChartReset),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _chart(
+    BuildContext context,
+    double scale, {
+    required bool zoomable,
+    double maxScale = 1,
+  }) {
+    final samples = widget.samples;
+    final maxKmh = widget.maxKmh;
     final f = AppFormat.of(context);
     final colors = context.appColors;
     final axis = context.textTheme.bodySmall?.copyWith(
@@ -35,11 +104,18 @@ class SpeedChart extends StatelessWidget {
     double minutesOf(DateTime t) => t.difference(start).inMilliseconds / 60000;
     final totalMin = math.max(minutesOf(samples.last.at), 1).toDouble();
     final peak = maxKmh ?? samples.map((s) => s.kmh).reduce(math.max);
-    final top = axisMax(peak);
+    final top = SpeedChart.axisMax(peak);
 
     return SizedBox(
-      height: height,
+      height: SpeedChart.height,
       child: LineChart(
+        transformationConfig: zoomable
+            ? FlTransformationConfig(
+                scaleAxis: FlScaleAxis.horizontal,
+                maxScale: maxScale,
+                transformationController: _transform,
+              )
+            : const FlTransformationConfig(),
         LineChartData(
           minX: 0,
           maxX: totalMin,
@@ -70,8 +146,8 @@ class SpeedChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 20,
-                // 4 mốc: đầu, 2 mốc giữa, cuối.
-                interval: totalMin / 3,
+                // ~4 mốc trên phần đang thấy: đầu, 2 mốc giữa, cuối.
+                interval: totalMin / 3 / scale,
                 getTitlesWidget: (value, meta) => SideTitleWidget(
                   meta: meta,
                   fitInside: SideTitleFitInsideData.fromTitleMeta(meta),

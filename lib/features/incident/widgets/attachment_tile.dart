@@ -34,6 +34,8 @@ class AttachmentTile extends StatelessWidget {
     final size = formatBytes(e.sizeBytes, locale);
     final detail = switch (e.state) {
       EvidenceState.hashing => '$size · ${lang.evidenceHashingDetail}',
+      EvidenceState.hashed when e.draft =>
+        '$size · ${lang.evidenceDraftDetail}',
       EvidenceState.hashed => '$size · ${lang.evidenceQueuedDetail}',
       EvidenceState.uploading =>
         '${formatBytes(e.uploadedBytes, locale)} / $size',

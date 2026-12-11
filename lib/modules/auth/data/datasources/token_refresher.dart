@@ -48,6 +48,9 @@ class TokenRefresher {
         );
         return value.accessToken;
       case Err(failure: UnauthorizedFailure()):
+        // Token bị từ chối không dùng lại được → xoá ngay, trước khi báo: ai
+        // đang chờ request (vd kiểm tra phiên ở splash) thấy phiên đã mất.
+        await _storage.clear();
         _expired.add(null);
         return null;
       case Err():

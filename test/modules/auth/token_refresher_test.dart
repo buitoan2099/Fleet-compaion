@@ -80,7 +80,7 @@ void main() {
   );
 
   test(
-    'refresh token bị từ chối (401) → báo sessionExpired, trả null',
+    'refresh token bị từ chối (401) → xoá token, báo sessionExpired, trả null',
     () async {
       when(() => api.refresh(any()))
           .thenAnswer((_) async => throw _error(status: 401));
@@ -88,6 +88,9 @@ void main() {
 
       expect(await refresher.refresh(failedAccessToken: 'access-1'), isNull);
       await expired;
+      // Xoá ngay, không đợi AuthRepository → ai đang chờ thấy phiên đã mất.
+      expect(storage.refreshToken, isNull);
+      expect(storage.accessToken, isNull);
     },
   );
 

@@ -67,9 +67,14 @@ class EvidenceSyncRepositoryImpl implements EvidenceSyncRepository {
   /// ghi chú). Dùng phiên bản thay cờ `synced` để không mất lần sửa giữa lúc gửi.
   @override
   Future<Result<List<String>>> pendingIncidents() => guardDatabase(() async {
-    final rows = await (_db.select(
-      _db.incidents,
-    )..where((i) => i.metaVersion.isBiggerThan(i.syncedMetaVersion))).get();
+    // Nháp (chưa bấm "Gửi sự cố") chỉ nằm trên máy.
+    final rows =
+        await (_db.select(_db.incidents)..where(
+              (i) =>
+                  i.metaVersion.isBiggerThan(i.syncedMetaVersion) &
+                  i.submittedAtMs.isNotNull(),
+            ))
+            .get();
     return [for (final r in rows) r.id];
   });
 
@@ -116,14 +121,17 @@ class EvidenceSyncRepositoryImpl implements EvidenceSyncRepository {
   /// app chết → set rỗng → file còn `sha256 = null` được [uploadStep] hash lại.
   @override
   Future<Result<List<String>>> pendingEvidence() => guardDatabase(() async {
+    final e = _db.evidenceItems;
+    final i = _db.incidents;
+    // Chỉ file của sự cố đã gửi: nháp không tải.
     final rows =
-        await (_db.select(_db.evidenceItems)
-              ..where((e) => e.state.isNotIn(_done))
-              ..orderBy([(e) => OrderingTerm(expression: e.createdAtMs)]))
+        await (_db.select(e).join([innerJoin(i, i.id.equalsExp(e.incidentId))])
+              ..where(e.state.isNotIn(_done) & i.submittedAtMs.isNotNull())
+              ..orderBy([OrderingTerm(expression: e.createdAtMs)]))
             .get();
     return [
       for (final r in rows)
-        if (!_signals.hashing.contains(r.id)) r.id,
+        if (!_signals.hashing.contains(r.readTable(e).id)) r.readTable(e).id,
     ];
   });
 

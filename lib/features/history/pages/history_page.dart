@@ -10,8 +10,11 @@ import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/responsive/readable_inset.dart';
 import 'package:fleet_companion/shared/ui/responsive/two_pane.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/empty_state.dart';
 import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
+import 'package:fleet_companion/shared/ui/widgets/skeleton_list.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -67,41 +70,44 @@ class _HistoryPageState extends State<HistoryPage> {
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<HistoryBloc, HistoryState>(
-          builder: (context, state) => LayoutBuilder(
-            builder: (context, box) {
-              final detail = widget.detailBuilder;
-              final selected = detail != null && TwoPane.fits(box.maxWidth)
-                  ? _selectedIn(state)
-                  : null;
-              final list = RefreshIndicator(
-                onRefresh: () => _syncAndReload(context),
-                child: LayoutBuilder(
-                  builder: (context, pane) => _list(
-                    context,
-                    state,
-                    readableInset(pane.maxWidth, _maxContentWidth),
-                    selected,
-                  ),
-                ),
-              );
-              if (detail == null || selected == null) return list;
-              return TwoPane(
-                primary: list,
-                // Key theo chuyến: đổi chuyến → dựng lại Cubit chi tiết.
-                secondary: KeyedSubtree(
-                  key: ValueKey(selected),
-                  child: detail(selected),
-                ),
-              );
-            },
-          ),
+          builder: (context, state) {
+            final detail = widget.detailBuilder;
+            final selected = detail == null ? null : _selectedIn(state);
+            return TwoPane.builder(
+              primary: (context, {required split}) => LayoutBuilder(
+                builder: (context, pane) {
+                  final inset = readableInset(pane.maxWidth, ContentWidth.list);
+                  // Tiêu đề + nút đồng bộ ghim trên, danh sách cuộn.
+                  return TopBarLayout(
+                    horizontalPadding: inset,
+                    topPadding: AppSpacing.lg,
+                    topBar: _Header(syncing: state.syncing),
+                    body: RefreshIndicator(
+                      onRefresh: () => _syncAndReload(context),
+                      child: _list(
+                        context,
+                        state,
+                        inset,
+                        split ? selected : null,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              // Chưa có chuyến → không chia. Key theo chuyến: đổi chuyến →
+              // dựng lại Cubit chi tiết.
+              secondary: selected == null
+                  ? null
+                  : (_) => KeyedSubtree(
+                      key: ValueKey(selected),
+                      child: detail!(selected),
+                    ),
+            );
+          },
         ),
       ),
     );
   }
-
-  /// Một cột: tối đa 640, căn giữa.
-  static const _maxContentWidth = 640.0;
 
   /// Chuyến hiện ở pane phải: chuyến đã chọn nếu còn trong danh sách, không
   /// thì chuyến đầu. `null` khi chưa có chuyến (khi đó không chia pane).
@@ -133,8 +139,6 @@ class _HistoryPageState extends State<HistoryPage> {
             padding: EdgeInsets.fromLTRB(inset, AppSpacing.lg, inset, 0),
             sliver: SliverList.list(
               children: [
-                _Header(syncing: state.syncing),
-                const SizedBox(height: AppSpacing.lg),
                 if (state.week case final week?
                     when state.trips.isNotEmpty) ...[
                   WeekCard(week: week),
@@ -157,16 +161,7 @@ class _HistoryPageState extends State<HistoryPage> {
   ) {
     final padding = EdgeInsets.fromLTRB(inset, 0, inset, AppSpacing.xxl);
     if (state.loading) {
-      return [
-        SliverPadding(
-          padding: padding,
-          sliver: SliverList.separated(
-            itemCount: 3,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (_, _) => const _SkeletonTile(),
-          ),
-        ),
-      ];
+      return [SliverPadding(padding: padding, sliver: const SkeletonList())];
     }
     if (state.trips.isEmpty && state.failure != null) {
       return [
@@ -250,27 +245,11 @@ class _Header extends StatelessWidget {
         IconSquareButton(
           icon: AppIcons.sync,
           tooltip: lang.syncNow,
-          onPressed: syncing
-              ? null
-              : () => context.read<HistoryBloc>().add(
-                  const HistorySyncRequested(),
-                ),
+          loading: syncing,
+          onPressed: () =>
+              context.read<HistoryBloc>().add(const HistorySyncRequested()),
         ),
       ],
     );
   }
-}
-
-/// Chỗ giữ của TripTile khi đang đọc trang đầu.
-class _SkeletonTile extends StatelessWidget {
-  const _SkeletonTile();
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.appColors.surfaceHigh,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-    ),
-    child: const SizedBox(height: 64, width: double.infinity),
-  );
 }

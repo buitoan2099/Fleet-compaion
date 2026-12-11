@@ -90,6 +90,24 @@ void main() {
         ),
       );
 
+  /// Sự cố 'inc'; [submitted] = đã bấm "Gửi sự cố".
+  Future<void> incident({
+    int meta = 1,
+    int synced = 0,
+    bool submitted = true,
+  }) => db
+      .into(db.incidents)
+      .insert(
+        IncidentsCompanion.insert(
+          id: 'inc',
+          type: 'dtc',
+          occurredAtMs: 0,
+          metaVersion: Value(meta),
+          syncedMetaVersion: Value(synced),
+          submittedAtMs: Value(submitted ? 1 : null),
+        ),
+      );
+
   Future<EvidenceRow> row() => (db.select(
     db.evidenceItems,
   )..where((e) => e.id.equals('e1'))).getSingle();
@@ -209,26 +227,24 @@ void main() {
   });
 
   test('đang hash ở nền → bỏ qua (không hash trùng)', () async {
+    await incident();
     await insert(state: 'hashing', sha: null);
+    expect((await repo.pendingEvidence()).valueOrNull, ['e1']);
     signals.hashing.add('e1');
 
     expect((await repo.pendingEvidence()).valueOrNull, isEmpty);
     expect(await repo.uploadStep('e1'), const Ok(false));
   });
 
-  group('sự cố', () {
-    Future<void> incident({int meta = 1, int synced = 0}) => db
-        .into(db.incidents)
-        .insert(
-          IncidentsCompanion.insert(
-            id: 'inc',
-            type: 'dtc',
-            occurredAtMs: 0,
-            metaVersion: Value(meta),
-            syncedMetaVersion: Value(synced),
-          ),
-        );
+  test('sự cố nháp: không gửi sự cố, không tải file', () async {
+    await incident(submitted: false);
+    await insert();
 
+    expect((await repo.pendingIncidents()).valueOrNull, isEmpty);
+    expect((await repo.pendingEvidence()).valueOrNull, isEmpty);
+  });
+
+  group('sự cố', () {
     setUpAll(() {
       registerFallbackValue(
         IncidentUploadDto(type: '', occurredAt: DateTime(2026)),

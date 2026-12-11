@@ -9,6 +9,7 @@ import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,11 +32,6 @@ class _TripLiveViewState extends State<TripLiveView> {
 
   /// Giữ bản đồ (vị trí, đang theo xe) khi xoay máy đổi bố cục.
   final GlobalKey _mapKey = GlobalKey();
-
-  /// Điện thoại nằm ngang: thấp hơn chừng này và ngang hơn dọc → bản đồ trái,
-  /// cột chỉ số phải (tấm đáy sẽ che quá nửa bản đồ).
-  static const _sideMaxHeight = 500.0;
-  static const _sideWidth = 320.0;
 
   @override
   void initState() {
@@ -70,9 +66,7 @@ class _TripLiveViewState extends State<TripLiveView> {
             runSpacing: AppSpacing.sm,
             children: [
               switch (state.status) {
-                TripRecording(:final startedAt) => ElapsedChip(
-                  startedAt: startedAt,
-                ),
+                final TripRecording s => ElapsedChip(startedAt: s.elapsedFrom),
                 _ => StatusChip(
                   label: lang.tripStatusInterrupted,
                   tone: Tone.error,
@@ -90,7 +84,8 @@ class _TripLiveViewState extends State<TripLiveView> {
     return LayoutBuilder(
       builder: (context, box) {
         final side =
-            box.maxWidth > box.maxHeight && box.maxHeight < _sideMaxHeight;
+            box.maxWidth > box.maxHeight &&
+            box.maxHeight < Breakpoints.sidePanelMaxHeight;
         final sheet = TripSheet(
           onEnd: () => unawaited(TripActions.confirmEnd(context)),
           onReport: () => unawaited(TripActions.reportIncident(context)),
@@ -101,7 +96,7 @@ class _TripLiveViewState extends State<TripLiveView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: map),
-                  SizedBox(width: _sideWidth, child: sheet),
+                  SizedBox(width: Breakpoints.sidePanelWidth, child: sheet),
                 ],
               )
             : Column(

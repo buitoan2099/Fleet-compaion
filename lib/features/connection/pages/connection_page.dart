@@ -10,12 +10,13 @@ import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_segmented.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
-import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_top_bar.dart';
 import 'package:fleet_companion/shared/ui/widgets/list_item_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/radio_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/section_title.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -49,64 +50,41 @@ class ConnectionPage extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
             child: BlocBuilder<ConnectionCubit, ConnectionScreenState>(
-              builder: (context, state) => Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.lg,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpacing.lg,
-                        children: [
-                          const _Header(),
-                          _SourceTabs(state: state),
-                          if (state.source == VehicleSourceType.simulator)
-                            _SimulatorCard(state: state)
-                          else
-                            const _BleSection(),
-                        ],
+              builder: (context, state) => TopBarLayout(
+                horizontalPadding: 0,
+                topBar: AppTopBar(
+                  title: context.lang.vehicleConnectTitle,
+                  large: true,
+                ),
+                body: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.lg,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.lg,
+                          children: [
+                            _SourceTabs(state: state),
+                            if (state.source == VehicleSourceType.simulator)
+                              _SimulatorCard(state: state)
+                            else
+                              const _BleSection(),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  _ActionButton(connection: state.connection),
-                  const SizedBox(height: AppSpacing.xxxl),
-                ],
+                    _ActionButton(connection: state.connection),
+                    const SizedBox(height: AppSpacing.xxxl),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = context.lang;
-    return Row(
-      children: [
-        IconSquareButton(
-          icon: AppIcons.chevronLeft,
-          tooltip: lang.commonBack,
-          onPressed: () => context.pop(),
-        ),
-        Expanded(
-          child: Text(
-            lang.vehicleConnectTitle,
-            textAlign: TextAlign.center,
-            style: context.textTheme.titleMedium?.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: 40), // cân với nút trái → tiêu đề đúng giữa
-      ],
     );
   }
 }

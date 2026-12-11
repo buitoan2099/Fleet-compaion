@@ -1,10 +1,13 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/incident/bloc/incident_report_cubit.dart';
 import 'package:fleet_companion/features/incident/pages/incident_report_page.dart';
 import 'package:fleet_companion/features/incident/widgets/attachment_tile.dart';
 import 'package:fleet_companion/features/incident/widgets/evidence_detail_sheet.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/evidence/evidence.dart';
+import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
+import 'package:fleet_companion/shared/loading/loading_controller.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,8 +51,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BlocProvider<IncidentReportCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<IncidentReportCubit>.value(value: cubit),
+          RepositoryProvider.value(value: LoadingController(LoadingCubit())),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           locale: const Locale('en'),
@@ -94,5 +100,68 @@ void main() {
     expect(detail().evidenceId, 'e2');
     expect(tester.widget<AttachmentTile>(tile('e2')).selected, isTrue);
     expect(tester.widget<AttachmentTile>(tile('e1')).selected, isFalse);
+  });
+
+  testWidgets('chọn từ thư viện có file quá lớn → toast cảnh báo', (
+    tester,
+  ) async {
+    when(
+      () => cubit.pickFromLibrary(),
+    ).thenAnswer((_) async => const Ok((added: 1, tooLarge: 2, overLimit: 0)));
+    await pump(tester, const Size(390, 844));
+
+    await tester.ensureVisible(find.text('Choose from library'));
+    await tester.tap(find.text('Choose from library'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    verify(() => cubit.pickFromLibrary()).called(1);
+    expect(
+      find.text('2 files are larger than 1024 MB and were not added'),
+      findsOneWidget,
+    );
+    // Toast tự ẩn sau 4 s – chờ hết để không còn timer khi kết thúc test.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('nháp → nhắc lưu trên máy; bấm Gửi sự cố gọi submit', (
+    tester,
+  ) async {
+    when(cubit.submit).thenAnswer((_) async => const Ok(unit));
+    await pump(tester, const Size(390, 844));
+    expect(
+      find.text('Files stay on this device until you send the incident'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Send incident'));
+    await tester.pump();
+    verify(cubit.submit).called(1);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('đã gửi → ẩn nút Gửi sự cố, hiện tiến độ', (tester) async {
+    when(() => cubit.state).thenReturn(
+      cubit.state.copyWith(
+        incident: cubit.state.incident!.copyWith(submittedAt: at),
+      ),
+    );
+    await pump(tester, const Size(390, 844));
+    expect(find.text('Send incident'), findsNothing);
+    expect(find.text('Sent · uploading 1/2'), findsOneWidget);
+  });
+
+  testWidgets('đủ 1 video → nút quay video tắt', (tester) async {
+    await pump(tester, const Size(390, 844));
+    final video = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Record video'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(video.onPressed, isNull);
+    expect(find.text('Up to 1 video and 3 photos'), findsOneWidget);
   });
 }

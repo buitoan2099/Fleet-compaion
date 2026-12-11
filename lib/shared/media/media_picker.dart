@@ -22,4 +22,52 @@ class MediaPicker {
   Future<Result<String?>> recordVideo() => guardNative(
     () async => (await _picker.pickVideo(source: ImageSource.camera))?.path,
   );
+
+  /// Chọn nhiều ảnh / video có sẵn trong thư viện (Photo Picker của hệ
+  /// thống: không cần quyền đọc bộ nhớ). Rỗng = người dùng huỷ.
+  ///
+  /// Không đặt `imageQuality` / `maxWidth` → nhận bản gốc như khi chụp.
+  /// [limit] (≥ 1): số file tối đa được chọn – hệ thống tự chặn khi chọn.
+  Future<Result<List<PickedMedia>>> pickFromLibrary({int? limit}) =>
+      guardNative(() async {
+        final files = await _picker.pickMultipleMedia(limit: limit);
+        return [
+          for (final f in files)
+            PickedMedia(
+              path: f.path,
+              isVideo: _isVideo(f),
+              bytes: await f.length(),
+            ),
+        ];
+      });
+
+  /// `mimeType` có thể `null` (tuỳ nền tảng) → đoán theo đuôi file.
+  static bool _isVideo(XFile f) {
+    final mime = f.mimeType;
+    if (mime != null) return mime.startsWith('video/');
+    final name = f.path.toLowerCase();
+    return _videoExtensions.any(name.endsWith);
+  }
+
+  static const _videoExtensions = [
+    '.mp4',
+    '.mov',
+    '.m4v',
+    '.3gp',
+    '.webm',
+    '.mkv',
+  ];
+}
+
+/// Một file chọn từ thư viện (file tạm do hệ thống cấp).
+class PickedMedia {
+  const PickedMedia({
+    required this.path,
+    required this.isVideo,
+    required this.bytes,
+  });
+
+  final String path;
+  final bool isVideo;
+  final int bytes;
 }

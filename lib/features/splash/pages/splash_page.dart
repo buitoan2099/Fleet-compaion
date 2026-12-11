@@ -7,6 +7,7 @@ import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -163,7 +164,7 @@ class _FailedView extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 280),
+        constraints: const BoxConstraints(maxWidth: ContentWidth.message),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.lg,

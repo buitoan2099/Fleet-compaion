@@ -15,12 +15,16 @@ link.TripStatus _native(
   String id = 't1',
   int lastSeq = 0,
   String? reason,
+  int pausedMs = 0,
+  int? interruptedAtMs,
 }) => link.TripStatus(
   tripId: id,
   startedAtMs: 1000,
   lastSeq: lastSeq,
   state: state,
+  pausedMs: pausedMs,
   reason: reason,
+  interruptedAtMs: interruptedAtMs,
 );
 
 link.TrackPoint _p(int seq) =>
@@ -123,6 +127,39 @@ void main() {
           reason: TripInterruptReason.unknown,
         ),
       ]);
+    });
+
+    test('map thời gian dừng + giờ dừng ghi', () async {
+      final got = repo.watchStatus().skip(1).take(2).toList();
+      nativeStatus
+        ..add(
+          _native(
+            link.TripState.interrupted,
+            reason: 'killed',
+            pausedMs: 60000,
+            interruptedAtMs: 5000,
+          ),
+        )
+        ..add(_native(link.TripState.recording, pausedMs: 90000));
+
+      final [interrupted, recording] = await got;
+      expect(
+        interrupted,
+        TripStatus.interrupted(
+          id: 't1',
+          startedAt: _startedAt,
+          lastSeq: 0,
+          reason: TripInterruptReason.killed,
+          paused: const Duration(minutes: 1),
+          interruptedAt: DateTime.fromMillisecondsSinceEpoch(5000, isUtc: true),
+        ),
+      );
+      expect(recording!.paused, const Duration(seconds: 90));
+      // Đồng hồ đếm từ giờ bắt đầu + thời gian dừng.
+      expect(
+        recording.elapsedFrom,
+        _startedAt.add(const Duration(seconds: 90)),
+      );
     });
 
     test('watchStatus phát ngay trạng thái hiện tại', () async {

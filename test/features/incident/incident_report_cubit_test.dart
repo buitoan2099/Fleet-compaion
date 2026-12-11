@@ -15,11 +15,15 @@ class _MockPicker extends Mock implements MediaPicker;
 
 final _t0 = DateTime.utc(2026, 12, 10, 9);
 
-Evidence _file(String id, EvidenceState state) => Evidence(
+Evidence _file(
+  String id,
+  EvidenceState state, {
+  EvidenceKind kind = EvidenceKind.photo,
+}) => Evidence(
   id: id,
   incidentId: 'inc',
   fileName: '$id.jpg',
-  kind: EvidenceKind.photo,
+  kind: kind,
   sizeBytes: 10,
   state: state,
   uploadedBytes: 0,
@@ -149,6 +153,139 @@ void main() {
     });
   });
 
+  group('pickFromLibrary', () {
+    const mb = 1 << 20;
+    void stubAdd() => when(
+      () => evidence.addFile(
+        incidentId: any(named: 'incidentId'),
+        sourcePath: any(named: 'sourcePath'),
+        kind: any(named: 'kind'),
+      ),
+    ).thenAnswer((_) async => Ok(_file('x', EvidenceState.hashing)));
+
+    test('thêm từng file đúng loại, bỏ file quá giới hạn', () async {
+      stubAdd();
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit'))).thenAnswer(
+        (_) async => const Ok([
+          PickedMedia(path: '/a.jpg', isVideo: false, bytes: 2 * mb),
+          PickedMedia(path: '/b.mp4', isVideo: true, bytes: 30 * mb),
+          PickedMedia(
+            path: '/c.jpg',
+            isVideo: false,
+            bytes: (IncidentReportCubit.maxLibraryFileMb + 1) * mb,
+          ),
+        ]),
+      );
+      final c = build()..open('inc');
+
+      final result = await c.pickFromLibrary();
+
+      expect(result.valueOrNull, (added: 2, tooLarge: 1, overLimit: 0));
+      verify(
+        () => evidence.addFile(
+          incidentId: 'inc',
+          sourcePath: '/a.jpg',
+          kind: EvidenceKind.photo,
+        ),
+      ).called(1);
+      verify(
+        () => evidence.addFile(
+          incidentId: 'inc',
+          sourcePath: '/b.mp4',
+          kind: EvidenceKind.video,
+        ),
+      ).called(1);
+      verifyNever(
+        () => evidence.addFile(
+          incidentId: any(named: 'incidentId'),
+          sourcePath: '/c.jpg',
+          kind: any(named: 'kind'),
+        ),
+      );
+      expect(c.state.capturing, isFalse);
+      await c.close();
+    });
+
+    test('đúng bằng giới hạn vẫn nhận', () async {
+      stubAdd();
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit'))).thenAnswer(
+        (_) async => const Ok([
+          PickedMedia(
+            path: '/a.mp4',
+            isVideo: true,
+            bytes: IncidentReportCubit.maxLibraryFileMb * mb,
+          ),
+        ]),
+      );
+      final c = build()..open('inc');
+
+      expect((await c.pickFromLibrary()).valueOrNull, (
+        added: 1,
+        tooLarge: 0,
+        overLimit: 0,
+      ));
+      await c.close();
+    });
+
+    test('huỷ chọn → không thêm gì', () async {
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit')))
+          .thenAnswer((_) async => const Ok(<PickedMedia>[]));
+      final c = build()..open('inc');
+
+      expect((await c.pickFromLibrary()).valueOrNull, (
+        added: 0,
+        tooLarge: 0,
+        overLimit: 0,
+      ));
+      verifyNever(
+        () => evidence.addFile(
+          incidentId: any(named: 'incidentId'),
+          sourcePath: any(named: 'sourcePath'),
+          kind: any(named: 'kind'),
+        ),
+      );
+      await c.close();
+    });
+
+    test('thư viện lỗi → Err, mở khoá nút', () async {
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit'))).thenAnswer(
+        (_) async => const Err(NativeFailure('photo_access_denied')),
+      );
+      final c = build()..open('inc');
+
+      expect(await c.pickFromLibrary(), isA<Err<Object>>());
+      expect(c.state.capturing, isFalse);
+      await c.close();
+    });
+
+    test('thêm file lỗi → dừng, trả Err', () async {
+      when(
+        () => evidence.addFile(
+          incidentId: any(named: 'incidentId'),
+          sourcePath: any(named: 'sourcePath'),
+          kind: any(named: 'kind'),
+        ),
+      ).thenAnswer((_) async => const Err(StorageFailure('disk')));
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit'))).thenAnswer(
+        (_) async => const Ok([
+          PickedMedia(path: '/a.jpg', isVideo: false, bytes: mb),
+          PickedMedia(path: '/b.jpg', isVideo: false, bytes: mb),
+        ]),
+      );
+      final c = build()..open('inc');
+
+      expect(await c.pickFromLibrary(), isA<Err<Object>>());
+      verify(
+        () => evidence.addFile(
+          incidentId: any(named: 'incidentId'),
+          sourcePath: any(named: 'sourcePath'),
+          kind: any(named: 'kind'),
+        ),
+      ).called(1);
+      await c.close();
+    });
+  });
+
   group('ghi chú', () {
     test('chỉ lưu khi saveNote (mất focus), không theo từng phím', () async {
       final c = build()
@@ -176,26 +313,276 @@ void main() {
     });
   });
 
-  blocTest<UploadIndicatorCubit, UploadSummary>(
-    'UploadIndicatorCubit phát lại tổng từ watchSummary',
-    setUp: () => when(() => evidence.watchSummary()).thenAnswer(
-      (_) => Stream.value(
-        const UploadSummary(
-          activeCount: 2,
-          uploadedBytes: 5,
-          totalBytes: 10,
-          latestIncidentId: 'inc',
+  group('UploadIndicatorCubit', () {
+    IncidentUpload inc(String id, {int active = 1, int errors = 0}) =>
+        IncidentUpload(
+          incidentId: id,
+          type: IncidentType.other,
+          occurredAt: _t0,
+          activeCount: active,
+          errorCount: errors,
+        );
+    UploadSummary uploading(List<IncidentUpload> incidents) => UploadSummary(
+      activeCount: incidents.fold(0, (s, i) => s + i.activeCount),
+      errorCount: incidents.fold(0, (s, i) => s + i.errorCount),
+      latestIncidentId: incidents.first.incidentId,
+      incidents: incidents,
+    );
+    late StreamController<UploadSummary> summaries;
+
+    setUp(() {
+      summaries = StreamController();
+      when(() => evidence.watchSummary()).thenAnswer((_) => summaries.stream);
+    });
+    tearDown(() => summaries.close());
+
+    blocTest<UploadIndicatorCubit, UploadIndicatorState>(
+      'tải → hết → "xong" liệt kê mọi sự cố đã tải, giữ tới khi hide',
+      build: () => UploadIndicatorCubit(evidence),
+      act: (c) async {
+        summaries
+          ..add(uploading([inc('b'), inc('a')]))
+          // b xong trước: a vẫn được nhớ, b vẫn trong danh sách "xong".
+          ..add(uploading([inc('a')]))
+          ..add(const UploadSummary())
+          ..add(const UploadSummary());
+        await pumpEventQueue();
+        c.hide();
+      },
+      expect: () => [
+        isA<UploadIndicatorActive>(),
+        // b xong trước vẫn giữ chỗ trong sheet (đã xong), không biến mất.
+        isA<UploadIndicatorActive>().having(
+          (s) => [for (final i in s.incidents) (i.incidentId, i.activeCount)],
+          'incidents',
+          [('b', 0), ('a', 1)],
         ),
+        isA<UploadIndicatorDone>().having(
+          (s) => s.incidents.map((i) => i.incidentId),
+          'incidents',
+          ['b', 'a'],
+        ),
+        isA<UploadIndicatorHidden>(),
+      ],
+    );
+
+    blocTest<UploadIndicatorCubit, UploadIndicatorState>(
+      '% cả đợt: sự cố xong trước tính đủ, không tụt',
+      build: () => UploadIndicatorCubit(evidence),
+      act: (_) async {
+        IncidentUpload bytes(String id, int up, int total) =>
+            inc(id).copyWith(uploadedBytes: up, totalBytes: total);
+        summaries
+          ..add(uploading([bytes('b', 90, 100), bytes('a', 10, 100)]))
+          // b xong: summary chỉ còn a (10/100) nhưng đợt là 110/200.
+          ..add(uploading([bytes('a', 10, 100)]));
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<UploadIndicatorActive>().having((s) => s.progress, 'p', 0.5),
+        isA<UploadIndicatorActive>().having((s) => s.progress, 'p', 0.55),
+      ],
+    );
+
+    blocTest<UploadIndicatorCubit, UploadIndicatorState>(
+      'sự cố chỉ có file lỗi (chưa tải trong đợt) vẫn nằm trong sheet',
+      build: () => UploadIndicatorCubit(evidence),
+      act: (_) async {
+        summaries.add(uploading([inc('a'), inc('e', active: 0, errors: 1)]));
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<UploadIndicatorActive>().having(
+          (s) => s.incidents.map((i) => i.incidentId),
+          'incidents',
+          ['a', 'e'],
+        ),
+      ],
+    );
+
+    blocTest<UploadIndicatorCubit, UploadIndicatorState>(
+      'chỉ có file lỗi rồi hết → ẩn luôn, không báo "xong"',
+      build: () => UploadIndicatorCubit(evidence),
+      act: (c) async {
+        summaries
+          ..add(uploading([inc('a', active: 0, errors: 1)]))
+          ..add(const UploadSummary());
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<UploadIndicatorActive>(),
+        isA<UploadIndicatorHidden>(),
+      ],
+    );
+
+    blocTest<UploadIndicatorCubit, UploadIndicatorState>(
+      'đang "xong" mà có file mới tải → hiện tiến độ lại; xong → gồm cả hai',
+      build: () => UploadIndicatorCubit(evidence),
+      act: (c) async {
+        summaries
+          ..add(uploading([inc('a')]))
+          ..add(const UploadSummary())
+          ..add(uploading([inc('b')]))
+          ..add(const UploadSummary());
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<UploadIndicatorActive>(),
+        isA<UploadIndicatorDone>(),
+        isA<UploadIndicatorActive>(),
+        isA<UploadIndicatorDone>().having(
+          (s) => s.incidents.map((i) => i.incidentId),
+          'incidents',
+          ['b', 'a'],
+        ),
+      ],
+    );
+
+    test('không có gì tải → ẩn; hide khi không "xong" không đổi gì', () async {
+      final c = UploadIndicatorCubit(evidence);
+      summaries.add(const UploadSummary());
+      await pumpEventQueue();
+      c.hide();
+      expect(c.state, isA<UploadIndicatorHidden>());
+      await c.close();
+    });
+  });
+
+  group('giới hạn 1 video, 3 ảnh', () {
+    const mb = 1 << 20;
+    void stubAdd() => when(
+      () => evidence.addFile(
+        incidentId: any(named: 'incidentId'),
+        sourcePath: any(named: 'sourcePath'),
+        kind: any(named: 'kind'),
       ),
-    ),
-    build: () => UploadIndicatorCubit(evidence),
-    expect: () => [
-      const UploadSummary(
-        activeCount: 2,
-        uploadedBytes: 5,
-        totalBytes: 10,
-        latestIncidentId: 'inc',
-      ),
-    ],
-  );
+    ).thenAnswer((_) async => Ok(_file('x', EvidenceState.hashing)));
+
+    test('chọn quá → chỉ thêm đủ giới hạn mỗi loại, đếm phần thừa', () async {
+      stubAdd();
+      when(() => picker.pickFromLibrary(limit: any(named: 'limit'))).thenAnswer(
+        (_) async => const Ok([
+          PickedMedia(path: '/v1.mp4', isVideo: true, bytes: mb),
+          PickedMedia(path: '/v2.mp4', isVideo: true, bytes: mb),
+          PickedMedia(path: '/p1.jpg', isVideo: false, bytes: mb),
+          PickedMedia(path: '/p2.jpg', isVideo: false, bytes: mb),
+          PickedMedia(path: '/p3.jpg', isVideo: false, bytes: mb),
+          PickedMedia(path: '/p4.jpg', isVideo: false, bytes: mb),
+        ]),
+      );
+      final c = build()..open('inc');
+
+      expect((await c.pickFromLibrary()).valueOrNull, (
+        added: 4,
+        tooLarge: 0,
+        overLimit: 2,
+      ));
+      verify(() => picker.pickFromLibrary(limit: 4)).called(1);
+      verifyNever(
+        () => evidence.addFile(
+          incidentId: any(named: 'incidentId'),
+          sourcePath: '/v2.mp4',
+          kind: any(named: 'kind'),
+        ),
+      );
+      await c.close();
+    });
+
+    test(
+      'đã đủ 3 ảnh → chụp ảnh không mở camera; thư viện chỉ còn 1',
+      () async {
+        stubAdd();
+        when(() => picker.pickFromLibrary(limit: any(named: 'limit')))
+            .thenAnswer((_) async => const Ok(<PickedMedia>[]));
+        final c = build()..open('inc');
+        files.add([
+          for (final id in ['a', 'b', 'c']) _file(id, EvidenceState.hashed),
+        ]);
+        await pumpEventQueue();
+
+        expect(c.state.canAdd(EvidenceKind.photo), isFalse);
+        expect(c.state.remaining(EvidenceKind.video), 1);
+        expect(await c.capture(EvidenceKind.photo), const Ok<Evidence?>(null));
+        verifyNever(() => picker.takePhoto());
+
+        await c.pickFromLibrary();
+        verify(() => picker.pickFromLibrary(limit: 1)).called(1);
+        await c.close();
+      },
+    );
+
+    test('đủ cả hai loại → không mở thư viện', () async {
+      final c = build()..open('inc');
+      files.add([
+        for (final id in ['a', 'b', 'c']) _file(id, EvidenceState.hashed),
+        _file('v', EvidenceState.hashed, kind: EvidenceKind.video),
+      ]);
+      await pumpEventQueue();
+
+      expect(c.state.canAddAny, isFalse);
+      expect((await c.pickFromLibrary()).valueOrNull, (
+        added: 0,
+        tooLarge: 0,
+        overLimit: 0,
+      ));
+      verifyNever(() => picker.pickFromLibrary(limit: any(named: 'limit')));
+      await c.close();
+    });
+  });
+
+  group('gửi sự cố', () {
+    test('chưa có file → không gửi', () async {
+      final c = build()..open('inc');
+      await pumpEventQueue();
+
+      expect(c.state.canSubmit, isFalse);
+      expect(await c.submit(), const Ok(unit));
+      verifyNever(() => evidence.submit(any()));
+      await c.close();
+    });
+
+    test('lưu ghi chú đang gõ rồi gửi', () async {
+      when(() => evidence.submit('inc'))
+          .thenAnswer((_) async => const Ok(unit));
+      final c = build()..open('inc');
+      files.add([_file('a', EvidenceState.hashed)]);
+      await pumpEventQueue();
+      c.draftNote = ' kẹt xe ';
+
+      expect(await c.submit(), const Ok(unit));
+      verifyInOrder([
+        () => evidence.updateNote('inc', 'kẹt xe'),
+        () => evidence.submit('inc'),
+      ]);
+      await c.close();
+    });
+
+    test('đã gửi + tải xong hết → hỏi server đúng một lần', () async {
+      when(() => evidence.watchIncident(any())).thenAnswer(
+        (_) => Stream.value(
+          Incident(
+            id: 'inc',
+            type: IncidentType.other,
+            occurredAt: _t0,
+            submittedAt: _t0,
+          ),
+        ),
+      );
+      when(() => evidence.refreshFromServer('inc'))
+          .thenAnswer((_) async => const Ok(unit));
+      final c = build()..open('inc');
+      files.add([_file('a', EvidenceState.uploading)]);
+      await pumpEventQueue();
+      verifyNever(() => evidence.refreshFromServer(any()));
+
+      files.add([_file('a', EvidenceState.verified)]);
+      await pumpEventQueue();
+      files.add([_file('a', EvidenceState.verified)]);
+      await pumpEventQueue();
+
+      expect(c.state.allUploaded, isTrue);
+      verify(() => evidence.refreshFromServer('inc')).called(1);
+      await c.close();
+    });
+  });
 }

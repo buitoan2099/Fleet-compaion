@@ -626,6 +626,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get alertEvidenceDraft => 'chưa gửi';
+
+  @override
   String alertEvidenceUploading(int count) {
     return '$count đang tải';
   }
@@ -692,14 +695,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get historyDrivingTime => 'Thời gian lái';
 
   @override
-  String get historyTodayShort => 'Nay';
-
-  @override
   String get historyWeekdayFormat => 'EEEEE';
 
   @override
   String historyChartSemantics(String total, int trips) {
-    return 'Quãng đường 7 ngày qua: $total km, $trips chuyến';
+    return 'Quãng đường tuần này: $total km, $trips chuyến';
   }
 
   @override
@@ -715,6 +715,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tripDetailChartCaption => 'Trục dọc: km/h · trục ngang: giờ';
+
+  @override
+  String get tripDetailChartZoomHint =>
+      'Chụm 2 ngón để phóng to, kéo ngang để xem';
+
+  @override
+  String get tripDetailChartReset => 'Đặt lại';
 
   @override
   String tripDetailMaxLine(int speed) {
@@ -941,6 +948,50 @@ class AppLocalizationsVi extends AppLocalizations {
   String get incidentRecordVideo => 'Quay video';
 
   @override
+  String get incidentPickFromLibrary => 'Chọn từ thư viện';
+
+  @override
+  String incidentFilesTooLarge(int count, int maxMb) {
+    return '$count tệp lớn hơn $maxMb MB, không thêm';
+  }
+
+  @override
+  String incidentFilesOverLimit(int count, int maxVideos, int maxPhotos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count file không được thêm: tối đa $maxVideos video và $maxPhotos ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentLimitHint(int maxVideos, int maxPhotos) {
+    return 'Tối đa $maxVideos video và $maxPhotos ảnh';
+  }
+
+  @override
+  String get incidentAdding => 'Đang thêm…';
+
+  @override
+  String get incidentDraftHint => 'File chỉ lưu trên máy tới khi bấm Gửi sự cố';
+
+  @override
+  String get incidentSubmit => 'Gửi sự cố';
+
+  @override
+  String get incidentSubmitted => 'Đã gửi sự cố – file đang tải lên';
+
+  @override
+  String incidentStatusUploading(int done, int total) {
+    return 'Đã gửi · đang tải $done/$total';
+  }
+
+  @override
+  String get incidentStatusDone => 'Đã gửi lên server';
+
+  @override
   String incidentEvidenceCount(int count) {
     return 'Bằng chứng ($count)';
   }
@@ -976,6 +1027,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get evidenceVerified => 'Đã xác minh';
+
+  @override
+  String get evidenceDraft => 'Chưa gửi';
+
+  @override
+  String get evidenceDraftDetail => 'lưu trên máy';
 
   @override
   String get evidenceMismatch => 'Sai hash';
@@ -1019,18 +1076,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get evidenceDelete => 'Xoá';
 
   @override
-  String get evidenceDeleteFromDevice => 'Xoá khỏi máy';
-
-  @override
   String get evidenceDeleteConfirmTitle => 'Xoá file này?';
 
   @override
-  String get evidenceDeleteConfirmUploading =>
-      'Việc tải sẽ dừng và file bị xoá khỏi máy.';
+  String get evidenceDeleteConfirmDraft => 'File sẽ bị xoá khỏi máy.';
 
   @override
-  String get evidenceDeleteConfirmVerified =>
-      'Chỉ xoá bản trên máy. Bản trên server vẫn được giữ.';
+  String get evidenceDeleteConfirmSubmitted => 'File sẽ bị xoá khỏi sự cố.';
+
+  @override
+  String get uploadIndicatorDone => 'Đã tải xong bằng chứng – chạm để xem';
+
+  @override
+  String get uploadSheetTitle => 'Bằng chứng đang tải';
+
+  @override
+  String get uploadSheetDoneTitle => 'Đã tải xong bằng chứng';
+
+  @override
+  String uploadSheetIncidentActive(int count, int percent) {
+    return 'Đang tải $count file · $percent%';
+  }
+
+  @override
+  String get uploadSheetIncidentDone => 'Đã tải xong tất cả file';
+
+  @override
+  String get uploadSheetHide => 'Ẩn';
 
   @override
   String uploadIndicatorActive(int count, int percent) {
@@ -1040,5 +1112,37 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String uploadIndicatorErrors(int count) {
     return '$count bằng chứng lỗi';
+  }
+
+  @override
+  String get alertsFilterIncidents => 'Sự cố';
+
+  @override
+  String get incidentListEmpty => 'Chưa có sự cố nào';
+
+  @override
+  String get incidentListEmptyHint =>
+      'Sự cố bạn báo khi đang chạy hoặc từ cảnh báo sẽ hiện ở đây.';
+
+  @override
+  String incidentListFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bằng chứng',
+      zero: 'Chưa có bằng chứng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentListUploading => 'Đang tải';
+
+  @override
+  String get incidentListSent => 'Đã gửi';
+
+  @override
+  String incidentListErrors(int count) {
+    return '$count lỗi';
   }
 }

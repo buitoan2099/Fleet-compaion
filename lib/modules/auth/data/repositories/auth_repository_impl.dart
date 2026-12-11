@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/biometric_auth.dart';
+import 'package:fleet_companion/modules/auth/data/datasources/session_api.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/token_refresher.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/token_storage.dart';
 import 'package:fleet_companion/modules/auth/domain/entities/auth_session.dart';
@@ -10,8 +11,13 @@ import 'package:fleet_companion/modules/auth/domain/entities/biometric_kind.dart
 import 'package:fleet_companion/modules/auth/domain/repositories/auth_repository.dart';
 import 'package:fleet_companion/shared/error/failure_mapper.dart';
 import 'package:injectable/injectable.dart';
+import 'package:meta/meta.dart';
 
 /// Giữ phiên đăng nhập cho cả app.
+///
+/// Mở app (splash, [restore]): còn phiên trên máy → hỏi server `GET /me` để
+/// biết phiên còn dùng được. Server từ chối → về màn đăng nhập. Mất mạng /
+/// server lỗi / quá [verifyTimeout] → vẫn vào (tài xế phải dùng được offline).
 ///
 /// Quy tắc sinh trắc học:
 /// - Chỉ bật được khi đã đăng nhập, và phải quét thành công.
@@ -24,6 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
     this._storage,
     this._biometric,
     this._refresher,
+    this._session,
   ) {
     _expiredSub = _refresher.sessionExpired.listen((_) => unawaited(_expire()));
   }
@@ -32,6 +39,13 @@ class AuthRepositoryImpl implements AuthRepository {
   final TokenStorage _storage;
   final BiometricAuth _biometric;
   final TokenRefresher _refresher;
+  final SessionApi _session;
+
+  /// Chờ server tối đa chừng này ở splash. Server ngủ (Render free dậy mất
+  /// 30–60 s) / mạng chậm → vào app luôn; request vẫn chạy tiếp, phiên bị từ
+  /// chối thì `sessionExpired` đưa về màn đăng nhập sau.
+  @visibleForTesting
+  Duration verifyTimeout = const Duration(seconds: 5);
   late final StreamSubscription<void> _expiredSub;
   final _changes = StreamController<AuthSession>.broadcast();
 
@@ -57,6 +71,11 @@ class AuthRepositoryImpl implements AuthRepository {
     final user = await _storage.readUser();
     if (_storage.refreshToken == null || user == null) {
       _emit(const AuthSession.signedOut());
+      return unit;
+    }
+    if (!await _sessionAlive()) {
+      // TokenRefresher đã xoá token; xoá nốt user + cờ sinh trắc học.
+      await _expire();
       return unit;
     }
     if (!await _storage.readBiometricEnabled()) {
@@ -163,6 +182,18 @@ class AuthRepositoryImpl implements AuthRepository {
     await _storage.clear();
     _emit(const AuthSession.signedOut());
     if (refresh != null) unawaited(_revoke(refresh));
+  }
+
+  /// `false` chỉ khi server từ chối refresh token (TokenRefresher đã xoá
+  /// token). Mọi lỗi khác (mất mạng, 5xx, refresh lỗi mạng, quá giờ) → `true`:
+  /// không đăng xuất vì lỗi mạng.
+  Future<bool> _sessionAlive() async {
+    try {
+      await guardApi(_session.me).timeout(verifyTimeout);
+    } on TimeoutException {
+      return true;
+    }
+    return _storage.refreshToken != null;
   }
 
   Future<void> _expire() async {

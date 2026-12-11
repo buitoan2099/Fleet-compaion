@@ -16,6 +16,9 @@ class Incidents extends Table {
   RealColumn get lat => real().nullable()();
   RealColumn get lng => real().nullable()();
   IntColumn get occurredAtMs => integer()();
+
+  /// `null` = nháp (không gửi gì). Có giá trị = người dùng đã bấm "Gửi sự cố".
+  IntColumn get submittedAtMs => integer().nullable()();
   IntColumn get metaVersion => integer().withDefault(const Constant(1))();
   IntColumn get syncedMetaVersion => integer().withDefault(const Constant(0))();
 
@@ -48,6 +51,10 @@ class EvidenceItems extends Table {
   IntColumn get uploadedBytes => integer().withDefault(const Constant(0))();
   IntColumn get chunkSize => integer().withDefault(const Constant(1 << 20))();
   IntColumn get createdAtMs => integer()();
+
+  /// Thời lượng video (đọc `mvhd` lúc thêm file); `null` = ảnh, hoặc định
+  /// dạng không đọc được.
+  IntColumn get durationMs => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

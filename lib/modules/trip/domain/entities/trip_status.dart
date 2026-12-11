@@ -31,6 +31,9 @@ sealed class TripStatus with _$TripStatus {
 
     /// seq của điểm cuối đã ghi (0 = chưa có điểm).
     required int lastSeq,
+
+    /// Tổng thời gian không ghi của các lần gián đoạn đã ghi tiếp.
+    @Default(Duration.zero) Duration paused,
   }) = TripRecording;
 
   /// Dừng ghi ngoài ý muốn; journal giữ các điểm trước đó. Kết thúc bằng `stop()`.
@@ -39,5 +42,17 @@ sealed class TripStatus with _$TripStatus {
     required DateTime startedAt,
     required int lastSeq,
     required TripInterruptReason reason,
+
+    /// Không gồm lần gián đoạn hiện tại (tính từ `interruptedAt`).
+    @Default(Duration.zero) Duration paused,
+
+    /// Lúc dừng ghi (app bị kill: ước lượng theo lần cuối còn ghi được).
+    DateTime? interruptedAt,
   }) = TripInterrupted;
+
+  const TripStatus._();
+
+  /// Mốc để đếm thời gian đã ghi: `now − elapsedFrom` = thời gian chuyến
+  /// không tính lúc app bị tắt / gián đoạn.
+  DateTime get elapsedFrom => startedAt.add(paused);
 }

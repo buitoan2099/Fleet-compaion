@@ -13,15 +13,15 @@ import 'package:fleet_companion/shared/ui/app_format.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_top_bar.dart';
 import 'package:fleet_companion/shared/ui/widgets/detail_stat.dart';
-import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
 import 'package:fleet_companion/shared/ui/widgets/list_item_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/section_title.dart';
 import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:go_router/go_router.dart';
 
 /// Chi tiết chuyến (ngoài khung tab). [TripDetailCubit] cấp ở router
 /// (đã gọi `open(id)`).
@@ -42,18 +42,11 @@ class TripDetailPage extends StatelessWidget {
           builder: (context, state) {
             final trip = state.trip;
             if (trip == null) {
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.screenH),
-                    child: _TopBar(title: '', subtitle: '', showBack: showBack),
-                  ),
-                  Expanded(
-                    child: state.tripLoaded
-                        ? _Message(text: context.lang.tripDetailNotFound)
-                        : const Center(child: CircularProgressIndicator()),
-                  ),
-                ],
+              return TopBarLayout(
+                topBar: AppTopBar(title: '', subtitle: '', showBack: showBack),
+                body: state.tripLoaded
+                    ? _Message(text: context.lang.tripDetailNotFound)
+                    : const Center(child: CircularProgressIndicator()),
               );
             }
             return _Content(
@@ -88,127 +81,75 @@ class _Content extends StatelessWidget {
     final lang = f.lang;
     final profile = state.profile;
     final end = trip.endedAt;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
-        AppSpacing.md,
-        AppSpacing.screenH,
-        AppSpacing.xxxl,
+    return TopBarLayout(
+      topBar: AppTopBar(
+        title: lang.historyTripTitle(f.time(trip.startedAt)),
+        subtitle:
+            '${f.day(trip.startedAt)} · ${f.time(trip.startedAt)}'
+            '${end == null ? '' : ' – ${f.time(end)}'}',
+        showBack: showBack,
       ),
-      children: [
-        _TopBar(
-          title: lang.historyTripTitle(f.time(trip.startedAt)),
-          subtitle:
-              '${f.day(trip.startedAt)} · ${f.time(trip.startedAt)}'
-              '${end == null ? '' : ' – ${f.time(end)}'}',
-          showBack: showBack,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.lg,
+          AppSpacing.screenH,
+          AppSpacing.xxxl,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        if (trip.interruptReason != null) ...[
-          _Banner(text: lang.tripDetailInterrupted),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        _MapCard(state: state, tileProvider: tileProvider),
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Expanded(
-              child: DetailStat(
-                label: lang.distance,
-                value: f.oneDecimal(trip.distanceKm),
-                unit: lang.unitKm,
-              ),
-            ),
-            Expanded(
-              child: DetailStat(
-                label: lang.tripDetailDuration,
-                value: trip.duration == null
-                    ? '–'
-                    : f.integer(trip.duration!.inMinutes),
-                unit: lang.unitMinutes,
-              ),
-            ),
-            Expanded(
-              child: DetailStat(
-                label: lang.tripDetailMaxSpeed,
-                value: profile?.maxSpeedKmh == null
-                    ? '–'
-                    : f.integer(profile!.maxSpeedKmh!),
-                unit: lang.unitKmh,
-              ),
-            ),
-            Expanded(
-              child: DetailStat(
-                label: lang.tripAverage,
-                value: trip.avgSpeedKmh == null
-                    ? '–'
-                    : f.integer(trip.avgSpeedKmh!),
-                unit: lang.unitKmh,
-              ),
-            ),
+        children: [
+          if (trip.interruptReason != null) ...[
+            _Banner(text: lang.tripDetailInterrupted),
+            const SizedBox(height: AppSpacing.lg),
           ],
-        ),
-        if (profile != null && profile.speeds.length >= 2) ...[
+          _MapCard(state: state, tileProvider: tileProvider),
           const SizedBox(height: AppSpacing.lg),
-          _SpeedCard(trip: trip, profile: profile),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        _SyncRow(trip: trip, profile: profile),
-      ],
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.title,
-    required this.subtitle,
-    required this.showBack,
-  });
-
-  final String title;
-  final String subtitle;
-  final bool showBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.textTheme;
-    return Row(
-      children: [
-        if (showBack)
-          IconSquareButton(
-            icon: AppIcons.chevronLeft,
-            tooltip: context.lang.commonBack,
-            onPressed: () => context.pop(),
-          )
-        else
-          // Giữ tiêu đề ở giữa như khi có nút.
-          const SizedBox(width: 40),
-        Expanded(
-          child: Column(
+          Row(
+            spacing: AppSpacing.sm,
             children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleMedium?.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: DetailStat(
+                  label: lang.distance,
+                  value: f.oneDecimal(trip.distanceKm),
+                  unit: lang.unitKm,
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                style: text.bodySmall?.copyWith(
-                  color: context.appColors.textMuted,
+              Expanded(
+                child: DetailStat(
+                  label: lang.tripDetailDuration,
+                  value: trip.duration == null
+                      ? '–'
+                      : f.integer(trip.duration!.inMinutes),
+                  unit: lang.unitMinutes,
+                ),
+              ),
+              Expanded(
+                child: DetailStat(
+                  label: lang.tripDetailMaxSpeed,
+                  value: profile?.maxSpeedKmh == null
+                      ? '–'
+                      : f.integer(profile!.maxSpeedKmh!),
+                  unit: lang.unitKmh,
+                ),
+              ),
+              Expanded(
+                child: DetailStat(
+                  label: lang.tripAverage,
+                  value: trip.avgSpeedKmh == null
+                      ? '–'
+                      : f.integer(trip.avgSpeedKmh!),
+                  unit: lang.unitKmh,
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 40),
-      ],
+          if (profile != null && profile.speeds.length >= 2) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _SpeedCard(trip: trip, profile: profile),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          _SyncRow(trip: trip, profile: profile),
+        ],
+      ),
     );
   }
 }

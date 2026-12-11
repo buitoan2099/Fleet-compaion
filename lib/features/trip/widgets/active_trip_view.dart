@@ -10,6 +10,7 @@ import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class ActiveTripView extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screenH),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const BoxConstraints(maxWidth: ContentWidth.form),
           child: BlocBuilder<TripCubit, TripScreenState>(
             buildWhen: (prev, next) =>
                 prev.status.runtimeType != next.status.runtimeType ||
@@ -54,8 +55,8 @@ class ActiveTripView extends StatelessWidget {
                         ),
                       ),
                       switch (status) {
-                        TripRecording(:final startedAt) => ElapsedChip(
-                          startedAt: startedAt,
+                        final TripRecording s => ElapsedChip(
+                          startedAt: s.elapsedFrom,
                         ),
                         _ => StatusChip(
                           label: lang.tripStatusInterrupted,

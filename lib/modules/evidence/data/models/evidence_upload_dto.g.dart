@@ -71,3 +71,45 @@ Map<String, dynamic> _$IncidentUploadDtoToJson(_IncidentUploadDto instance) =>
       'lat': instance.lat,
       'lng': instance.lng,
     };
+
+_ServerEvidenceDto _$ServerEvidenceDtoFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('_ServerEvidenceDto', json, ($checkedConvert) {
+      final val = _ServerEvidenceDto(
+        uploadId: $checkedConvert('uploadId', (v) => v as String),
+        sha256: $checkedConvert('sha256', (v) => v as String),
+        size: $checkedConvert('size', (v) => (v as num).toInt()),
+      );
+      return val;
+    });
+
+Map<String, dynamic> _$ServerEvidenceDtoToJson(_ServerEvidenceDto instance) =>
+    <String, dynamic>{
+      'uploadId': instance.uploadId,
+      'sha256': instance.sha256,
+      'size': instance.size,
+    };
+
+_ServerIncidentDto _$ServerIncidentDtoFromJson(Map<String, dynamic> json) =>
+    $checkedCreate('_ServerIncidentDto', json, ($checkedConvert) {
+      final val = _ServerIncidentDto(
+        id: $checkedConvert('id', (v) => v as String),
+        evidence: $checkedConvert(
+          'evidence',
+          (v) =>
+              (v as List<dynamic>?)
+                  ?.map(
+                    (e) =>
+                        ServerEvidenceDto.fromJson(e as Map<String, dynamic>),
+                  )
+                  .toList() ??
+              const <ServerEvidenceDto>[],
+        ),
+      );
+      return val;
+    });
+
+Map<String, dynamic> _$ServerIncidentDtoToJson(_ServerIncidentDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'evidence': instance.evidence.map((e) => e.toJson()).toList(),
+    };

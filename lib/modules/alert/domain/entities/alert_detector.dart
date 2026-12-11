@@ -17,8 +17,15 @@ class AlertDetector {
   /// số đọc dao động quanh 15 % (xe nghiêng, sóng xăng) không báo liên tục.
   static const lowFuelRearmPercent = 20.0;
 
-  /// Cùng khoá trong khoảng này → không tạo cảnh báo mới.
+  /// Cùng khoá trong khoảng này → không tạo cảnh báo mới (bản prod).
   static const repeatAfter = Duration(minutes: 30);
+
+  /// Bản dev: ngắn để thử lại cảnh báo (ngắt / kết nối lại simulator) mà
+  /// không phải chờ nửa tiếng.
+  static const repeatAfterDev = Duration(minutes: 1);
+
+  /// Tên DI của khoảng chặn trùng đang dùng (app chọn theo flavor).
+  static const repeatAfterName = 'alertRepeatAfter';
 
   var _activeCodes = <String>{};
   var _fuelArmed = true;

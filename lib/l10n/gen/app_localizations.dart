@@ -1112,6 +1112,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 file} other{{count} files}}'**
   String alertEvidenceCount(int count);
 
+  /// No description provided for @alertEvidenceDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent'**
+  String get alertEvidenceDraft;
+
   /// No description provided for @alertEvidenceUploading.
   ///
   /// In en, this message translates to:
@@ -1214,12 +1220,6 @@ abstract class AppLocalizations {
   /// **'Driving time'**
   String get historyDrivingTime;
 
-  /// No description provided for @historyTodayShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get historyTodayShort;
-
   /// intl DateFormat pattern for weekday labels under the weekly chart (en: Mon, vi: T2).
   ///
   /// In en, this message translates to:
@@ -1229,7 +1229,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyChartSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Distance in the last 7 days: {total} km, {trips} trips'**
+  /// **'Distance this week: {total} km, {trips} trips'**
   String historyChartSemantics(String total, int trips);
 
   /// No description provided for @tripDetailNotFound.
@@ -1255,6 +1255,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vertical axis: km/h · horizontal axis: time'**
   String get tripDetailChartCaption;
+
+  /// No description provided for @tripDetailChartZoomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom, drag to scroll'**
+  String get tripDetailChartZoomHint;
+
+  /// No description provided for @tripDetailChartReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom'**
+  String get tripDetailChartReset;
 
   /// No description provided for @tripDetailMaxLine.
   ///
@@ -1622,6 +1634,66 @@ abstract class AppLocalizations {
   /// **'Record video'**
   String get incidentRecordVideo;
 
+  /// No description provided for @incidentPickFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from library'**
+  String get incidentPickFromLibrary;
+
+  /// No description provided for @incidentFilesTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file is larger than {maxMb} MB and was not added} other{{count} files are larger than {maxMb} MB and were not added}}'**
+  String incidentFilesTooLarge(int count, int maxMb);
+
+  /// No description provided for @incidentFilesOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file was not added: up to {maxVideos} video and {maxPhotos} photos} other{{count} files were not added: up to {maxVideos} video and {maxPhotos} photos}}'**
+  String incidentFilesOverLimit(int count, int maxVideos, int maxPhotos);
+
+  /// No description provided for @incidentLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {maxVideos} video and {maxPhotos} photos'**
+  String incidentLimitHint(int maxVideos, int maxPhotos);
+
+  /// No description provided for @incidentAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding…'**
+  String get incidentAdding;
+
+  /// No description provided for @incidentDraftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Files stay on this device until you send the incident'**
+  String get incidentDraftHint;
+
+  /// No description provided for @incidentSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send incident'**
+  String get incidentSubmit;
+
+  /// No description provided for @incidentSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident sent – files are uploading'**
+  String get incidentSubmitted;
+
+  /// No description provided for @incidentStatusUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent · uploading {done}/{total}'**
+  String incidentStatusUploading(int done, int total);
+
+  /// No description provided for @incidentStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the server'**
+  String get incidentStatusDone;
+
   /// No description provided for @incidentEvidenceCount.
   ///
   /// In en, this message translates to:
@@ -1687,6 +1759,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified'**
   String get evidenceVerified;
+
+  /// No description provided for @evidenceDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get evidenceDraft;
+
+  /// No description provided for @evidenceDraftDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'saved on this device'**
+  String get evidenceDraftDetail;
 
   /// No description provided for @evidenceMismatch.
   ///
@@ -1766,29 +1850,59 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get evidenceDelete;
 
-  /// No description provided for @evidenceDeleteFromDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete from device'**
-  String get evidenceDeleteFromDevice;
-
   /// No description provided for @evidenceDeleteConfirmTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete this file?'**
   String get evidenceDeleteConfirmTitle;
 
-  /// No description provided for @evidenceDeleteConfirmUploading.
+  /// No description provided for @evidenceDeleteConfirmDraft.
   ///
   /// In en, this message translates to:
-  /// **'The upload stops and the file is removed from this device.'**
-  String get evidenceDeleteConfirmUploading;
+  /// **'The file is removed from this device.'**
+  String get evidenceDeleteConfirmDraft;
 
-  /// No description provided for @evidenceDeleteConfirmVerified.
+  /// No description provided for @evidenceDeleteConfirmSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Only the copy on this device is removed. The server keeps its copy.'**
-  String get evidenceDeleteConfirmVerified;
+  /// **'The file is removed from this incident.'**
+  String get evidenceDeleteConfirmSubmitted;
+
+  /// No description provided for @uploadIndicatorDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence uploaded – tap to view'**
+  String get uploadIndicatorDone;
+
+  /// No description provided for @uploadSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading evidence'**
+  String get uploadSheetTitle;
+
+  /// No description provided for @uploadSheetDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence uploaded'**
+  String get uploadSheetDoneTitle;
+
+  /// No description provided for @uploadSheetIncidentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {count} files · {percent}%'**
+  String uploadSheetIncidentActive(int count, int percent);
+
+  /// No description provided for @uploadSheetIncidentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All files uploaded'**
+  String get uploadSheetIncidentDone;
+
+  /// No description provided for @uploadSheetHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get uploadSheetHide;
 
   /// No description provided for @uploadIndicatorActive.
   ///
@@ -1801,6 +1915,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} evidence files failed'**
   String uploadIndicatorErrors(int count);
+
+  /// No description provided for @alertsFilterIncidents.
+  ///
+  /// In en, this message translates to:
+  /// **'Incidents'**
+  String get alertsFilterIncidents;
+
+  /// No description provided for @incidentListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No incidents yet'**
+  String get incidentListEmpty;
+
+  /// No description provided for @incidentListEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Incidents you report while driving or from an alert show up here.'**
+  String get incidentListEmptyHint;
+
+  /// No description provided for @incidentListFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No evidence} =1{1 evidence file} other{{count} evidence files}}'**
+  String incidentListFiles(int count);
+
+  /// No description provided for @incidentListUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get incidentListUploading;
+
+  /// No description provided for @incidentListSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get incidentListSent;
+
+  /// No description provided for @incidentListErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String incidentListErrors(int count);
 }
 
 class _AppLocalizationsDelegate

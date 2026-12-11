@@ -58,6 +58,8 @@ import 'package:fleet_companion/modules/auth/data/datasources/auth_token_provide
     as _i370;
 import 'package:fleet_companion/modules/auth/data/datasources/biometric_auth.dart'
     as _i915;
+import 'package:fleet_companion/modules/auth/data/datasources/session_api.dart'
+    as _i662;
 import 'package:fleet_companion/modules/auth/data/datasources/token_refresher.dart'
     as _i413;
 import 'package:fleet_companion/modules/auth/data/datasources/token_storage.dart'
@@ -68,6 +70,8 @@ import 'package:fleet_companion/modules/auth/domain/repositories/auth_repository
     as _i462;
 import 'package:fleet_companion/modules/evidence/data/datasources/uploads_client.dart'
     as _i264;
+import 'package:fleet_companion/modules/evidence/data/datasources/video_thumbnailer.dart'
+    as _i266;
 import 'package:fleet_companion/modules/evidence/data/repositories/evidence_repository_impl.dart'
     as _i674;
 import 'package:fleet_companion/modules/evidence/data/repositories/evidence_signals.dart'
@@ -157,6 +161,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i682.VehicleLinkClient>(() => registerModule.vehicleLink);
     gh.lazySingleton<_i141.AppDatabase>(() => registerModule.database);
     gh.lazySingleton<_i895.Connectivity>(() => registerModule.connectivity);
+    gh.lazySingleton<_i266.VideoThumbnailer>(() => _i266.VideoThumbnailer());
     gh.lazySingleton<_i773.EvidenceSignals>(() => _i773.EvidenceSignals());
     gh.lazySingleton<_i25.LoadingCubit>(() => _i25.LoadingCubit());
     gh.lazySingleton<_i638.MediaPicker>(() => _i638.MediaPicker());
@@ -194,19 +199,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i915.BiometricAuth>(
       () => _i915.BiometricAuth(gh<_i152.LocalAuthentication>()),
     );
-    gh.lazySingleton<_i938.EvidenceRepository>(
-      () => _i674.EvidenceRepositoryImpl(
-        gh<_i141.AppDatabase>(),
-        gh<_i773.EvidenceSignals>(),
-      ),
-    );
     gh.lazySingleton<_i424.NotificationPermissionRepository>(
       () => _i416.NotificationPermissionRepositoryImpl(
         gh<_i682.VehicleLinkClient>(),
       ),
     );
-    gh.factory<_i737.AlertsCubit>(
-      () => _i737.AlertsCubit(gh<_i56.AlertRepository>()),
+    gh.factory<Duration>(
+      () => registerModule.alertRepeatAfter(gh<_i333.AppConfig>()),
+      instanceName: 'alertRepeatAfter',
     );
     gh.lazySingleton<_i301.AppPrefsStore>(
       () => _i301.AppPrefsStore(gh<_i239.KeyValueStore>()),
@@ -216,15 +216,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i625.VehicleRepository>(),
         gh<_i1031.TripRepository>(),
         gh<_i272.AlertRepository>(),
-      ),
-    );
-    gh.factory<_i166.UploadIndicatorCubit>(
-      () => _i166.UploadIndicatorCubit(gh<_i185.EvidenceRepository>()),
-    );
-    gh.factory<_i810.IncidentReportCubit>(
-      () => _i810.IncidentReportCubit(
-        gh<_i185.EvidenceRepository>(),
-        gh<_i638.MediaPicker>(),
+        gh<Duration>(instanceName: 'alertRepeatAfter'),
       ),
     );
     gh.factory<_i1024.AlertBadgeCubit>(
@@ -259,39 +251,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i413.TokenRefresher(gh<_i218.AuthApi>(), gh<_i978.TokenStorage>()),
       dispose: (i) => i.dispose(),
     );
-    gh.lazySingleton<_i462.AuthRepository>(
-      () => _i828.AuthRepositoryImpl(
-        gh<_i218.AuthApi>(),
-        gh<_i978.TokenStorage>(),
-        gh<_i915.BiometricAuth>(),
-        gh<_i413.TokenRefresher>(),
-      ),
-    );
     gh.lazySingleton<_i355.TokenProvider>(
       () => _i370.AuthTokenProvider(
         gh<_i978.TokenStorage>(),
         gh<_i413.TokenRefresher>(),
-      ),
-    );
-    gh.factory<_i813.DashboardCubit>(
-      () => _i813.DashboardCubit(
-        gh<_i625.VehicleRepository>(),
-        gh<_i101.AuthRepository>(),
-      ),
-    );
-    gh.factory<_i898.SettingsCubit>(
-      () => _i898.SettingsCubit(
-        gh<_i101.AuthRepository>(),
-        gh<_i625.VehicleRepository>(),
-      ),
-    );
-    gh.factory<_i287.SplashCubit>(
-      () => _i287.SplashCubit(gh<_i101.AuthRepository>()),
-    );
-    gh.factory<_i976.LoginCubit>(
-      () => _i976.LoginCubit(
-        gh<_i101.AuthRepository>(),
-        gh<_i786.LoadingController>(),
       ),
     );
     gh.lazySingleton<_i361.Dio>(
@@ -301,10 +264,28 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'bareDio'),
       ),
     );
+    gh.lazySingleton<_i662.SessionApi>(() => _i662.SessionApi(gh<_i361.Dio>()));
     gh.lazySingleton<_i264.UploadsClient>(
       () => _i264.UploadsClient(gh<_i361.Dio>()),
     );
     gh.lazySingleton<_i127.TripApi>(() => _i127.TripApi(gh<_i361.Dio>()));
+    gh.lazySingleton<_i462.AuthRepository>(
+      () => _i828.AuthRepositoryImpl(
+        gh<_i218.AuthApi>(),
+        gh<_i978.TokenStorage>(),
+        gh<_i915.BiometricAuth>(),
+        gh<_i413.TokenRefresher>(),
+        gh<_i662.SessionApi>(),
+      ),
+    );
+    gh.lazySingleton<_i938.EvidenceRepository>(
+      () => _i674.EvidenceRepositoryImpl(
+        gh<_i141.AppDatabase>(),
+        gh<_i773.EvidenceSignals>(),
+        gh<_i264.UploadsClient>(),
+        gh<_i266.VideoThumbnailer>(),
+      ),
+    );
     gh.lazySingleton<_i932.TripHistoryRepository>(
       () => _i668.TripHistoryRepositoryImpl(
         gh<_i141.AppDatabase>(),
@@ -326,11 +307,47 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i127.TripApi>(),
       ),
     );
+    gh.factory<_i813.DashboardCubit>(
+      () => _i813.DashboardCubit(
+        gh<_i625.VehicleRepository>(),
+        gh<_i101.AuthRepository>(),
+      ),
+    );
+    gh.factory<_i737.AlertsCubit>(
+      () => _i737.AlertsCubit(
+        gh<_i56.AlertRepository>(),
+        gh<_i185.EvidenceRepository>(),
+      ),
+    );
     gh.lazySingleton<_i677.EvidenceSyncRepository>(
       () => _i838.EvidenceSyncRepositoryImpl(
         gh<_i141.AppDatabase>(),
         gh<_i264.UploadsClient>(),
         gh<_i773.EvidenceSignals>(),
+      ),
+    );
+    gh.factory<_i898.SettingsCubit>(
+      () => _i898.SettingsCubit(
+        gh<_i101.AuthRepository>(),
+        gh<_i625.VehicleRepository>(),
+      ),
+    );
+    gh.factory<_i166.UploadIndicatorCubit>(
+      () => _i166.UploadIndicatorCubit(gh<_i185.EvidenceRepository>()),
+    );
+    gh.factory<_i287.SplashCubit>(
+      () => _i287.SplashCubit(gh<_i101.AuthRepository>()),
+    );
+    gh.factory<_i976.LoginCubit>(
+      () => _i976.LoginCubit(
+        gh<_i101.AuthRepository>(),
+        gh<_i786.LoadingController>(),
+      ),
+    );
+    gh.factory<_i810.IncidentReportCubit>(
+      () => _i810.IncidentReportCubit(
+        gh<_i185.EvidenceRepository>(),
+        gh<_i638.MediaPicker>(),
       ),
     );
     gh.lazySingleton<_i784.SyncRepository>(

@@ -12,6 +12,9 @@ abstract class TripUploadDto with _$TripUploadDto {
     DateTime? endedAt,
     String? interruptReason,
     double? distanceM,
+
+    /// Tổng thời gian không ghi (ms) – trừ khỏi `endedAt − startedAt`.
+    @Default(0) int pausedMs,
   }) = _TripUploadDto;
 
   factory TripUploadDto.fromJson(Map<String, dynamic> json) =>

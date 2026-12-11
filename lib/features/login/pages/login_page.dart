@@ -9,6 +9,7 @@ import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_text_field.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Center(
             child: ConstrainedBox(
               // Form đọc: tối đa 480 trên màn rộng.
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(maxWidth: ContentWidth.form),
               // Không còn ghi chú dính đáy → không cần IntrinsicHeight/minHeight;
               // cuộn được khi bàn phím mở.
               child: const SingleChildScrollView(

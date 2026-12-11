@@ -18,6 +18,7 @@ _TripUploadDto _$TripUploadDtoFromJson(
     ),
     interruptReason: $checkedConvert('interruptReason', (v) => v as String?),
     distanceM: $checkedConvert('distanceM', (v) => (v as num?)?.toDouble()),
+    pausedMs: $checkedConvert('pausedMs', (v) => (v as num?)?.toInt() ?? 0),
   );
   return val;
 });
@@ -29,6 +30,7 @@ Map<String, dynamic> _$TripUploadDtoToJson(_TripUploadDto instance) =>
       'endedAt': instance.endedAt?.toIso8601String(),
       'interruptReason': instance.interruptReason,
       'distanceM': instance.distanceM,
+      'pausedMs': instance.pausedMs,
     };
 
 _TrackPointUploadDto _$TrackPointUploadDtoFromJson(

@@ -74,7 +74,12 @@ void main() {
             ),
           );
         });
-    monitor = AlertMonitorImpl(vehicle, trips, alerts)..start();
+    monitor = AlertMonitorImpl(
+      vehicle,
+      trips,
+      alerts,
+      AlertDetector.repeatAfter,
+    )..start();
   });
 
   tearDown(() async {

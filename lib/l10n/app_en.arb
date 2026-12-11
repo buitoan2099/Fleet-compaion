@@ -346,6 +346,7 @@
       }
     }
   },
+  "alertEvidenceDraft": "not sent",
   "alertEvidenceUploading": "{count} uploading",
   "@alertEvidenceUploading": {
     "placeholders": {
@@ -401,12 +402,11 @@
   },
   "historyDailyDistance": "Distance per day (km)",
   "historyDrivingTime": "Driving time",
-  "historyTodayShort": "Today",
   "historyWeekdayFormat": "E",
   "@historyWeekdayFormat": {
     "description": "intl DateFormat pattern for weekday labels under the weekly chart (en: Mon, vi: T2)."
   },
-  "historyChartSemantics": "Distance in the last 7 days: {total} km, {trips} trips",
+  "historyChartSemantics": "Distance this week: {total} km, {trips} trips",
   "@historyChartSemantics": {
     "placeholders": {
       "total": {
@@ -421,6 +421,8 @@
   "tripDetailNoPoints": "No route points were recorded for this trip",
   "tripDetailRouteOnServer": "This route is stored on the server. Connect to the internet to view it.",
   "tripDetailChartCaption": "Vertical axis: km/h · horizontal axis: time",
+  "tripDetailChartZoomHint": "Pinch to zoom, drag to scroll",
+  "tripDetailChartReset": "Reset zoom",
   "tripDetailMaxLine": "max {speed}",
   "@tripDetailMaxLine": {
     "placeholders": {
@@ -563,6 +565,31 @@
   "incidentNoteHint": "What happened? (optional)",
   "incidentTakePhoto": "Take photo",
   "incidentRecordVideo": "Record video",
+  "incidentPickFromLibrary": "Choose from library",
+  "incidentFilesTooLarge": "{count, plural, =1{1 file is larger than {maxMb} MB and was not added} other{{count} files are larger than {maxMb} MB and were not added}}",
+  "@incidentFilesTooLarge": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "maxMb": {"type": "int"}
+    }
+  },
+  "incidentFilesOverLimit": "{count, plural, =1{1 file was not added: up to {maxVideos} video and {maxPhotos} photos} other{{count} files were not added: up to {maxVideos} video and {maxPhotos} photos}}",
+  "@incidentFilesOverLimit": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "maxVideos": {"type": "int"},
+      "maxPhotos": {"type": "int"}
+    }
+  },
+  "incidentLimitHint": "Up to {maxVideos} video and {maxPhotos} photos",
+  "@incidentLimitHint": {"placeholders": {"maxVideos": {"type": "int"}, "maxPhotos": {"type": "int"}}},
+  "incidentAdding": "Adding…",
+  "incidentDraftHint": "Files stay on this device until you send the incident",
+  "incidentSubmit": "Send incident",
+  "incidentSubmitted": "Incident sent – files are uploading",
+  "incidentStatusUploading": "Sent · uploading {done}/{total}",
+  "@incidentStatusUploading": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "incidentStatusDone": "Sent to the server",
   "incidentEvidenceCount": "Evidence ({count})",
   "@incidentEvidenceCount": {"placeholders": {"count": {"type": "int"}}},
   "incidentVerifiedCount": "{verified}/{total} verified",
@@ -576,6 +603,8 @@
   "evidenceQueued": "Queued",
   "evidenceQueuedDetail": "uploads when online",
   "evidenceVerified": "Verified",
+  "evidenceDraft": "Not sent",
+  "evidenceDraftDetail": "saved on this device",
   "evidenceMismatch": "Hash mismatch",
   "evidenceMismatchDetail": "The server copy differs from the original – upload again",
   "evidenceMissing": "File lost",
@@ -590,12 +619,27 @@
   "evidenceCopied": "Copied",
   "evidenceRestart": "Upload again",
   "evidenceDelete": "Delete",
-  "evidenceDeleteFromDevice": "Delete from device",
   "evidenceDeleteConfirmTitle": "Delete this file?",
-  "evidenceDeleteConfirmUploading": "The upload stops and the file is removed from this device.",
-  "evidenceDeleteConfirmVerified": "Only the copy on this device is removed. The server keeps its copy.",
+  "evidenceDeleteConfirmDraft": "The file is removed from this device.",
+  "evidenceDeleteConfirmSubmitted": "The file is removed from this incident.",
+  "uploadIndicatorDone": "Evidence uploaded – tap to view",
+  "uploadSheetTitle": "Uploading evidence",
+  "uploadSheetDoneTitle": "Evidence uploaded",
+  "uploadSheetIncidentActive": "Uploading {count} files · {percent}%",
+  "@uploadSheetIncidentActive": {"placeholders": {"count": {"type": "int"}, "percent": {"type": "int"}}},
+  "uploadSheetIncidentDone": "All files uploaded",
+  "uploadSheetHide": "Hide",
   "uploadIndicatorActive": "Uploading {count} evidence files, {percent}%",
   "@uploadIndicatorActive": {"placeholders": {"count": {"type": "int"}, "percent": {"type": "int"}}},
   "uploadIndicatorErrors": "{count} evidence files failed",
-  "@uploadIndicatorErrors": {"placeholders": {"count": {"type": "int"}}}
+  "@uploadIndicatorErrors": {"placeholders": {"count": {"type": "int"}}},
+  "alertsFilterIncidents": "Incidents",
+  "incidentListEmpty": "No incidents yet",
+  "incidentListEmptyHint": "Incidents you report while driving or from an alert show up here.",
+  "incidentListFiles": "{count, plural, =0{No evidence} =1{1 evidence file} other{{count} evidence files}}",
+  "@incidentListFiles": {"placeholders": {"count": {"type": "int"}}},
+  "incidentListUploading": "Uploading",
+  "incidentListSent": "Sent",
+  "incidentListErrors": "{count} failed",
+  "@incidentListErrors": {"placeholders": {"count": {"type": "int"}}}
 }

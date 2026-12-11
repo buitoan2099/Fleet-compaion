@@ -47,27 +47,86 @@ void main() {
   setUp(() => alerts = _MockAlerts());
 
   group('AlertsCubit', () {
+    late _MockEvidence evidence;
+    Incident incident(String id, DateTime at, {bool submitted = true}) =>
+        Incident(
+          id: id,
+          type: IncidentType.other,
+          occurredAt: at,
+          submittedAt: submitted ? at : null,
+        );
+    setUp(() {
+      evidence = _MockEvidence();
+      when(evidence.watchIncidents)
+          .thenAnswer((_) => const Stream<List<IncidentOverview>>.empty());
+    });
+
     blocTest<AlertsCubit, AlertsState>(
       'nghe danh sách; bật "chưa đọc"',
       setUp: () =>
           when(() => alerts.watchAlerts())
               .thenAnswer((_) => Stream.value([dtc, fuel])),
-      build: () => AlertsCubit(alerts),
+      build: () => AlertsCubit(alerts, evidence),
       act: (c) async {
         await pumpEventQueue();
-        c.setUnreadOnly(value: true);
+        c.setTab(AlertsTab.unread);
       },
       expect: () => [
         AlertsState(alerts: [dtc, fuel], loading: false),
-        AlertsState(alerts: [dtc, fuel], loading: false, unreadOnly: true),
+        AlertsState(alerts: [dtc, fuel], loading: false, tab: AlertsTab.unread),
       ],
     );
 
-    test('visible: chưa đọc; hasUnread', () {
-      final state = AlertsState(alerts: [dtc, fuel], loading: false);
+    blocTest<AlertsCubit, AlertsState>(
+      'nghe sự cố, bỏ nháp rỗng',
+      setUp: () {
+        when(() => alerts.watchAlerts())
+            .thenAnswer((_) => const Stream<List<Alert>>.empty());
+        when(evidence.watchIncidents).thenAnswer(
+          (_) => Stream.value([
+            IncidentOverview(incident: incident('empty', t0, submitted: false)),
+            IncidentOverview(incident: incident('sent', t0), fileCount: 1),
+          ]),
+        );
+      },
+      build: () => AlertsCubit(alerts, evidence),
+      act: (_) => pumpEventQueue(),
+      expect: () => [
+        isA<AlertsState>().having(
+          (s) => s.incidents.map((i) => i.incident.id),
+          'incidents',
+          ['sent'],
+        ),
+      ],
+    );
+
+    test('visible: Tất cả trộn theo thời gian, bỏ sự cố đã gắn cảnh báo', () {
+      final later = t0.add(const Duration(hours: 1));
+      final earlier = t0.subtract(const Duration(hours: 1));
+      final state = AlertsState(
+        alerts: [
+          dtc.copyWith(incidentId: 'linked'),
+          fuel,
+        ],
+        incidents: [
+          IncidentOverview(incident: incident('new', later)),
+          IncidentOverview(incident: incident('linked', t0)),
+          IncidentOverview(incident: incident('old', earlier)),
+        ],
+        loading: false,
+      );
+      String idOf(AlertsEntry e) => switch (e) {
+        AlertEntry(:final alert) => alert.id,
+        IncidentEntry(:final item) => item.incident.id,
+      };
+      expect(state.visible.map(idOf), ['new', 'a1', 'a2', 'old']);
+      expect(state.copyWith(tab: AlertsTab.unread).visible.map(idOf), ['a1']);
+      expect(state.copyWith(tab: AlertsTab.incidents).visible.map(idOf), [
+        'new',
+        'linked',
+        'old',
+      ]);
       expect(state.hasUnread, isTrue);
-      expect(state.visible, [dtc, fuel]);
-      expect(state.copyWith(unreadOnly: true).visible, [dtc]);
       expect(AlertsState(alerts: [fuel]).hasUnread, isFalse);
     });
 
@@ -76,7 +135,7 @@ void main() {
       setUp: () =>
           when(() => alerts.watchAlerts())
               .thenAnswer((_) => Stream.error(const StorageFailure('db'))),
-      build: () => AlertsCubit(alerts),
+      build: () => AlertsCubit(alerts, evidence),
       act: (_) => pumpEventQueue(),
       expect: () => [
         const AlertsState(loading: false, failure: StorageFailure('db')),
@@ -208,5 +267,39 @@ void main() {
         ).called(1);
       },
     );
+  });
+
+  group('AlertDetailState bằng chứng', () {
+    Evidence file(EvidenceState state, {bool draft = false}) => Evidence(
+      id: '$state$draft',
+      incidentId: 'inc1',
+      fileName: 'a.jpg',
+      kind: EvidenceKind.photo,
+      sizeBytes: 1,
+      state: state,
+      uploadedBytes: 0,
+      createdAt: DateTime.utc(2026, 12, 11),
+      draft: draft,
+    );
+
+    test('nháp: không tính là đang tải', () {
+      final s = AlertDetailState(
+        evidence: [file(EvidenceState.hashed, draft: true)],
+      );
+      expect(s.uploadingCount, 0);
+      expect(s.draft, isTrue);
+    });
+
+    test('đã gửi: file chờ / đang tải được đếm, verified thì không', () {
+      final s = AlertDetailState(
+        evidence: [
+          file(EvidenceState.hashed),
+          file(EvidenceState.uploading),
+          file(EvidenceState.verified),
+        ],
+      );
+      expect(s.uploadingCount, 2);
+      expect(s.draft, isFalse);
+    });
   });
 }

@@ -16,9 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$AlertsState {
 
 /// Mới nhất trước.
- List<Alert> get alerts;/// Chưa đọc xong lần đầu → skeleton.
- bool get loading;/// Chỉ hiện cảnh báo chưa đọc.
- bool get unreadOnly; Failure? get failure;
+ List<Alert> get alerts;/// Mới nhất trước, đã bỏ nháp rỗng.
+ List<IncidentOverview> get incidents;/// Chưa đọc xong cảnh báo lần đầu → skeleton.
+ bool get loading; AlertsTab get tab; Failure? get failure;
 /// Create a copy of AlertsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AlertsStateCopyWith<AlertsState> get copyWith => _$AlertsStateCopyWithImpl<Aler
 @override
 bool operator ==(Object other) {
   final _this = this as AlertsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AlertsState&&const DeepCollectionEquality().equals(other.alerts, _this.alerts)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.unreadOnly, _this.unreadOnly) || other.unreadOnly == _this.unreadOnly)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AlertsState&&const DeepCollectionEquality().equals(other.alerts, _this.alerts)&&const DeepCollectionEquality().equals(other.incidents, _this.incidents)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.tab, _this.tab) || other.tab == _this.tab)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AlertsState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.alerts),_this.loading,_this.unreadOnly,_this.failure);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.alerts),const DeepCollectionEquality().hash(_this.incidents),_this.loading,_this.tab,_this.failure);
 }
 
 @override
 String toString() {
   final _this = this as AlertsState;
-  return 'AlertsState(alerts: ${_this.alerts}, loading: ${_this.loading}, unreadOnly: ${_this.unreadOnly}, failure: ${_this.failure})';
+  return 'AlertsState(alerts: ${_this.alerts}, incidents: ${_this.incidents}, loading: ${_this.loading}, tab: ${_this.tab}, failure: ${_this.failure})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AlertsStateCopyWith<$Res>  {
   factory $AlertsStateCopyWith(AlertsState value, $Res Function(AlertsState) _then) = _$AlertsStateCopyWithImpl;
 @useResult
 $Res call({
- List<Alert> alerts, bool loading, bool unreadOnly, Failure? failure
+ List<Alert> alerts, List<IncidentOverview> incidents, bool loading, AlertsTab tab, Failure? failure
 });
 
 
@@ -71,12 +71,13 @@ class _$AlertsStateCopyWithImpl<$Res>
 
 /// Create a copy of AlertsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? alerts = null,Object? loading = null,Object? unreadOnly = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? alerts = null,Object? incidents = null,Object? loading = null,Object? tab = null,Object? failure = freezed,}) {
   return _then(AlertsState(
 alerts: null == alerts ? _self.alerts : alerts // ignore: cast_nullable_to_non_nullable
-as List<Alert>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,unreadOnly: null == unreadOnly ? _self.unreadOnly : unreadOnly // ignore: cast_nullable_to_non_nullable
-as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as List<Alert>,incidents: null == incidents ? _self.incidents : incidents // ignore: cast_nullable_to_non_nullable
+as List<IncidentOverview>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
+as bool,tab: null == tab ? _self.tab : tab // ignore: cast_nullable_to_non_nullable
+as AlertsTab,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Alert> alerts,  bool loading,  bool unreadOnly,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Alert> alerts,  List<IncidentOverview> incidents,  bool loading,  AlertsTab tab,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AlertsState() when $default != null:
-return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case _:
+return $default(_that.alerts,_that.incidents,_that.loading,_that.tab,_that.failure);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Alert> alerts,  bool loading,  bool unreadOnly,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Alert> alerts,  List<IncidentOverview> incidents,  bool loading,  AlertsTab tab,  Failure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _AlertsState():
-return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case _:
+return $default(_that.alerts,_that.incidents,_that.loading,_that.tab,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Alert> alerts,  bool loading,  bool unreadOnly,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Alert> alerts,  List<IncidentOverview> incidents,  bool loading,  AlertsTab tab,  Failure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _AlertsState() when $default != null:
-return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case _:
+return $default(_that.alerts,_that.incidents,_that.loading,_that.tab,_that.failure);case _:
   return null;
 
 }
@@ -218,7 +219,7 @@ return $default(_that.alerts,_that.loading,_that.unreadOnly,_that.failure);case 
 
 
 class _AlertsState extends AlertsState {
-  const _AlertsState({ List<Alert> alerts = const [], this.loading = true, this.unreadOnly = false, this.failure}): _alerts = alerts,super._();
+  const _AlertsState({ List<Alert> alerts = const [],  List<IncidentOverview> incidents = const [], this.loading = true, this.tab = AlertsTab.all, this.failure}): _alerts = alerts,_incidents = incidents,super._();
   
 
 /// Mới nhất trước.
@@ -230,10 +231,18 @@ class _AlertsState extends AlertsState {
   return EqualUnmodifiableListView(_alerts);
 }
 
-/// Chưa đọc xong lần đầu → skeleton.
+/// Mới nhất trước, đã bỏ nháp rỗng.
+ final  List<IncidentOverview> _incidents;
+/// Mới nhất trước, đã bỏ nháp rỗng.
+@override@JsonKey() List<IncidentOverview> get incidents {
+  if (_incidents is EqualUnmodifiableListView) return _incidents;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_incidents);
+}
+
+/// Chưa đọc xong cảnh báo lần đầu → skeleton.
 @override@JsonKey() final  bool loading;
-/// Chỉ hiện cảnh báo chưa đọc.
-@override@JsonKey() final  bool unreadOnly;
+@override@JsonKey() final  AlertsTab tab;
 @override final  Failure? failure;
 
 /// Create a copy of AlertsState
@@ -246,18 +255,18 @@ _$AlertsStateCopyWith<_AlertsState> get copyWith => __$AlertsStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AlertsState&&const DeepCollectionEquality().equals(other.alerts, _alerts)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.unreadOnly, unreadOnly) || other.unreadOnly == unreadOnly)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AlertsState&&const DeepCollectionEquality().equals(other.alerts, _alerts)&&const DeepCollectionEquality().equals(other.incidents, _incidents)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.tab, tab) || other.tab == tab)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_alerts),loading,unreadOnly,failure);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_alerts),const DeepCollectionEquality().hash(_incidents),loading,tab,failure);
 }
 
 @override
 String toString() {
-    return 'AlertsState(alerts: $alerts, loading: $loading, unreadOnly: $unreadOnly, failure: $failure)';
+    return 'AlertsState(alerts: $alerts, incidents: $incidents, loading: $loading, tab: $tab, failure: $failure)';
 }
 
 
@@ -268,7 +277,7 @@ abstract mixin class _$AlertsStateCopyWith<$Res> implements $AlertsStateCopyWith
   factory _$AlertsStateCopyWith(_AlertsState value, $Res Function(_AlertsState) _then) = __$AlertsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Alert> alerts, bool loading, bool unreadOnly, Failure? failure
+ List<Alert> alerts, List<IncidentOverview> incidents, bool loading, AlertsTab tab, Failure? failure
 });
 
 
@@ -285,12 +294,13 @@ class __$AlertsStateCopyWithImpl<$Res>
 
 /// Create a copy of AlertsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? alerts = null,Object? loading = null,Object? unreadOnly = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? alerts = null,Object? incidents = null,Object? loading = null,Object? tab = null,Object? failure = freezed,}) {
   return _then(_AlertsState(
 alerts: null == alerts ? _self._alerts : alerts // ignore: cast_nullable_to_non_nullable
-as List<Alert>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,unreadOnly: null == unreadOnly ? _self.unreadOnly : unreadOnly // ignore: cast_nullable_to_non_nullable
-as bool,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
+as List<Alert>,incidents: null == incidents ? _self._incidents : incidents // ignore: cast_nullable_to_non_nullable
+as List<IncidentOverview>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
+as bool,tab: null == tab ? _self.tab : tab // ignore: cast_nullable_to_non_nullable
+as AlertsTab,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
 as Failure?,
   ));
 }

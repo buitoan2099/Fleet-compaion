@@ -5,8 +5,9 @@ import 'package:fleet_companion/shared/ui/app_format.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// 7 cột km mỗi ngày: số trên đầu cột, nhãn ngày dưới cột, hôm nay màu
-/// primary; không trục Y, không lưới.
+/// 7 cột km Thứ Hai → Chủ nhật: số trên đầu cột, nhãn thứ dưới cột, hôm nay
+/// màu primary + đậm, ngày chưa tới không cột không số, nhãn mờ; không trục
+/// Y, không lưới.
 class WeekBarChart extends StatelessWidget {
   const WeekBarChart({required this.week, super.key});
 
@@ -21,19 +22,22 @@ class WeekBarChart extends StatelessWidget {
     final text = context.textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final weekday = DateFormat(f.lang.historyWeekdayFormat, locale);
-    const last = WeekStats.days - 1;
+    final today = week.todayIndex;
     final maxKm = week.dayKm.fold<double>(0, (a, b) => a > b ? a : b);
 
     String label(int i) {
-      if (i == last) return f.lang.historyTodayShort;
       final d = week.firstDay;
       return weekday.format(DateTime(d.year, d.month, d.day + i));
     }
 
     TextStyle? style(int i) => text.labelSmall?.copyWith(
       fontSize: 10,
-      fontWeight: i == last ? FontWeight.w700 : FontWeight.w600,
-      color: i == last ? colors.primary : colors.textMuted,
+      fontWeight: i == today ? FontWeight.w700 : FontWeight.w600,
+      color: switch (i) {
+        _ when i == today => colors.primary,
+        _ when i > today => colors.textMuted.withValues(alpha: 0.5),
+        _ => colors.textMuted,
+      },
     );
 
     return Semantics(
@@ -88,13 +92,14 @@ class WeekBarChart extends StatelessWidget {
                 for (var i = 0; i < WeekStats.days; i++)
                   BarChartGroupData(
                     x: i,
-                    showingTooltipIndicators: const [0],
+                    // Ngày chưa tới: không số "0" trên đầu.
+                    showingTooltipIndicators: i > today ? const [] : const [0],
                     barRods: [
                       BarChartRodData(
                         toY: week.dayKm[i],
                         width: 28,
                         borderRadius: BorderRadius.circular(6),
-                        color: i == last ? colors.primary : colors.surfaceHigh,
+                        color: i == today ? colors.primary : colors.surfaceHigh,
                       ),
                     ],
                   ),

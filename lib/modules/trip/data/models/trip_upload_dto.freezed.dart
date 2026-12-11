@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TripUploadDto {
 
- DateTime get startedAt; String get status; DateTime? get endedAt; String? get interruptReason; double? get distanceM;
+ DateTime get startedAt; String get status; DateTime? get endedAt; String? get interruptReason; double? get distanceM;/// Tổng thời gian không ghi (ms) – trừ khỏi `endedAt − startedAt`.
+ int get pausedMs;
 /// Create a copy of TripUploadDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $TripUploadDtoCopyWith<TripUploadDto> get copyWith => _$TripUploadDtoCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as TripUploadDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripUploadDto&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.endedAt, _this.endedAt) || other.endedAt == _this.endedAt)&&(identical(other.interruptReason, _this.interruptReason) || other.interruptReason == _this.interruptReason)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripUploadDto&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.endedAt, _this.endedAt) || other.endedAt == _this.endedAt)&&(identical(other.interruptReason, _this.interruptReason) || other.interruptReason == _this.interruptReason)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM)&&(identical(other.pausedMs, _this.pausedMs) || other.pausedMs == _this.pausedMs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TripUploadDto;
-  return Object.hash(runtimeType,_this.startedAt,_this.status,_this.endedAt,_this.interruptReason,_this.distanceM);
+  return Object.hash(runtimeType,_this.startedAt,_this.status,_this.endedAt,_this.interruptReason,_this.distanceM,_this.pausedMs);
 }
 
 @override
 String toString() {
   final _this = this as TripUploadDto;
-  return 'TripUploadDto(startedAt: ${_this.startedAt}, status: ${_this.status}, endedAt: ${_this.endedAt}, interruptReason: ${_this.interruptReason}, distanceM: ${_this.distanceM})';
+  return 'TripUploadDto(startedAt: ${_this.startedAt}, status: ${_this.status}, endedAt: ${_this.endedAt}, interruptReason: ${_this.interruptReason}, distanceM: ${_this.distanceM}, pausedMs: ${_this.pausedMs})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $TripUploadDtoCopyWith<$Res>  {
   factory $TripUploadDtoCopyWith(TripUploadDto value, $Res Function(TripUploadDto) _then) = _$TripUploadDtoCopyWithImpl;
 @useResult
 $Res call({
- DateTime startedAt, String status, DateTime? endedAt, String? interruptReason, double? distanceM
+ DateTime startedAt, String status, DateTime? endedAt, String? interruptReason, double? distanceM, int pausedMs
 });
 
 
@@ -71,14 +72,15 @@ class _$TripUploadDtoCopyWithImpl<$Res>
 
 /// Create a copy of TripUploadDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startedAt = null,Object? status = null,Object? endedAt = freezed,Object? interruptReason = freezed,Object? distanceM = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startedAt = null,Object? status = null,Object? endedAt = freezed,Object? interruptReason = freezed,Object? distanceM = freezed,Object? pausedMs = null,}) {
   return _then(TripUploadDto(
 startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,interruptReason: freezed == interruptReason ? _self.interruptReason : interruptReason // ignore: cast_nullable_to_non_nullable
 as String?,distanceM: freezed == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,pausedMs: null == pausedMs ? _self.pausedMs : pausedMs // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM,  int pausedMs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TripUploadDto() when $default != null:
-return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM);case _:
+return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM,_that.pausedMs);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM,  int pausedMs)  $default,) {final _that = this;
 switch (_that) {
 case _TripUploadDto():
-return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM);case _:
+return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM,_that.pausedMs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startedAt,  String status,  DateTime? endedAt,  String? interruptReason,  double? distanceM,  int pausedMs)?  $default,) {final _that = this;
 switch (_that) {
 case _TripUploadDto() when $default != null:
-return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM);case _:
+return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason,_that.distanceM,_that.pausedMs);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.startedAt,_that.status,_that.endedAt,_that.interruptReason
 @JsonSerializable()
 
 class _TripUploadDto implements TripUploadDto {
-  const _TripUploadDto({required this.startedAt, required this.status, this.endedAt, this.interruptReason, this.distanceM});
+  const _TripUploadDto({required this.startedAt, required this.status, this.endedAt, this.interruptReason, this.distanceM, this.pausedMs = 0});
   factory _TripUploadDto.fromJson(Map<String, dynamic> json) => _$TripUploadDtoFromJson(json);
 
 @override final  DateTime startedAt;
@@ -227,6 +229,8 @@ class _TripUploadDto implements TripUploadDto {
 @override final  DateTime? endedAt;
 @override final  String? interruptReason;
 @override final  double? distanceM;
+/// Tổng thời gian không ghi (ms) – trừ khỏi `endedAt − startedAt`.
+@override@JsonKey() final  int pausedMs;
 
 /// Create a copy of TripUploadDto
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripUploadDto&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.interruptReason, interruptReason) || other.interruptReason == interruptReason)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripUploadDto&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.interruptReason, interruptReason) || other.interruptReason == interruptReason)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM)&&(identical(other.pausedMs, pausedMs) || other.pausedMs == pausedMs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,startedAt,status,endedAt,interruptReason,distanceM);
+    return Object.hash(runtimeType,startedAt,status,endedAt,interruptReason,distanceM,pausedMs);
 }
 
 @override
 String toString() {
-    return 'TripUploadDto(startedAt: $startedAt, status: $status, endedAt: $endedAt, interruptReason: $interruptReason, distanceM: $distanceM)';
+    return 'TripUploadDto(startedAt: $startedAt, status: $status, endedAt: $endedAt, interruptReason: $interruptReason, distanceM: $distanceM, pausedMs: $pausedMs)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$TripUploadDtoCopyWith<$Res> implements $TripUploadDtoCopy
   factory _$TripUploadDtoCopyWith(_TripUploadDto value, $Res Function(_TripUploadDto) _then) = __$TripUploadDtoCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime startedAt, String status, DateTime? endedAt, String? interruptReason, double? distanceM
+ DateTime startedAt, String status, DateTime? endedAt, String? interruptReason, double? distanceM, int pausedMs
 });
 
 
@@ -280,14 +284,15 @@ class __$TripUploadDtoCopyWithImpl<$Res>
 
 /// Create a copy of TripUploadDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startedAt = null,Object? status = null,Object? endedAt = freezed,Object? interruptReason = freezed,Object? distanceM = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startedAt = null,Object? status = null,Object? endedAt = freezed,Object? interruptReason = freezed,Object? distanceM = freezed,Object? pausedMs = null,}) {
   return _then(_TripUploadDto(
 startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,interruptReason: freezed == interruptReason ? _self.interruptReason : interruptReason // ignore: cast_nullable_to_non_nullable
 as String?,distanceM: freezed == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,pausedMs: null == pausedMs ? _self.pausedMs : pausedMs // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

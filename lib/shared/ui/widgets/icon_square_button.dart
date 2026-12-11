@@ -9,13 +9,20 @@ class IconSquareButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.loading = false,
     super.key,
   });
+
+  /// Cạnh nút – để chỗ khác chừa đúng khoảng (vd tiêu đề giữa `AppTopBar`).
+  static const size = 40.0;
 
   /// Đường dẫn trong `AppIcons`.
   final String icon;
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// Đang chạy việc của nút → vòng quay thay icon, không bấm được.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -30,10 +37,17 @@ class IconSquareButton extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onPressed,
+          onTap: loading ? null : onPressed,
           child: SizedBox.square(
-            dimension: 40,
-            child: Center(child: AppIcon(icon, size: 20, color: colors.text)),
+            dimension: size,
+            child: Center(
+              child: loading
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : AppIcon(icon, size: 20, color: colors.text),
+            ),
           ),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/alerts/bloc/alerts_cubit.dart';
 import 'package:fleet_companion/features/alerts/widgets/alert_tile.dart';
 import 'package:fleet_companion/modules/alert/alert.dart';
+import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
@@ -16,46 +17,52 @@ import 'package:fleet_companion/shared/ui/widgets/app_segmented.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:fleet_companion/shared/ui/widgets/empty_state.dart';
 import 'package:fleet_companion/shared/ui/widgets/section_title.dart';
+import 'package:fleet_companion/shared/ui/widgets/skeleton_list.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Màn Cảnh báo. [AlertsCubit] cấp ở router.
+///
+/// Sự cố trộn vào "Tất cả" và có tab riêng; ô sự cố do [incidentTileBuilder]
+/// dựng (feature incident, router lắp vào – feature không import chéo).
+/// `null` → không hiện sự cố, không có tab "Sự cố".
 class AlertsPage extends StatelessWidget {
-  const AlertsPage({super.key});
+  const AlertsPage({this.incidentTileBuilder, super.key});
+
+  final Widget Function(BuildContext context, IncidentOverview item)?
+  incidentTileBuilder;
 
   @override
   Widget build(BuildContext context) {
     final lang = context.lang;
+    final incidents = incidentTileBuilder;
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<AlertsCubit, AlertsState>(
-          builder: (context, state) => CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenH,
-                  AppSpacing.lg,
-                  AppSpacing.screenH,
-                  AppSpacing.lg,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    _Header(enabled: state.hasUnread),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppSegmented(
-                      items: [lang.alertsFilterAll, lang.alertsFilterUnread],
-                      selectedIndex: state.unreadOnly ? 1 : 0,
-                      onChanged: (i) => context
-                          .read<AlertsCubit>()
-                          .setUnreadOnly(value: i == 1),
-                    ),
+          // Tiêu đề + tab lọc ghim trên, chỉ danh sách cuộn.
+          builder: (context, state) => TopBarLayout(
+            topPadding: AppSpacing.lg,
+            topBar: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.lg,
+              children: [
+                _Header(enabled: state.hasUnread),
+                AppSegmented(
+                  items: [
+                    lang.alertsFilterAll,
+                    lang.alertsFilterUnread,
+                    if (incidents != null) lang.alertsFilterIncidents,
                   ],
+                  selectedIndex: state.tab.index,
+                  onChanged: (i) =>
+                      context.read<AlertsCubit>().setTab(AlertsTab.values[i]),
                 ),
-              ),
-              ..._body(context, state),
-            ],
+              ],
+            ),
+            body: CustomScrollView(slivers: _body(context, state)),
           ),
         ),
       ),
@@ -65,32 +72,42 @@ class AlertsPage extends StatelessWidget {
   List<Widget> _body(BuildContext context, AlertsState state) {
     const padding = EdgeInsets.fromLTRB(
       AppSpacing.screenH,
-      0,
+      AppSpacing.lg,
       AppSpacing.screenH,
       AppSpacing.xxl,
     );
     final lang = context.lang;
     if (state.loading) {
-      return const [SliverPadding(padding: padding, sliver: _SkeletonList())];
+      return const [SliverPadding(padding: padding, sliver: SkeletonList())];
     }
-    final Widget? message = switch (state) {
-      AlertsState(:final failure?, alerts: []) => Text(
+    final tile = incidentTileBuilder;
+    final entries = [
+      for (final e in state.visible)
+        if (e is AlertEntry || tile != null) e,
+    ];
+    final Widget? message = switch ((state.tab, state.failure)) {
+      _ when entries.isNotEmpty => null,
+      (_, final failure?) => Text(
         failure.message(context),
         textAlign: TextAlign.center,
       ),
-      AlertsState(alerts: []) => EmptyState(
+      (AlertsTab.all, _) => EmptyState(
         illustration: AppIllustrations.noAlerts,
         title: lang.alertsEmpty,
         description: lang.alertsEmptyHint,
       ),
-      _ when state.visible.isEmpty => Text(
+      (AlertsTab.unread, _) => Text(
         lang.alertsUnreadEmpty,
         textAlign: TextAlign.center,
         style: context.textTheme.bodyMedium?.copyWith(
           color: context.appColors.textMuted,
         ),
       ),
-      _ => null,
+      (AlertsTab.incidents, _) => EmptyState(
+        illustration: AppIllustrations.noAlerts,
+        title: lang.incidentListEmpty,
+        description: lang.incidentListEmptyHint,
+      ),
     };
     if (message != null) {
       return [
@@ -106,18 +123,22 @@ class AlertsPage extends StatelessWidget {
     return [
       SliverPadding(
         padding: padding,
-        sliver: SliverList.list(children: _grouped(context, state.visible)),
+        sliver: SliverList.list(children: _grouped(context, entries, tile)),
       ),
     ];
   }
 
   /// Tiêu đề ngày (Hôm nay / Hôm qua / dd/MM) trước nhóm đầu của mỗi ngày.
-  List<Widget> _grouped(BuildContext context, List<Alert> alerts) {
+  List<Widget> _grouped(
+    BuildContext context,
+    List<AlertsEntry> entries,
+    Widget Function(BuildContext, IncidentOverview)? tile,
+  ) {
     final f = AppFormat.of(context);
     final children = <Widget>[];
     String? day;
-    for (final alert in alerts) {
-      final d = f.day(alert.occurredAt);
+    for (final entry in entries) {
+      final d = f.day(entry.at);
       if (d != day) {
         if (day != null) children.add(const SizedBox(height: AppSpacing.lg));
         children
@@ -127,7 +148,16 @@ class AlertsPage extends StatelessWidget {
       } else {
         children.add(const SizedBox(height: 10));
       }
-      children.add(_SwipeToRead(alert: alert));
+      children.add(switch (entry) {
+        AlertEntry(:final alert) => _SwipeToRead(
+          key: ValueKey('alert-${alert.id}'),
+          alert: alert,
+        ),
+        IncidentEntry(:final item) => KeyedSubtree(
+          key: ValueKey('incident-${item.incident.id}'),
+          child: tile!(context, item),
+        ),
+      });
     }
     return children;
   }
@@ -184,7 +214,7 @@ class _Header extends StatelessWidget {
 /// Vuốt trái tile chưa đọc → đánh dấu đã đọc. Tile ở lại danh sách (mờ đi)
 /// nên `confirmDismiss` trả `false`.
 class _SwipeToRead extends StatelessWidget {
-  const _SwipeToRead({required this.alert});
+  const _SwipeToRead({required this.alert, super.key});
 
   final Alert alert;
 
@@ -223,22 +253,4 @@ class _SwipeToRead extends StatelessWidget {
       child: tile,
     );
   }
-}
-
-/// Chỗ giữ của AlertTile khi đang đọc lần đầu.
-class _SkeletonList extends StatelessWidget {
-  const _SkeletonList();
-
-  @override
-  Widget build(BuildContext context) => SliverList.separated(
-    itemCount: 3,
-    separatorBuilder: (_, _) => const SizedBox(height: 10),
-    itemBuilder: (context, _) => DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.appColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: const SizedBox(height: 72, width: double.infinity),
-    ),
-  );
 }

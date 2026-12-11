@@ -28,11 +28,11 @@ class AdaptiveScaffold extends StatelessWidget {
   /// Chỉ số tab → badge. `app/` ghép vào (khung không biết feature nào).
   final Map<int, TabBadge> badges;
 
-  /// Nút nổi góc dưới trái vùng nội dung, trên mọi tab (vd nút đang tải bằng
+  /// Nút nổi góc dưới phải vùng nội dung, trên mọi tab (vd nút đang tải bằng
   /// chứng). `app/` ghép vào – khung không biết feature nào.
   final Widget? overlay;
 
-  /// Đặt [overlay] cách mép trái 16, cách đáy vùng nội dung 16 (= trên thanh
+  /// Đặt [overlay] cách mép phải 16, cách đáy vùng nội dung 16 (= trên thanh
   /// điều hướng 16 ở màn hẹp).
   Widget _content() {
     final overlay = this.overlay;
@@ -41,9 +41,9 @@ class AdaptiveScaffold extends StatelessWidget {
       children: [
         shell,
         Positioned(
-          left: 16,
+          right: 16,
           bottom: 16,
-          child: SafeArea(top: false, right: false, child: overlay),
+          child: SafeArea(top: false, left: false, child: overlay),
         ),
       ],
     );

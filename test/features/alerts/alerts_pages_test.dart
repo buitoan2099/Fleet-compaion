@@ -6,6 +6,7 @@ import 'package:fleet_companion/features/alerts/pages/alert_detail_page.dart';
 import 'package:fleet_companion/features/alerts/pages/alerts_page.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/alert/alert.dart';
+import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
 import 'package:fleet_companion/shared/loading/loading_controller.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
@@ -101,9 +102,87 @@ void main() {
       expect(find.text('alert a1'), findsOneWidget);
     });
 
+    testWidgets('tab Sự cố → hiện phần router lắp; bấm tab gọi setTab', (
+      tester,
+    ) async {
+      when(() => cubit.state).thenReturn(
+        AlertsState(
+          alerts: [dtc],
+          incidents: [
+            IncidentOverview(
+              incident: Incident(
+                id: 'i1',
+                type: IncidentType.other,
+                occurredAt: today,
+              ),
+            ),
+          ],
+          loading: false,
+          tab: AlertsTab.incidents,
+        ),
+      );
+      await pump(
+        tester,
+        BlocProvider<AlertsCubit>.value(
+          value: cubit,
+          child: AlertsPage(
+            incidentTileBuilder: (_, item) =>
+                Text('incident ${item.incident.id}'),
+          ),
+        ),
+      );
+      expect(find.text('incident i1'), findsOneWidget);
+      expect(find.text('Fault code P0301'), findsNothing);
+
+      await tester.tap(find.text('All'));
+      verify(() => cubit.setTab(AlertsTab.all)).called(1);
+    });
+
+    testWidgets('Tất cả → cảnh báo và sự cố cùng danh sách', (tester) async {
+      when(() => cubit.state).thenReturn(
+        AlertsState(
+          alerts: [dtc],
+          incidents: [
+            IncidentOverview(
+              incident: Incident(
+                id: 'i1',
+                type: IncidentType.other,
+                occurredAt: today.add(const Duration(minutes: 5)),
+              ),
+            ),
+          ],
+          loading: false,
+        ),
+      );
+      await pump(
+        tester,
+        BlocProvider<AlertsCubit>.value(
+          value: cubit,
+          child: AlertsPage(
+            incidentTileBuilder: (_, item) =>
+                Text('incident ${item.incident.id}'),
+          ),
+        ),
+      );
+      expect(find.text('incident i1'), findsOneWidget);
+      expect(find.text('Fault code P0301'), findsOneWidget);
+      // Sự cố 09:43 mới hơn cảnh báo 09:38 → đứng trên.
+      expect(
+        tester.getTopLeft(find.text('incident i1')).dy,
+        lessThan(tester.getTopLeft(find.text('Fault code P0301')).dy),
+      );
+    });
+
+    testWidgets('không lắp danh sách sự cố → chỉ 2 tab', (tester) async {
+      when(() => cubit.state)
+          .thenReturn(AlertsState(alerts: [dtc], loading: false));
+      await pump(tester, page());
+      expect(find.text('Incidents'), findsNothing);
+    });
+
     testWidgets('lọc chưa đọc mà đã đọc hết → chữ giải thích', (tester) async {
       when(() => cubit.state).thenReturn(
-        AlertsState(alerts: [fuel], loading: false, unreadOnly: true),
+        AlertsState(alerts: [fuel], loading: false, tab: AlertsTab.unread),
       );
       await pump(tester, page());
       expect(find.text('No unread alerts'), findsOneWidget);

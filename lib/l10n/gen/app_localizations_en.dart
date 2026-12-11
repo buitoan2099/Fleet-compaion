@@ -638,6 +638,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get alertEvidenceDraft => 'not sent';
+
+  @override
   String alertEvidenceUploading(int count) {
     return '$count uploading';
   }
@@ -704,14 +707,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyDrivingTime => 'Driving time';
 
   @override
-  String get historyTodayShort => 'Today';
-
-  @override
   String get historyWeekdayFormat => 'E';
 
   @override
   String historyChartSemantics(String total, int trips) {
-    return 'Distance in the last 7 days: $total km, $trips trips';
+    return 'Distance this week: $total km, $trips trips';
   }
 
   @override
@@ -728,6 +728,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tripDetailChartCaption =>
       'Vertical axis: km/h · horizontal axis: time';
+
+  @override
+  String get tripDetailChartZoomHint => 'Pinch to zoom, drag to scroll';
+
+  @override
+  String get tripDetailChartReset => 'Reset zoom';
 
   @override
   String tripDetailMaxLine(int speed) {
@@ -962,6 +968,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incidentRecordVideo => 'Record video';
 
   @override
+  String get incidentPickFromLibrary => 'Choose from library';
+
+  @override
+  String incidentFilesTooLarge(int count, int maxMb) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files are larger than $maxMb MB and were not added',
+      one: '1 file is larger than $maxMb MB and was not added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentFilesOverLimit(int count, int maxVideos, int maxPhotos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files were not added: up to $maxVideos video and $maxPhotos photos',
+      one: '1 file was not added: up to $maxVideos video and $maxPhotos photos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String incidentLimitHint(int maxVideos, int maxPhotos) {
+    return 'Up to $maxVideos video and $maxPhotos photos';
+  }
+
+  @override
+  String get incidentAdding => 'Adding…';
+
+  @override
+  String get incidentDraftHint =>
+      'Files stay on this device until you send the incident';
+
+  @override
+  String get incidentSubmit => 'Send incident';
+
+  @override
+  String get incidentSubmitted => 'Incident sent – files are uploading';
+
+  @override
+  String incidentStatusUploading(int done, int total) {
+    return 'Sent · uploading $done/$total';
+  }
+
+  @override
+  String get incidentStatusDone => 'Sent to the server';
+
+  @override
   String incidentEvidenceCount(int count) {
     return 'Evidence ($count)';
   }
@@ -997,6 +1055,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get evidenceVerified => 'Verified';
+
+  @override
+  String get evidenceDraft => 'Not sent';
+
+  @override
+  String get evidenceDraftDetail => 'saved on this device';
 
   @override
   String get evidenceMismatch => 'Hash mismatch';
@@ -1041,18 +1105,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get evidenceDelete => 'Delete';
 
   @override
-  String get evidenceDeleteFromDevice => 'Delete from device';
-
-  @override
   String get evidenceDeleteConfirmTitle => 'Delete this file?';
 
   @override
-  String get evidenceDeleteConfirmUploading =>
-      'The upload stops and the file is removed from this device.';
+  String get evidenceDeleteConfirmDraft =>
+      'The file is removed from this device.';
 
   @override
-  String get evidenceDeleteConfirmVerified =>
-      'Only the copy on this device is removed. The server keeps its copy.';
+  String get evidenceDeleteConfirmSubmitted =>
+      'The file is removed from this incident.';
+
+  @override
+  String get uploadIndicatorDone => 'Evidence uploaded – tap to view';
+
+  @override
+  String get uploadSheetTitle => 'Uploading evidence';
+
+  @override
+  String get uploadSheetDoneTitle => 'Evidence uploaded';
+
+  @override
+  String uploadSheetIncidentActive(int count, int percent) {
+    return 'Uploading $count files · $percent%';
+  }
+
+  @override
+  String get uploadSheetIncidentDone => 'All files uploaded';
+
+  @override
+  String get uploadSheetHide => 'Hide';
 
   @override
   String uploadIndicatorActive(int count, int percent) {
@@ -1062,5 +1143,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String uploadIndicatorErrors(int count) {
     return '$count evidence files failed';
+  }
+
+  @override
+  String get alertsFilterIncidents => 'Incidents';
+
+  @override
+  String get incidentListEmpty => 'No incidents yet';
+
+  @override
+  String get incidentListEmptyHint =>
+      'Incidents you report while driving or from an alert show up here.';
+
+  @override
+  String incidentListFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count evidence files',
+      one: '1 evidence file',
+      zero: 'No evidence',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get incidentListUploading => 'Uploading';
+
+  @override
+  String get incidentListSent => 'Sent';
+
+  @override
+  String incidentListErrors(int count) {
+    return '$count failed';
   }
 }

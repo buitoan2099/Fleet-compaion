@@ -26,6 +26,7 @@ abstract final class AppIcons {
   static const fuel = '$_p/fuel.svg';
   static const gauge = '$_p/gauge.svg';
   static const hash = '$_p/hash.svg';
+  static const image = '$_p/image.svg';
   static const language = '$_p/language.svg';
   static const locationPin = '$_p/location_pin.svg';
   static const lock = '$_p/lock.svg';

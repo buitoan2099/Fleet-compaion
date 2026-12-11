@@ -6,6 +6,7 @@ import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/auth_api.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/biometric_auth.dart';
+import 'package:fleet_companion/modules/auth/data/datasources/session_api.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/token_refresher.dart';
 import 'package:fleet_companion/modules/auth/data/datasources/token_storage.dart';
 import 'package:fleet_companion/modules/auth/data/models/auth_tokens_dto.dart';
@@ -21,6 +22,8 @@ class _MockApi extends Mock implements AuthApi;
 class _MockBiometric extends Mock implements BiometricAuth;
 
 class _MockRefresher extends Mock implements TokenRefresher;
+
+class _MockSession extends Mock implements SessionApi;
 
 const _an = AuthUser(id: 'u1', phone: '0901234567', name: 'An');
 const _binh = AuthUser(id: 'u2', phone: '0912345678', name: 'Bình');
@@ -48,6 +51,8 @@ void main() {
   late _MockRefresher refresher;
   late StreamController<void> expired;
   late FakeSecureStore secure;
+  late TokenStorage storage;
+  late _MockSession session;
   late AuthRepositoryImpl repo;
 
   /// Dữ liệu một phiên đã lưu từ lần mở app trước.
@@ -72,7 +77,10 @@ void main() {
     when(() => biometric.authenticate(any()))
         .thenAnswer((_) async => const Ok(unit));
     secure = FakeSecureStore(stored);
-    repo = AuthRepositoryImpl(api, TokenStorage(secure), biometric, refresher);
+    storage = TokenStorage(secure);
+    session = _MockSession();
+    when(() => session.me()).thenAnswer((_) async {});
+    repo = AuthRepositoryImpl(api, storage, biometric, refresher, session);
   });
 
   tearDown(() async {
@@ -99,6 +107,68 @@ void main() {
         repo.session,
         const AuthSession.locked(user: _an, kind: BiometricKind.face),
       );
+    });
+
+    group('kiểm tra phiên với server', () {
+      test('server nhận → vào app', () async {
+        seedSession();
+        await repo.restore();
+        verify(() => session.me()).called(1);
+        expect(repo.session, const AuthSession.signedIn(user: _an));
+      });
+
+      test('refresh token bị từ chối → signedOut(reason), xoá phiên, không quét sinh trắc học', () async {
+        seedSession(biometricOn: true);
+        // TokenRefresher thật: bị từ chối → xoá token rồi request lỗi 401.
+        when(() => session.me()).thenAnswer((_) async {
+          await storage.clear();
+          throw _status(401);
+        });
+
+        await repo.restore();
+
+        expect(
+          repo.session,
+          const AuthSession.signedOut(reason: UnauthorizedFailure()),
+        );
+        expect(stored, isEmpty);
+        verifyNever(() => biometric.availableKind());
+      });
+
+      test('401 nhưng refresh lỗi mạng (token còn) → vẫn vào app', () async {
+        seedSession();
+        when(() => session.me()).thenAnswer((_) async => throw _status(401));
+        await repo.restore();
+        expect(repo.session, const AuthSession.signedIn(user: _an));
+      });
+
+      test('mất mạng → vẫn vào app (dùng offline)', () async {
+        seedSession();
+        when(() => session.me()).thenAnswer(
+          (_) async => throw DioException(
+            requestOptions: RequestOptions(path: '/me'),
+            type: DioExceptionType.connectionError,
+          ),
+        );
+        await repo.restore();
+        expect(repo.session, const AuthSession.signedIn(user: _an));
+      });
+
+      test('server chậm quá verifyTimeout → vào app, không chờ', () async {
+        seedSession();
+        final never = Completer<void>();
+        when(() => session.me()).thenAnswer((_) => never.future);
+        repo.verifyTimeout = const Duration(milliseconds: 10);
+
+        await repo.restore();
+
+        expect(repo.session, const AuthSession.signedIn(user: _an));
+      });
+
+      test('chưa có phiên → không gọi server', () async {
+        await repo.restore();
+        verifyNever(() => session.me());
+      });
     });
 
     test(

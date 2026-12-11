@@ -85,6 +85,7 @@ Agent **tự chạy** lệnh sinh code ngay sau khi sửa (không đợi ngườ
 - Loading chặn cả màn khi gọi API (đăng nhập, gửi form): `await context.withLoading(() => cubit.x())` (tự tắt kể cả lỗi / đã rời màn); `final t = context.showLoading(); … context.hideLoading(t);` (theo vé) chỉ khi không có Future để bọc. Không gọi `hideLoading` bên trong task của `run`. Cubit / service cần thì inject `LoadingController`. Bộ ba ở `shared/loading/`: `LoadingCubit` (trạng thái, theo vé `LoadingTicket`, `reset()` khi đăng xuất) · `LoadingController` (API) · `LoadingOverlay` (hiển thị, gắn một lần ở `MaterialApp.router(builder:)`). Không tự dựng `Stack` + barrier riêng.
 - Icon: `AppIcon(AppIcons.x)`; icon mới thêm SVG vào `assets/icons/` + hằng số trong `AppIcons`.
 - Responsive theo độ rộng cửa sổ (600 / 840), không theo loại thiết bị; khung điều hướng là `AdaptiveScaffold`.
+- Mọi mốc / độ rộng bố cục (600 / 840, chia 2 pane, số cột, xoay ngang, độ rộng nội dung tối đa) khai báo **một chỗ**: `Breakpoints` / `ContentWidth` trong `shared/ui/responsive/window_size.dart`. Màn hình không tự đặt số; cần mốc mới → thêm hằng vào đó.
 - Route ghép trong `lib/app/router/app_router.dart`; đường dẫn ở `shared/navigation/route_paths.dart` (`RoutePaths`) để feature điều hướng mà không import `app/`.
 - Thiết kế: `docs/05_design_spec.md` nếu có (số đo, trạng thái, hành vi). Biểu đồ luôn có giá trị + đơn vị.
 

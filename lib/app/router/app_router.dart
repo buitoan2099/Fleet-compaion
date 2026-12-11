@@ -19,6 +19,7 @@ import 'package:fleet_companion/features/history/pages/trip_detail_page.dart';
 import 'package:fleet_companion/features/incident/bloc/incident_report_cubit.dart';
 import 'package:fleet_companion/features/incident/bloc/upload_indicator_cubit.dart';
 import 'package:fleet_companion/features/incident/pages/incident_report_page.dart';
+import 'package:fleet_companion/features/incident/widgets/incident_tile.dart';
 import 'package:fleet_companion/features/incident/widgets/upload_indicator.dart';
 import 'package:fleet_companion/features/login/bloc/login_cubit.dart';
 import 'package:fleet_companion/features/login/pages/login_page.dart';
@@ -126,7 +127,9 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
           RoutePaths.alerts,
           BlocProvider(
             create: (_) => getIt<AlertsCubit>(),
-            child: const AlertsPage(),
+            child: AlertsPage(
+              incidentTileBuilder: (_, item) => IncidentTile(item: item),
+            ),
           ),
         ),
         _branch(

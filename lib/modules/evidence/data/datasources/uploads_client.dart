@@ -46,4 +46,13 @@ class UploadsClient {
 
   Future<void> putIncident(String id, IncidentUploadDto body) =>
       _dio.put<void>('/incidents/$id', data: body.toJson());
+
+  Future<ServerIncidentDto> getIncident(String id) async {
+    final res = await _dio.get<Map<String, dynamic>>('/incidents/$id');
+    return ServerIncidentDto.fromJson(res.data!);
+  }
+
+  /// Server xoá hẳn phiên + file; gọi lại → 404 (repository coi như đã xoá).
+  Future<void> deleteEvidence(String incidentId, String uploadId) =>
+      _dio.delete<void>('/incidents/$incidentId/evidence/$uploadId');
 }

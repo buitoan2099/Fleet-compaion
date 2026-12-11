@@ -15,11 +15,12 @@ import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_top_bar.dart';
 import 'package:fleet_companion/shared/ui/widgets/detail_stat.dart';
-import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
 import 'package:fleet_companion/shared/ui/widgets/list_item_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -41,18 +42,11 @@ class AlertDetailPage extends StatelessWidget {
           builder: (context, state) {
             final alert = state.alert;
             if (alert == null) {
-              return Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.all(AppSpacing.screenH),
-                    child: _TopBar(),
-                  ),
-                  Expanded(
-                    child: state.loaded
-                        ? const _NotFound()
-                        : const Center(child: CircularProgressIndicator()),
-                  ),
-                ],
+              return TopBarLayout(
+                topBar: AppTopBar(title: context.lang.alertDetailTitle),
+                body: state.loaded
+                    ? const _NotFound()
+                    : const Center(child: CircularProgressIndicator()),
               );
             }
             return _Content(
@@ -79,61 +73,62 @@ class _Content extends StatelessWidget {
     final f = AppFormat.of(context);
     final lang = f.lang;
     final tripId = alert.tripId;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
-        AppSpacing.md,
-        AppSpacing.screenH,
-        AppSpacing.xxxl,
-      ),
-      children: [
-        const _TopBar(),
-        const SizedBox(height: AppSpacing.lg),
-        _Header(alert: alert),
-        const SizedBox(height: AppSpacing.lg),
-        if (tripId != null) ...[
-          _MapCard(state: state, tileProvider: tileProvider),
-          const SizedBox(height: AppSpacing.lg),
-        ],
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            for (final (label, value, unit) in _stats(f))
-              Expanded(
-                child: DetailStat(label: label, value: value, unit: unit),
-              ),
-          ],
+    return TopBarLayout(
+      topBar: AppTopBar(title: context.lang.alertDetailTitle),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.lg,
+          AppSpacing.screenH,
+          AppSpacing.xxxl,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.xs,
-          ),
-          child: Column(
+        children: [
+          _Header(alert: alert),
+          const SizedBox(height: AppSpacing.lg),
+          if (tripId != null) ...[
+            _MapCard(state: state, tileProvider: tileProvider),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          Row(
+            spacing: AppSpacing.sm,
             children: [
-              _InfoRow(
-                label: lang.alertLocation,
-                value: switch (state.at) {
-                  final at? =>
-                    '${at.lat.toStringAsFixed(5)}, '
-                        '${at.lng.toStringAsFixed(5)}',
-                  null when state.trackLoading && tripId != null => '…',
-                  null => lang.alertNoLocation,
-                },
-              ),
-              if (alert.description(lang) case final description?) ...[
-                const Divider(height: 1),
-                _InfoRow(label: lang.alertDescription, value: description),
-              ],
+              for (final (label, value, unit) in _stats(f))
+                Expanded(
+                  child: DetailStat(label: label, value: value, unit: unit),
+                ),
             ],
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        _EvidenceRow(alert: alert, state: state),
-        const SizedBox(height: AppSpacing.xxl),
-        _Actions(alert: alert, tripAvailable: state.tripAvailable),
-      ],
+          const SizedBox(height: AppSpacing.lg),
+          AppCard(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xs,
+            ),
+            child: Column(
+              children: [
+                _InfoRow(
+                  label: lang.alertLocation,
+                  value: switch (state.at) {
+                    final at? =>
+                      '${at.lat.toStringAsFixed(5)}, '
+                          '${at.lng.toStringAsFixed(5)}',
+                    null when state.trackLoading && tripId != null => '…',
+                    null => lang.alertNoLocation,
+                  },
+                ),
+                if (alert.description(lang) case final description?) ...[
+                  const Divider(height: 1),
+                  _InfoRow(label: lang.alertDescription, value: description),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          _EvidenceRow(alert: alert, state: state),
+          const SizedBox(height: AppSpacing.xxl),
+          _Actions(alert: alert, tripAvailable: state.tripAvailable),
+        ],
+      ),
     );
   }
 
@@ -172,36 +167,6 @@ class _Content extends StatelessWidget {
         ),
       ],
     };
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconSquareButton(
-          icon: AppIcons.chevronLeft,
-          tooltip: context.lang.commonBack,
-          onPressed: () => context.pop(),
-        ),
-        Expanded(
-          child: Text(
-            context.lang.alertDetailTitle,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.textTheme.titleMedium?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: 40),
-      ],
-    );
   }
 }
 
@@ -384,7 +349,10 @@ class _EvidenceRow extends StatelessWidget {
           ? lang.incidentEmpty
           : [
               lang.alertEvidenceCount(count),
-              if (uploading > 0) lang.alertEvidenceUploading(uploading),
+              if (state.draft)
+                lang.alertEvidenceDraft
+              else if (uploading > 0)
+                lang.alertEvidenceUploading(uploading),
             ].join(' · '),
       trailing: AppIcon(
         AppIcons.chevronRight,

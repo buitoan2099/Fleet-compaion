@@ -9,8 +9,15 @@ import 'package:flutter/widgets.dart';
 /// Nhãn / tông / icon của một trạng thái file – dùng chung cho chip, tile, sheet.
 typedef EvidenceStateLook = ({String label, Tone tone, String icon});
 
+/// File nháp (sự cố chưa gửi) đã kiểm xong → "Chưa gửi" thay vì "Chờ tải":
+/// không có gì đang chờ mạng.
 EvidenceStateLook evidenceStateLook(AppLocalizations lang, Evidence e) =>
     switch (e.state) {
+      EvidenceState.hashed when e.draft => (
+        label: lang.evidenceDraft,
+        tone: Tone.neutral,
+        icon: AppIcons.clock,
+      ),
       EvidenceState.hashing => (
         label: lang.evidenceHashing,
         tone: Tone.neutral,

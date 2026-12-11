@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$TripStatus {
 
  String get id; DateTime get startedAt;/// seq của điểm cuối đã ghi (0 = chưa có điểm).
- int get lastSeq;
+ int get lastSeq;/// Tổng thời gian không ghi của các lần gián đoạn đã ghi tiếp.
+ Duration get paused;
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +29,20 @@ $TripStatusCopyWith<TripStatus> get copyWith => _$TripStatusCopyWithImpl<TripSta
 @override
 bool operator ==(Object other) {
   final _this = this as TripStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripStatus&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.lastSeq, _this.lastSeq) || other.lastSeq == _this.lastSeq));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripStatus&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.lastSeq, _this.lastSeq) || other.lastSeq == _this.lastSeq)&&(identical(other.paused, _this.paused) || other.paused == _this.paused));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TripStatus;
-  return Object.hash(runtimeType,_this.id,_this.startedAt,_this.lastSeq);
+  return Object.hash(runtimeType,_this.id,_this.startedAt,_this.lastSeq,_this.paused);
 }
 
 @override
 String toString() {
   final _this = this as TripStatus;
-  return 'TripStatus(id: ${_this.id}, startedAt: ${_this.startedAt}, lastSeq: ${_this.lastSeq})';
+  return 'TripStatus(id: ${_this.id}, startedAt: ${_this.startedAt}, lastSeq: ${_this.lastSeq}, paused: ${_this.paused})';
 }
 
 
@@ -52,7 +53,7 @@ abstract mixin class $TripStatusCopyWith<$Res>  {
   factory $TripStatusCopyWith(TripStatus value, $Res Function(TripStatus) _then) = _$TripStatusCopyWithImpl;
 @useResult
 $Res call({
- String id, DateTime startedAt, int lastSeq
+ String id, DateTime startedAt, int lastSeq, Duration paused
 });
 
 
@@ -69,12 +70,13 @@ class _$TripStatusCopyWithImpl<$Res>
 
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,Object? paused = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastSeq: null == lastSeq ? _self.lastSeq : lastSeq // ignore: cast_nullable_to_non_nullable
-as int,
+as int,paused: null == paused ? _self.paused : paused // ignore: cast_nullable_to_non_nullable
+as Duration,
   ));
 }
 
@@ -159,11 +161,11 @@ return interrupted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  DateTime startedAt,  int lastSeq)?  recording,TResult Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason)?  interrupted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String id,  DateTime startedAt,  int lastSeq,  Duration paused)?  recording,TResult Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason,  Duration paused,  DateTime? interruptedAt)?  interrupted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TripRecording() when recording != null:
-return recording(_that.id,_that.startedAt,_that.lastSeq);case TripInterrupted() when interrupted != null:
-return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);case _:
+return recording(_that.id,_that.startedAt,_that.lastSeq,_that.paused);case TripInterrupted() when interrupted != null:
+return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason,_that.paused,_that.interruptedAt);case _:
   return orElse();
 
 }
@@ -181,11 +183,11 @@ return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  DateTime startedAt,  int lastSeq)  recording,required TResult Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason)  interrupted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String id,  DateTime startedAt,  int lastSeq,  Duration paused)  recording,required TResult Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason,  Duration paused,  DateTime? interruptedAt)  interrupted,}) {final _that = this;
 switch (_that) {
 case TripRecording():
-return recording(_that.id,_that.startedAt,_that.lastSeq);case TripInterrupted():
-return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);}
+return recording(_that.id,_that.startedAt,_that.lastSeq,_that.paused);case TripInterrupted():
+return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason,_that.paused,_that.interruptedAt);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -199,11 +201,11 @@ return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  DateTime startedAt,  int lastSeq)?  recording,TResult? Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason)?  interrupted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String id,  DateTime startedAt,  int lastSeq,  Duration paused)?  recording,TResult? Function( String id,  DateTime startedAt,  int lastSeq,  TripInterruptReason reason,  Duration paused,  DateTime? interruptedAt)?  interrupted,}) {final _that = this;
 switch (_that) {
 case TripRecording() when recording != null:
-return recording(_that.id,_that.startedAt,_that.lastSeq);case TripInterrupted() when interrupted != null:
-return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);case _:
+return recording(_that.id,_that.startedAt,_that.lastSeq,_that.paused);case TripInterrupted() when interrupted != null:
+return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason,_that.paused,_that.interruptedAt);case _:
   return null;
 
 }
@@ -214,14 +216,16 @@ return interrupted(_that.id,_that.startedAt,_that.lastSeq,_that.reason);case _:
 /// @nodoc
 
 
-class TripRecording implements TripStatus {
-  const TripRecording({required this.id, required this.startedAt, required this.lastSeq});
+class TripRecording extends TripStatus {
+  const TripRecording({required this.id, required this.startedAt, required this.lastSeq, this.paused = Duration.zero}): super._();
   
 
 @override final  String id;
 @override final  DateTime startedAt;
 /// seq của điểm cuối đã ghi (0 = chưa có điểm).
 @override final  int lastSeq;
+/// Tổng thời gian không ghi của các lần gián đoạn đã ghi tiếp.
+@override@JsonKey() final  Duration paused;
 
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ $TripRecordingCopyWith<TripRecording> get copyWith => _$TripRecordingCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripRecording&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.lastSeq, lastSeq) || other.lastSeq == lastSeq));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripRecording&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.lastSeq, lastSeq) || other.lastSeq == lastSeq)&&(identical(other.paused, paused) || other.paused == paused));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,startedAt,lastSeq);
+    return Object.hash(runtimeType,id,startedAt,lastSeq,paused);
 }
 
 @override
 String toString() {
-    return 'TripStatus.recording(id: $id, startedAt: $startedAt, lastSeq: $lastSeq)';
+    return 'TripStatus.recording(id: $id, startedAt: $startedAt, lastSeq: $lastSeq, paused: $paused)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class $TripRecordingCopyWith<$Res> implements $TripStatusCopyWith
   factory $TripRecordingCopyWith(TripRecording value, $Res Function(TripRecording) _then) = _$TripRecordingCopyWithImpl;
 @override @useResult
 $Res call({
- String id, DateTime startedAt, int lastSeq
+ String id, DateTime startedAt, int lastSeq, Duration paused
 });
 
 
@@ -272,12 +276,13 @@ class _$TripRecordingCopyWithImpl<$Res>
 
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,Object? paused = null,}) {
   return _then(TripRecording(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastSeq: null == lastSeq ? _self.lastSeq : lastSeq // ignore: cast_nullable_to_non_nullable
-as int,
+as int,paused: null == paused ? _self.paused : paused // ignore: cast_nullable_to_non_nullable
+as Duration,
   ));
 }
 
@@ -287,14 +292,18 @@ as int,
 /// @nodoc
 
 
-class TripInterrupted implements TripStatus {
-  const TripInterrupted({required this.id, required this.startedAt, required this.lastSeq, required this.reason});
+class TripInterrupted extends TripStatus {
+  const TripInterrupted({required this.id, required this.startedAt, required this.lastSeq, required this.reason, this.paused = Duration.zero, this.interruptedAt}): super._();
   
 
 @override final  String id;
 @override final  DateTime startedAt;
 @override final  int lastSeq;
  final  TripInterruptReason reason;
+/// Không gồm lần gián đoạn hiện tại (tính từ `interruptedAt`).
+@override@JsonKey() final  Duration paused;
+/// Lúc dừng ghi (app bị kill: ước lượng theo lần cuối còn ghi được).
+ final  DateTime? interruptedAt;
 
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -306,18 +315,18 @@ $TripInterruptedCopyWith<TripInterrupted> get copyWith => _$TripInterruptedCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripInterrupted&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.lastSeq, lastSeq) || other.lastSeq == lastSeq)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TripInterrupted&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.lastSeq, lastSeq) || other.lastSeq == lastSeq)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.paused, paused) || other.paused == paused)&&(identical(other.interruptedAt, interruptedAt) || other.interruptedAt == interruptedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,startedAt,lastSeq,reason);
+    return Object.hash(runtimeType,id,startedAt,lastSeq,reason,paused,interruptedAt);
 }
 
 @override
 String toString() {
-    return 'TripStatus.interrupted(id: $id, startedAt: $startedAt, lastSeq: $lastSeq, reason: $reason)';
+    return 'TripStatus.interrupted(id: $id, startedAt: $startedAt, lastSeq: $lastSeq, reason: $reason, paused: $paused, interruptedAt: $interruptedAt)';
 }
 
 
@@ -328,7 +337,7 @@ abstract mixin class $TripInterruptedCopyWith<$Res> implements $TripStatusCopyWi
   factory $TripInterruptedCopyWith(TripInterrupted value, $Res Function(TripInterrupted) _then) = _$TripInterruptedCopyWithImpl;
 @override @useResult
 $Res call({
- String id, DateTime startedAt, int lastSeq, TripInterruptReason reason
+ String id, DateTime startedAt, int lastSeq, TripInterruptReason reason, Duration paused, DateTime? interruptedAt
 });
 
 
@@ -345,13 +354,15 @@ class _$TripInterruptedCopyWithImpl<$Res>
 
 /// Create a copy of TripStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,Object? reason = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? lastSeq = null,Object? reason = null,Object? paused = null,Object? interruptedAt = freezed,}) {
   return _then(TripInterrupted(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastSeq: null == lastSeq ? _self.lastSeq : lastSeq // ignore: cast_nullable_to_non_nullable
 as int,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
-as TripInterruptReason,
+as TripInterruptReason,paused: null == paused ? _self.paused : paused // ignore: cast_nullable_to_non_nullable
+as Duration,interruptedAt: freezed == interruptedAt ? _self.interruptedAt : interruptedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

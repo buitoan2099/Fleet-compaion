@@ -14,11 +14,19 @@ import 'package:rxdart/rxdart.dart';
 /// Nối telemetry của xe vào [AlertDetector] rồi lưu qua [AlertRepository].
 @LazySingleton(as: AlertMonitor)
 class AlertMonitorImpl implements AlertMonitor {
-  AlertMonitorImpl(this._vehicle, this._trips, this._alerts);
+  AlertMonitorImpl(
+    this._vehicle,
+    this._trips,
+    this._alerts,
+    @Named(AlertDetector.repeatAfterName) this._repeatAfter,
+  );
 
   final VehicleRepository _vehicle;
   final TripRepository _trips;
   final AlertRepository _alerts;
+
+  /// Khoảng chặn trùng – dev ngắn, prod [AlertDetector.repeatAfter].
+  final Duration _repeatAfter;
 
   final _raised = StreamController<Alert>.broadcast();
   StreamSubscription<void>? _sub;
@@ -48,10 +56,7 @@ class AlertMonitorImpl implements AlertMonitor {
 
   Future<void> _save(List<AlertDraft> drafts) async {
     for (final draft in drafts) {
-      final result = await _alerts.raise(
-        draft,
-        repeatAfter: AlertDetector.repeatAfter,
-      );
+      final result = await _alerts.raise(draft, repeatAfter: _repeatAfter);
       // Lỗi ghi DB: bỏ cảnh báo này (lần lỗi sau cùng mã sẽ thử lại khi kết
       // nối lại) – không có nơi nào hợp lý để hiện lỗi cho người lái.
       if (result case Ok(value: final alert?)) _raised.add(alert);

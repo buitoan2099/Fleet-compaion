@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:fleet_companion/core/result/result.dart';
 import 'package:fleet_companion/features/history/bloc/history_bloc.dart';
@@ -100,6 +102,30 @@ void main() {
       GoRouter.of(tester.element(find.text('detail t1'))).pop();
       await tester.pumpAndSettle();
       verify(() => bloc.add(any(that: isA<HistoryRefreshed>()))).called(1);
+    });
+
+    testWidgets('kéo xuống → đồng bộ, vòng quay tới khi xong', (tester) async {
+      final states = StreamController<HistoryState>();
+      addTearDown(states.close);
+      final idle = HistoryState(loading: false, trips: [trip]);
+      whenListen(bloc, states.stream, initialState: idle);
+      await pump(tester, page());
+
+      await tester.fling(
+        find.text('Trip at 08:30'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      verify(() => bloc.add(const HistorySyncRequested())).called(1);
+      states.add(idle.copyWith(syncing: true));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(RefreshProgressIndicator), findsOneWidget);
+
+      states.add(idle);
+      await tester.pumpAndSettle();
+      expect(find.byType(RefreshProgressIndicator), findsNothing);
     });
 
     testWidgets('tablet → danh sách một cột tối đa 640, căn giữa', (

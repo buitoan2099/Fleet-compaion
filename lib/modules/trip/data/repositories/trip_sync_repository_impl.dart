@@ -107,19 +107,33 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
         _activeId = null;
         _stopTimer();
         if (ended != null) await _finish(ended);
-      case TripRecording(:final id, :final startedAt):
+      case TripRecording(:final id, :final startedAt, :final paused):
         await _switchTo(id, startedAt);
         await _markResumed(id);
+        await _setPaused(id, paused);
         await _import(id);
         _importTimer ??= Timer.periodic(importEvery, (_) {
           final id = _activeId;
           if (id != null) _enqueue(() => _import(id));
         });
-      case TripInterrupted(:final id, :final startedAt, :final reason):
+      case TripInterrupted(
+        :final id,
+        :final startedAt,
+        :final reason,
+        :final paused,
+        :final interruptedAt,
+      ):
         await _switchTo(id, startedAt);
         _stopTimer();
         await _import(id);
-        await _setMeta(id, status: 'interrupted', interruptReason: reason.name);
+        await _setMeta(
+          id,
+          status: 'interrupted',
+          interruptReason: reason.name,
+          // Kết thúc luôn khi đang gián đoạn → chuyến dừng ở giờ này.
+          endedAtMs: interruptedAt?.millisecondsSinceEpoch,
+          pausedMs: paused.inMilliseconds,
+        );
     }
   }
 
@@ -131,16 +145,35 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
     await _ensureTrip(id, startedAt);
   }
 
-  /// Chuyến gián đoạn được ghi tiếp → về `recording`, tăng `metaVersion` để
-  /// server biết. Không gián đoạn trước đó → không đổi gì (không gửi thừa).
+  /// Chuyến gián đoạn được ghi tiếp → về `recording` (bỏ giờ dừng ghi), tăng
+  /// `metaVersion` để server biết. Không gián đoạn trước đó → không đổi gì
+  /// (không gửi thừa).
   Future<void> _markResumed(String id) async {
     final changed = await _db.customUpdate(
       'UPDATE trips SET status = ?, interrupt_reason = NULL, '
+      'ended_at_ms = NULL, '
       'meta_version = meta_version + 1 WHERE id = ? AND status = ?',
       variables: [
         Variable.withString('recording'),
         Variable.withString(id),
         Variable.withString('interrupted'),
+      ],
+      updates: {_db.tripRecords},
+    );
+    if (changed > 0) _changes.add(null);
+  }
+
+  /// Thời gian dừng đổi (ghi tiếp sau gián đoạn, hoặc Android tự chạy lại
+  /// service sau khi bị kill) → lưu + tăng `metaVersion`. Không đổi → bỏ qua.
+  Future<void> _setPaused(String id, Duration paused) async {
+    final ms = paused.inMilliseconds;
+    final changed = await _db.customUpdate(
+      'UPDATE trips SET paused_ms = ?, meta_version = meta_version + 1 '
+      'WHERE id = ? AND paused_ms <> ?',
+      variables: [
+        Variable.withInt(ms),
+        Variable.withString(id),
+        Variable.withInt(ms),
       ],
       updates: {_db.tripRecords},
     );
@@ -216,7 +249,11 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
       await _setMeta(
         id,
         status: 'finished',
-        endedAtMs: _now().millisecondsSinceEpoch,
+        // Kết thúc khi đang gián đoạn → giờ dừng ghi, không phải bây giờ (thời
+        // gian từ lúc app bị tắt tới lúc bấm Kết thúc không phải thời gian chạy).
+        endedAtMs: row.status == 'interrupted' && row.endedAtMs != null
+            ? row.endedAtMs
+            : _now().millisecondsSinceEpoch,
         distanceM: metrics.distanceM,
       );
     }
@@ -283,17 +320,20 @@ class TripSyncRepositoryImpl implements TripSyncRepository {
     String? interruptReason,
     int? endedAtMs,
     double? distanceM,
+    int? pausedMs,
   }) async {
     await _db.customUpdate(
       'UPDATE trips SET status = ?, interrupt_reason = ?, '
       'ended_at_ms = COALESCE(?, ended_at_ms), '
       'distance_m = COALESCE(?, distance_m), '
+      'paused_ms = COALESCE(?, paused_ms), '
       'meta_version = meta_version + 1 WHERE id = ?',
       variables: [
         Variable.withString(status),
         Variable<String>(interruptReason),
         Variable<int>(endedAtMs),
         Variable<double>(distanceM),
+        Variable<int>(pausedMs),
         Variable.withString(id),
       ],
       updates: {_db.tripRecords},

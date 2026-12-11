@@ -16,14 +16,15 @@ import 'package:fleet_companion/shared/ui/base/app_icon.dart';
 import 'package:fleet_companion/shared/ui/responsive/two_pane.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_text_field.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
-import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
+import 'package:fleet_companion/shared/ui/widgets/app_top_bar.dart';
 import 'package:fleet_companion/shared/ui/widgets/section_title.dart';
+import 'package:fleet_companion/shared/ui/widgets/top_bar_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
-/// Ghi nhận sự cố – toàn màn (ngoài khung tab). Chụp / quay → file
-/// hiện ngay (đang kiểm), tải ở nền qua bộ đồng bộ; rời màn không dừng tải.
+/// Ghi nhận sự cố – toàn màn (ngoài khung tab). Chụp / quay / chọn → file
+/// hiện ngay, nằm trên máy (nháp) tới khi bấm "Gửi sự cố"; sau đó tải ở nền
+/// qua bộ đồng bộ, rời màn không dừng tải.
 ///
 /// Màn rộng ([TwoPane.fits]): trái là màn như điện thoại, phải là chi tiết file
 /// đang chọn (thay bottom sheet).
@@ -48,6 +49,7 @@ class _IncidentReportPageState extends State<IncidentReportPage> {
   Widget build(BuildContext context) {
     final lang = context.lang;
     return Scaffold(
+      bottomNavigationBar: const _SubmitBar(),
       body: SafeArea(
         child: BlocBuilder<IncidentReportCubit, IncidentReportState>(
           buildWhen: (prev, next) =>
@@ -60,13 +62,9 @@ class _IncidentReportPageState extends State<IncidentReportPage> {
             if (state.incidentId == null) {
               return const Center(child: CircularProgressIndicator());
             }
-            return LayoutBuilder(
-              builder: (context, box) => TwoPane.fits(box.maxWidth)
-                  ? TwoPane(
-                      primary: _form(lang, split: true),
-                      secondary: _DetailPane(selected: _selected),
-                    )
-                  : _form(lang, split: false),
+            return TwoPane.builder(
+              primary: (_, {required split}) => _form(lang, split: split),
+              secondary: (_) => _DetailPane(selected: _selected),
             );
           },
         ),
@@ -75,34 +73,37 @@ class _IncidentReportPageState extends State<IncidentReportPage> {
   }
 
   Widget _form(AppLocalizations lang, {required bool split}) {
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.xl,
-            0,
+    return TopBarLayout(
+      topBar: AppTopBar(title: lang.incidentTitle),
+      body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl,
+              0,
+            ),
+            sliver: SliverList.list(
+              children: const [
+                _Header(),
+                SizedBox(height: AppSpacing.md),
+                _SubmitStatus(),
+                SizedBox(height: AppSpacing.lg),
+                _NoteField(),
+                SizedBox(height: AppSpacing.lg),
+                _CaptureButtons(),
+                SizedBox(height: AppSpacing.lg),
+                _ListTitle(),
+                SizedBox(height: AppSpacing.sm),
+              ],
+            ),
           ),
-          sliver: SliverList.list(
-            children: [
-              _TopBar(title: lang.incidentTitle),
-              const SizedBox(height: AppSpacing.lg),
-              const _Header(),
-              const SizedBox(height: AppSpacing.lg),
-              const _NoteField(),
-              const SizedBox(height: AppSpacing.lg),
-              const _CaptureButtons(),
-              const SizedBox(height: AppSpacing.lg),
-              const _ListTitle(),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ),
-        ),
-        _EvidenceList(selected: split ? _selected : null),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
-      ],
+          _EvidenceList(selected: split ? _selected : null),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+        ],
+      ),
     );
   }
 }
@@ -142,35 +143,6 @@ class _DetailPane extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconSquareButton(
-          icon: AppIcons.chevronLeft,
-          tooltip: context.lang.commonBack,
-          onPressed: () => context.pop(),
-        ),
-        Expanded(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: context.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: 40),
-      ],
     );
   }
 }
@@ -229,35 +201,235 @@ class _CaptureButtons extends StatelessWidget {
     }
   }
 
+  Future<void> _pickFromLibrary(BuildContext context) async {
+    final result = await context.read<IncidentReportCubit>().pickFromLibrary();
+    if (!context.mounted) return;
+    switch (result) {
+      case Err(:final failure):
+        AppToast.show(
+          context,
+          title: failure.message(context),
+          tone: Tone.error,
+        );
+      case Ok(:final value):
+        final lang = context.lang;
+        final skipped = [
+          if (value.overLimit > 0)
+            lang.incidentFilesOverLimit(
+              value.overLimit,
+              EvidenceLimits.maxVideos,
+              EvidenceLimits.maxPhotos,
+            ),
+          if (value.tooLarge > 0)
+            lang.incidentFilesTooLarge(
+              value.tooLarge,
+              IncidentReportCubit.maxLibraryFileMb,
+            ),
+        ];
+        if (skipped.isNotEmpty) {
+          AppToast.show(context, title: skipped.join('\n'), tone: Tone.warning);
+        }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = context.lang;
-    final color = context.appColors.text;
-    return BlocSelector<IncidentReportCubit, IncidentReportState, bool>(
-      selector: (s) => s.capturing,
-      builder: (context, capturing) {
+    final colors = context.appColors;
+    final color = colors.text;
+    return BlocSelector<
+      IncidentReportCubit,
+      IncidentReportState,
+      ({bool capturing, bool photo, bool video})
+    >(
+      selector: (s) => (
+        capturing: s.capturing,
+        photo: s.canAdd(EvidenceKind.photo),
+        video: s.canAdd(EvidenceKind.video),
+      ),
+      builder: (context, s) {
+        final capturing = s.capturing;
         Widget button(String icon, String label, EvidenceKind kind) => Expanded(
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),
-            onPressed: capturing
+            onPressed:
+                capturing || !(kind == EvidenceKind.photo ? s.photo : s.video)
                 ? null
                 : () => unawaited(_capture(context, kind)),
             icon: AppIcon(icon, size: 20, color: color),
             label: Text(label),
           ),
         );
-        return Row(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            button(AppIcons.camera, lang.incidentTakePhoto, EvidenceKind.photo),
-            button(
-              AppIcons.video,
-              lang.incidentRecordVideo,
-              EvidenceKind.video,
+            Row(
+              spacing: AppSpacing.md,
+              children: [
+                button(
+                  AppIcons.camera,
+                  lang.incidentTakePhoto,
+                  EvidenceKind.photo,
+                ),
+                button(
+                  AppIcons.video,
+                  lang.incidentRecordVideo,
+                  EvidenceKind.video,
+                ),
+              ],
+            ),
+            // Hàng riêng: 3 nút một hàng quá chật trên điện thoại.
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: capturing || !(s.photo || s.video)
+                  ? null
+                  : () => unawaited(_pickFromLibrary(context)),
+              // Đang thêm (chuyển file, đọc video) → vòng quay thay icon.
+              icon: capturing
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : AppIcon(AppIcons.image, size: 20, color: color),
+              label: Text(
+                capturing ? lang.incidentAdding : lang.incidentPickFromLibrary,
+              ),
+            ),
+            Text(
+              lang.incidentLimitHint(
+                EvidenceLimits.maxVideos,
+                EvidenceLimits.maxPhotos,
+              ),
+              textAlign: TextAlign.center,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: colors.textMuted,
+              ),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// Sau khi gửi: tiến độ cả sự cố. Trước khi gửi: nhắc file chỉ nằm trên máy.
+class _SubmitStatus extends StatelessWidget {
+  const _SubmitStatus();
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.lang;
+    final colors = context.appColors;
+    return BlocSelector<
+      IncidentReportCubit,
+      IncidentReportState,
+      ({bool submitted, int done, int total})
+    >(
+      selector: (s) => (
+        submitted: s.submitted,
+        done: s.verifiedCount,
+        total: s.evidence.length,
+      ),
+      builder: (context, s) {
+        final done = s.submitted && s.done == s.total;
+        final (text, icon, color) = switch (s) {
+          (submitted: false, done: _, total: _) => (
+            lang.incidentDraftHint,
+            AppIcons.clock,
+            colors.textMuted,
+          ),
+          _ when done => (
+            lang.incidentStatusDone,
+            AppIcons.shieldCheck,
+            colors.success,
+          ),
+          _ => (
+            lang.incidentStatusUploading(s.done, s.total),
+            AppIcons.upload,
+            colors.primary,
+          ),
+        };
+        return Row(
+          spacing: 6,
+          children: [
+            AppIcon(icon, size: 16, color: color),
+            Expanded(
+              child: Text(
+                text,
+                style: context.textTheme.bodySmall?.copyWith(color: color),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Nút "Gửi sự cố" ghim dưới đáy – chỉ khi còn là nháp.
+class _SubmitBar extends StatelessWidget {
+  const _SubmitBar();
+
+  Future<void> _submit(BuildContext context) async {
+    final cubit = context.read<IncidentReportCubit>();
+    final result = await context.withLoading(cubit.submit);
+    if (!context.mounted) return;
+    switch (result) {
+      case Ok():
+        AppToast.show(
+          context,
+          title: context.lang.incidentSubmitted,
+          tone: Tone.success,
+        );
+      case Err(:final failure):
+        AppToast.show(
+          context,
+          title: failure.message(context),
+          tone: Tone.error,
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<
+      IncidentReportCubit,
+      IncidentReportState,
+      ({bool show, bool enabled})
+    >(
+      selector: (s) => (
+        show: s.incident != null && !s.submitted,
+        enabled: s.canSubmit && !s.capturing,
+      ),
+      builder: (context, s) {
+        if (!s.show) return const SizedBox.shrink();
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.sm,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: s.enabled ? () => unawaited(_submit(context)) : null,
+              icon: AppIcon(
+                AppIcons.upload,
+                size: 20,
+                color: context.appColors.onPrimary,
+              ),
+              label: Text(context.lang.incidentSubmit),
+            ),
+          ),
         );
       },
     );

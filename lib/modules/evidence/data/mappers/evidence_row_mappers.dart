@@ -11,18 +11,26 @@ import 'package:fleet_companion/shared/database/app_database.dart';
 extension EvidenceRowMapper on EvidenceRow {
   EvidenceState get stateEnum => EvidenceState.values.asNameMap()[state]!;
 
-  Evidence toEntity(Directory root) => Evidence(
-    id: id,
-    incidentId: incidentId,
-    fileName: fileName,
-    kind: mime.startsWith('video/') ? EvidenceKind.video : EvidenceKind.photo,
-    sizeBytes: sizeBytes,
-    state: stateEnum,
-    uploadedBytes: uploadedBytes,
-    createdAt: DateTime.fromMillisecondsSinceEpoch(createdAtMs, isUtc: true),
-    sha256: sha256,
-    localPath: resolve(root, path).path,
-  );
+  Evidence toEntity(Directory root, {bool draft = false}) {
+    final video = mime.startsWith('video/');
+    return Evidence(
+      id: id,
+      incidentId: incidentId,
+      fileName: fileName,
+      kind: video ? EvidenceKind.video : EvidenceKind.photo,
+      sizeBytes: sizeBytes,
+      state: stateEnum,
+      uploadedBytes: uploadedBytes,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(createdAtMs, isUtc: true),
+      sha256: sha256,
+      localPath: resolve(root, path).path,
+      thumbnailPath: video
+          ? resolve(root, thumbnailPathOf(incidentId, id)).path
+          : null,
+      duration: durationMs == null ? null : Duration(milliseconds: durationMs!),
+      draft: draft,
+    );
+  }
 
   CreateUploadDto toCreateDto(String hash) => CreateUploadDto(
     incidentId: incidentId,
@@ -42,6 +50,9 @@ extension IncidentRowMapper on IncidentRow {
     tripId: tripId,
     lat: lat,
     lng: lng,
+    submittedAt: submittedAtMs == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(submittedAtMs!, isUtc: true),
   );
 
   IncidentUploadDto toUploadDto() => IncidentUploadDto(

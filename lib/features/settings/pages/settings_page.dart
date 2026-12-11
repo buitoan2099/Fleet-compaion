@@ -5,6 +5,7 @@ import 'package:fleet_companion/features/settings/widgets/sync_card.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/ui/responsive/readable_inset.dart';
+import 'package:fleet_companion/shared/ui/responsive/window_size.dart';
 import 'package:flutter/material.dart';
 
 /// Màn Cài đặt. Hiện có: Đồng bộ dữ liệu, Ứng dụng (nguồn xe, ngôn ngữ,
@@ -24,7 +25,7 @@ class SettingsPage extends StatelessWidget {
         builder: (context, box) => ListView(
           // Màn rộng: nội dung đọc tối đa 480, căn giữa.
           padding: EdgeInsets.symmetric(
-            horizontal: readableInset(box.maxWidth, _maxContentWidth),
+            horizontal: readableInset(box.maxWidth, ContentWidth.form),
             vertical: AppSpacing.screenH,
           ),
           children: [
@@ -41,6 +42,4 @@ class SettingsPage extends StatelessWidget {
       ),
     );
   }
-
-  static const _maxContentWidth = 480.0;
 }

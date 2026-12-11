@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -16,6 +17,11 @@ Future<Directory> evidenceRoot() async =>
 String relativePathOf(String incidentId, String evidenceId, String ext) =>
     '$incidentId/$evidenceId$ext';
 
+/// Ảnh thu nhỏ của video: `.thumbs/<incidentId>/<evidenceId>.jpg` trong cùng
+/// gốc. Suy ra từ id → không cần cột trong DB.
+String thumbnailPathOf(String incidentId, String evidenceId) =>
+    '.thumbs/$incidentId/$evidenceId.jpg';
+
 File resolve(Directory root, String relativePath) =>
     File('${root.path}/$relativePath');
 
@@ -31,6 +37,29 @@ Future<File> copyIntoApp({
   await target.parent.create(recursive: true);
   final tmp = await File(sourcePath).copy('${target.path}.tmp');
   return await tmp.rename(target.path);
+}
+
+/// Như [copyIntoApp] nhưng `rename` khi được (file tạm của image_picker / camera
+/// cùng ổ với thư mục app → tức thì, không chép lại cả video). Khác ổ hoặc
+/// rename lỗi → copy rồi xoá nguồn; xoá lỗi không ảnh hưởng gì.
+Future<File> moveIntoApp({
+  required Directory root,
+  required String sourcePath,
+  required String relativePath,
+}) async {
+  final target = resolve(root, relativePath);
+  await target.parent.create(recursive: true);
+  try {
+    return await File(sourcePath).rename(target.path);
+  } on FileSystemException {
+    final file = await copyIntoApp(
+      root: root,
+      sourcePath: sourcePath,
+      relativePath: relativePath,
+    );
+    unawaited(File(sourcePath).delete().then((_) {}, onError: (_) {}));
+    return file;
+  }
 }
 
 /// Xoá file trong [root] không còn hàng Drift ([keep] = đường dẫn tương đối

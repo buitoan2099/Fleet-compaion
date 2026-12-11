@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TripSummary {
 
- String get id; DateTime get startedAt; DateTime? get endedAt;/// Tính lúc kết thúc chuyến (bỏ điểm sai số lớn / nhảy); `0` khi chưa có.
+ String get id; DateTime get startedAt; DateTime? get endedAt;/// Thời gian không ghi (app bị tắt rồi ghi tiếp) – không tính vào [duration].
+ Duration get paused;/// Tính lúc kết thúc chuyến (bỏ điểm sai số lớn / nhảy); `0` khi chưa có.
  double get distanceM;/// Khác `null` = chuyến từng bị gián đoạn rồi mới kết thúc.
  TripInterruptReason? get interruptReason;/// Số điểm đã ghi (seq cuối).
  int get pointCount;/// Server đã có đủ điểm và thông tin mới nhất.
@@ -31,20 +32,20 @@ $TripSummaryCopyWith<TripSummary> get copyWith => _$TripSummaryCopyWithImpl<Trip
 @override
 bool operator ==(Object other) {
   final _this = this as TripSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.endedAt, _this.endedAt) || other.endedAt == _this.endedAt)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM)&&(identical(other.interruptReason, _this.interruptReason) || other.interruptReason == _this.interruptReason)&&(identical(other.pointCount, _this.pointCount) || other.pointCount == _this.pointCount)&&(identical(other.synced, _this.synced) || other.synced == _this.synced));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TripSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.endedAt, _this.endedAt) || other.endedAt == _this.endedAt)&&(identical(other.paused, _this.paused) || other.paused == _this.paused)&&(identical(other.distanceM, _this.distanceM) || other.distanceM == _this.distanceM)&&(identical(other.interruptReason, _this.interruptReason) || other.interruptReason == _this.interruptReason)&&(identical(other.pointCount, _this.pointCount) || other.pointCount == _this.pointCount)&&(identical(other.synced, _this.synced) || other.synced == _this.synced));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TripSummary;
-  return Object.hash(runtimeType,_this.id,_this.startedAt,_this.endedAt,_this.distanceM,_this.interruptReason,_this.pointCount,_this.synced);
+  return Object.hash(runtimeType,_this.id,_this.startedAt,_this.endedAt,_this.paused,_this.distanceM,_this.interruptReason,_this.pointCount,_this.synced);
 }
 
 @override
 String toString() {
   final _this = this as TripSummary;
-  return 'TripSummary(id: ${_this.id}, startedAt: ${_this.startedAt}, endedAt: ${_this.endedAt}, distanceM: ${_this.distanceM}, interruptReason: ${_this.interruptReason}, pointCount: ${_this.pointCount}, synced: ${_this.synced})';
+  return 'TripSummary(id: ${_this.id}, startedAt: ${_this.startedAt}, endedAt: ${_this.endedAt}, paused: ${_this.paused}, distanceM: ${_this.distanceM}, interruptReason: ${_this.interruptReason}, pointCount: ${_this.pointCount}, synced: ${_this.synced})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $TripSummaryCopyWith<$Res>  {
   factory $TripSummaryCopyWith(TripSummary value, $Res Function(TripSummary) _then) = _$TripSummaryCopyWithImpl;
 @useResult
 $Res call({
- String id, DateTime startedAt, DateTime? endedAt, double distanceM, TripInterruptReason? interruptReason, int pointCount, bool synced
+ String id, DateTime startedAt, DateTime? endedAt, Duration paused, double distanceM, TripInterruptReason? interruptReason, int pointCount, bool synced
 });
 
 
@@ -72,12 +73,13 @@ class _$TripSummaryCopyWithImpl<$Res>
 
 /// Create a copy of TripSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? startedAt = null,Object? endedAt = freezed,Object? distanceM = null,Object? interruptReason = freezed,Object? pointCount = null,Object? synced = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? startedAt = null,Object? endedAt = freezed,Object? paused = null,Object? distanceM = null,Object? interruptReason = freezed,Object? pointCount = null,Object? synced = null,}) {
   return _then(TripSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
+as DateTime?,paused: null == paused ? _self.paused : paused // ignore: cast_nullable_to_non_nullable
+as Duration,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
 as double,interruptReason: freezed == interruptReason ? _self.interruptReason : interruptReason // ignore: cast_nullable_to_non_nullable
 as TripInterruptReason?,pointCount: null == pointCount ? _self.pointCount : pointCount // ignore: cast_nullable_to_non_nullable
 as int,synced: null == synced ? _self.synced : synced // ignore: cast_nullable_to_non_nullable
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime startedAt,  DateTime? endedAt,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  DateTime startedAt,  DateTime? endedAt,  Duration paused,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TripSummary() when $default != null:
-return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
+return $default(_that.id,_that.startedAt,_that.endedAt,_that.paused,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.int
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime startedAt,  DateTime? endedAt,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  DateTime startedAt,  DateTime? endedAt,  Duration paused,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)  $default,) {final _that = this;
 switch (_that) {
 case _TripSummary():
-return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
+return $default(_that.id,_that.startedAt,_that.endedAt,_that.paused,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.int
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime startedAt,  DateTime? endedAt,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  DateTime startedAt,  DateTime? endedAt,  Duration paused,  double distanceM,  TripInterruptReason? interruptReason,  int pointCount,  bool synced)?  $default,) {final _that = this;
 switch (_that) {
 case _TripSummary() when $default != null:
-return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
+return $default(_that.id,_that.startedAt,_that.endedAt,_that.paused,_that.distanceM,_that.interruptReason,_that.pointCount,_that.synced);case _:
   return null;
 
 }
@@ -222,12 +224,14 @@ return $default(_that.id,_that.startedAt,_that.endedAt,_that.distanceM,_that.int
 
 
 class _TripSummary extends TripSummary {
-  const _TripSummary({required this.id, required this.startedAt, this.endedAt, this.distanceM = 0, this.interruptReason, this.pointCount = 0, this.synced = false}): super._();
+  const _TripSummary({required this.id, required this.startedAt, this.endedAt, this.paused = Duration.zero, this.distanceM = 0, this.interruptReason, this.pointCount = 0, this.synced = false}): super._();
   
 
 @override final  String id;
 @override final  DateTime startedAt;
 @override final  DateTime? endedAt;
+/// Thời gian không ghi (app bị tắt rồi ghi tiếp) – không tính vào [duration].
+@override@JsonKey() final  Duration paused;
 /// Tính lúc kết thúc chuyến (bỏ điểm sai số lớn / nhảy); `0` khi chưa có.
 @override@JsonKey() final  double distanceM;
 /// Khác `null` = chuyến từng bị gián đoạn rồi mới kết thúc.
@@ -247,18 +251,18 @@ _$TripSummaryCopyWith<_TripSummary> get copyWith => __$TripSummaryCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM)&&(identical(other.interruptReason, interruptReason) || other.interruptReason == interruptReason)&&(identical(other.pointCount, pointCount) || other.pointCount == pointCount)&&(identical(other.synced, synced) || other.synced == synced));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TripSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.endedAt, endedAt) || other.endedAt == endedAt)&&(identical(other.paused, paused) || other.paused == paused)&&(identical(other.distanceM, distanceM) || other.distanceM == distanceM)&&(identical(other.interruptReason, interruptReason) || other.interruptReason == interruptReason)&&(identical(other.pointCount, pointCount) || other.pointCount == pointCount)&&(identical(other.synced, synced) || other.synced == synced));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,startedAt,endedAt,distanceM,interruptReason,pointCount,synced);
+    return Object.hash(runtimeType,id,startedAt,endedAt,paused,distanceM,interruptReason,pointCount,synced);
 }
 
 @override
 String toString() {
-    return 'TripSummary(id: $id, startedAt: $startedAt, endedAt: $endedAt, distanceM: $distanceM, interruptReason: $interruptReason, pointCount: $pointCount, synced: $synced)';
+    return 'TripSummary(id: $id, startedAt: $startedAt, endedAt: $endedAt, paused: $paused, distanceM: $distanceM, interruptReason: $interruptReason, pointCount: $pointCount, synced: $synced)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$TripSummaryCopyWith<$Res> implements $TripSummaryCopyWith
   factory _$TripSummaryCopyWith(_TripSummary value, $Res Function(_TripSummary) _then) = __$TripSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, DateTime startedAt, DateTime? endedAt, double distanceM, TripInterruptReason? interruptReason, int pointCount, bool synced
+ String id, DateTime startedAt, DateTime? endedAt, Duration paused, double distanceM, TripInterruptReason? interruptReason, int pointCount, bool synced
 });
 
 
@@ -286,12 +290,13 @@ class __$TripSummaryCopyWithImpl<$Res>
 
 /// Create a copy of TripSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? endedAt = freezed,Object? distanceM = null,Object? interruptReason = freezed,Object? pointCount = null,Object? synced = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? startedAt = null,Object? endedAt = freezed,Object? paused = null,Object? distanceM = null,Object? interruptReason = freezed,Object? pointCount = null,Object? synced = null,}) {
   return _then(_TripSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,endedAt: freezed == endedAt ? _self.endedAt : endedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
+as DateTime?,paused: null == paused ? _self.paused : paused // ignore: cast_nullable_to_non_nullable
+as Duration,distanceM: null == distanceM ? _self.distanceM : distanceM // ignore: cast_nullable_to_non_nullable
 as double,interruptReason: freezed == interruptReason ? _self.interruptReason : interruptReason // ignore: cast_nullable_to_non_nullable
 as TripInterruptReason?,pointCount: null == pointCount ? _self.pointCount : pointCount // ignore: cast_nullable_to_non_nullable
 as int,synced: null == synced ? _self.synced : synced // ignore: cast_nullable_to_non_nullable

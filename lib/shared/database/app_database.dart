@@ -16,7 +16,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -30,6 +30,20 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(alerts);
         await m.createIndex(alertsKeyTime);
+      }
+      if (from < 4) {
+        await m.addColumn(tripRecords, tripRecords.pausedMs);
+      }
+      if (from < 5) {
+        await m.addColumn(evidenceItems, evidenceItems.durationMs);
+      }
+      if (from < 6) {
+        // Sự cố có từ trước luôn được gửi tự động → coi như đã gửi, giữ
+        // hành vi cũ (không kẹt ở nháp).
+        await m.addColumn(incidents, incidents.submittedAtMs);
+        await customStatement(
+          'UPDATE incidents SET submitted_at_ms = occurred_at_ms',
+        );
       }
     },
   );

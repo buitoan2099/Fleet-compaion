@@ -82,7 +82,8 @@ class _Body extends StatelessWidget {
     final size = formatBytes(e.sizeBytes, locale);
     final takenAt = DateFormat.Hm(locale).format(e.createdAt.toLocal());
     final inProgress =
-        e.state == EvidenceState.uploading || e.state == EvidenceState.hashed;
+        !e.draft &&
+        (e.state == EvidenceState.uploading || e.state == EvidenceState.hashed);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,14 +210,11 @@ class _Actions extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.lang;
     final colors = context.appColors;
-    final verified = evidence.state == EvidenceState.verified;
     final delete = OutlinedButton.icon(
       style: OutlinedButton.styleFrom(foregroundColor: colors.error),
       onPressed: () => unawaited(_confirmDelete(context)),
       icon: AppIcon(AppIcons.trash, size: 20, color: colors.error),
-      label: Text(
-        verified ? lang.evidenceDeleteFromDevice : lang.evidenceDelete,
-      ),
+      label: Text(lang.evidenceDelete),
     );
     if (evidence.state != EvidenceState.mismatch) return delete;
     return Row(
@@ -249,9 +247,9 @@ class _Actions extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: Text(lang.evidenceDeleteConfirmTitle),
         content: Text(
-          evidence.state == EvidenceState.verified
-              ? lang.evidenceDeleteConfirmVerified
-              : lang.evidenceDeleteConfirmUploading,
+          evidence.draft
+              ? lang.evidenceDeleteConfirmDraft
+              : lang.evidenceDeleteConfirmSubmitted,
         ),
         actions: [
           TextButton(

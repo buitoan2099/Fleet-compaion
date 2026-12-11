@@ -11,6 +11,9 @@ abstract class TripSummary with _$TripSummary {
     required DateTime startedAt,
     DateTime? endedAt,
 
+    /// Thời gian không ghi (app bị tắt rồi ghi tiếp) – không tính vào [duration].
+    @Default(Duration.zero) Duration paused,
+
     /// Tính lúc kết thúc chuyến (bỏ điểm sai số lớn / nhảy); `0` khi chưa có.
     @Default(0) double distanceM,
 
@@ -28,8 +31,13 @@ abstract class TripSummary with _$TripSummary {
 
   double get distanceKm => distanceM / 1000;
 
-  /// `null` khi chưa có giờ kết thúc.
-  Duration? get duration => endedAt?.difference(startedAt);
+  /// Thời gian đã ghi (bỏ [paused]); `null` khi chưa có giờ kết thúc.
+  Duration? get duration {
+    final total = endedAt?.difference(startedAt);
+    if (total == null) return null;
+    final active = total - paused;
+    return active.isNegative ? Duration.zero : active;
+  }
 
   /// Quãng đường / thời gian; `null` khi chưa đủ dữ liệu.
   double? get avgSpeedKmh {

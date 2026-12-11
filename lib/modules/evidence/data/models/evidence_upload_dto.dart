@@ -58,3 +58,28 @@ abstract class IncidentUploadDto with _$IncidentUploadDto {
   factory IncidentUploadDto.fromJson(Map<String, dynamic> json) =>
       _$IncidentUploadDtoFromJson(json);
 }
+
+/// Một file trong `GET /incidents/<id>` (đã xác minh, chưa xoá).
+@freezed
+abstract class ServerEvidenceDto with _$ServerEvidenceDto {
+  const factory ServerEvidenceDto({
+    required String uploadId,
+    required String sha256,
+    required int size,
+  }) = _ServerEvidenceDto;
+
+  factory ServerEvidenceDto.fromJson(Map<String, dynamic> json) =>
+      _$ServerEvidenceDtoFromJson(json);
+}
+
+/// Trả về của `GET /incidents/<id>` – chỉ lấy phần app cần để đối chiếu.
+@freezed
+abstract class ServerIncidentDto with _$ServerIncidentDto {
+  const factory ServerIncidentDto({
+    required String id,
+    @Default(<ServerEvidenceDto>[]) List<ServerEvidenceDto> evidence,
+  }) = _ServerIncidentDto;
+
+  factory ServerIncidentDto.fromJson(Map<String, dynamic> json) =>
+      _$ServerIncidentDtoFromJson(json);
+}

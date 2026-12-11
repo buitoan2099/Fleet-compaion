@@ -23,17 +23,24 @@ extension TripStatusMapper on link.TripStatus {
       startedAtMs,
       isUtc: true,
     );
+    final paused = Duration(milliseconds: pausedMs);
+    final stoppedMs = interruptedAtMs;
     return switch (state) {
       link.TripState.recording => TripStatus.recording(
         id: tripId,
         startedAt: startedAt,
         lastSeq: lastSeq,
+        paused: paused,
       ),
       link.TripState.interrupted => TripStatus.interrupted(
         id: tripId,
         startedAt: startedAt,
         lastSeq: lastSeq,
         reason: _reason(reason),
+        paused: paused,
+        interruptedAt: stoppedMs == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(stoppedMs, isUtc: true),
       ),
     };
   }

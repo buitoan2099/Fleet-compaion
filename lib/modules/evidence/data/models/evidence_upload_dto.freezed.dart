@@ -868,4 +868,559 @@ as double?,
 
 }
 
+
+/// @nodoc
+mixin _$ServerEvidenceDto {
+
+ String get uploadId; String get sha256; int get size;
+/// Create a copy of ServerEvidenceDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ServerEvidenceDtoCopyWith<ServerEvidenceDto> get copyWith => _$ServerEvidenceDtoCopyWithImpl<ServerEvidenceDto>(this as ServerEvidenceDto, _$identity);
+
+  /// Serializes this ServerEvidenceDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ServerEvidenceDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerEvidenceDto&&(identical(other.uploadId, _this.uploadId) || other.uploadId == _this.uploadId)&&(identical(other.sha256, _this.sha256) || other.sha256 == _this.sha256)&&(identical(other.size, _this.size) || other.size == _this.size));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ServerEvidenceDto;
+  return Object.hash(runtimeType,_this.uploadId,_this.sha256,_this.size);
+}
+
+@override
+String toString() {
+  final _this = this as ServerEvidenceDto;
+  return 'ServerEvidenceDto(uploadId: ${_this.uploadId}, sha256: ${_this.sha256}, size: ${_this.size})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ServerEvidenceDtoCopyWith<$Res>  {
+  factory $ServerEvidenceDtoCopyWith(ServerEvidenceDto value, $Res Function(ServerEvidenceDto) _then) = _$ServerEvidenceDtoCopyWithImpl;
+@useResult
+$Res call({
+ String uploadId, String sha256, int size
+});
+
+
+
+
+}
+/// @nodoc
+class _$ServerEvidenceDtoCopyWithImpl<$Res>
+    implements $ServerEvidenceDtoCopyWith<$Res> {
+  _$ServerEvidenceDtoCopyWithImpl(this._self, this._then);
+
+  final ServerEvidenceDto _self;
+  final $Res Function(ServerEvidenceDto) _then;
+
+/// Create a copy of ServerEvidenceDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? uploadId = null,Object? sha256 = null,Object? size = null,}) {
+  return _then(ServerEvidenceDto(
+uploadId: null == uploadId ? _self.uploadId : uploadId // ignore: cast_nullable_to_non_nullable
+as String,sha256: null == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
+as String,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ServerEvidenceDto].
+extension ServerEvidenceDtoPatterns on ServerEvidenceDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ServerEvidenceDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ServerEvidenceDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ServerEvidenceDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _ServerEvidenceDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ServerEvidenceDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ServerEvidenceDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uploadId,  String sha256,  int size)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ServerEvidenceDto() when $default != null:
+return $default(_that.uploadId,_that.sha256,_that.size);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uploadId,  String sha256,  int size)  $default,) {final _that = this;
+switch (_that) {
+case _ServerEvidenceDto():
+return $default(_that.uploadId,_that.sha256,_that.size);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uploadId,  String sha256,  int size)?  $default,) {final _that = this;
+switch (_that) {
+case _ServerEvidenceDto() when $default != null:
+return $default(_that.uploadId,_that.sha256,_that.size);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ServerEvidenceDto implements ServerEvidenceDto {
+  const _ServerEvidenceDto({required this.uploadId, required this.sha256, required this.size});
+  factory _ServerEvidenceDto.fromJson(Map<String, dynamic> json) => _$ServerEvidenceDtoFromJson(json);
+
+@override final  String uploadId;
+@override final  String sha256;
+@override final  int size;
+
+/// Create a copy of ServerEvidenceDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ServerEvidenceDtoCopyWith<_ServerEvidenceDto> get copyWith => __$ServerEvidenceDtoCopyWithImpl<_ServerEvidenceDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ServerEvidenceDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerEvidenceDto&&(identical(other.uploadId, uploadId) || other.uploadId == uploadId)&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.size, size) || other.size == size));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,uploadId,sha256,size);
+}
+
+@override
+String toString() {
+    return 'ServerEvidenceDto(uploadId: $uploadId, sha256: $sha256, size: $size)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ServerEvidenceDtoCopyWith<$Res> implements $ServerEvidenceDtoCopyWith<$Res> {
+  factory _$ServerEvidenceDtoCopyWith(_ServerEvidenceDto value, $Res Function(_ServerEvidenceDto) _then) = __$ServerEvidenceDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String uploadId, String sha256, int size
+});
+
+
+
+
+}
+/// @nodoc
+class __$ServerEvidenceDtoCopyWithImpl<$Res>
+    implements _$ServerEvidenceDtoCopyWith<$Res> {
+  __$ServerEvidenceDtoCopyWithImpl(this._self, this._then);
+
+  final _ServerEvidenceDto _self;
+  final $Res Function(_ServerEvidenceDto) _then;
+
+/// Create a copy of ServerEvidenceDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? uploadId = null,Object? sha256 = null,Object? size = null,}) {
+  return _then(_ServerEvidenceDto(
+uploadId: null == uploadId ? _self.uploadId : uploadId // ignore: cast_nullable_to_non_nullable
+as String,sha256: null == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
+as String,size: null == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ServerIncidentDto {
+
+ String get id; List<ServerEvidenceDto> get evidence;
+/// Create a copy of ServerIncidentDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ServerIncidentDtoCopyWith<ServerIncidentDto> get copyWith => _$ServerIncidentDtoCopyWithImpl<ServerIncidentDto>(this as ServerIncidentDto, _$identity);
+
+  /// Serializes this ServerIncidentDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ServerIncidentDto;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServerIncidentDto&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.evidence, _this.evidence));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ServerIncidentDto;
+  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.evidence));
+}
+
+@override
+String toString() {
+  final _this = this as ServerIncidentDto;
+  return 'ServerIncidentDto(id: ${_this.id}, evidence: ${_this.evidence})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ServerIncidentDtoCopyWith<$Res>  {
+  factory $ServerIncidentDtoCopyWith(ServerIncidentDto value, $Res Function(ServerIncidentDto) _then) = _$ServerIncidentDtoCopyWithImpl;
+@useResult
+$Res call({
+ String id, List<ServerEvidenceDto> evidence
+});
+
+
+
+
+}
+/// @nodoc
+class _$ServerIncidentDtoCopyWithImpl<$Res>
+    implements $ServerIncidentDtoCopyWith<$Res> {
+  _$ServerIncidentDtoCopyWithImpl(this._self, this._then);
+
+  final ServerIncidentDto _self;
+  final $Res Function(ServerIncidentDto) _then;
+
+/// Create a copy of ServerIncidentDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? evidence = null,}) {
+  return _then(ServerIncidentDto(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,evidence: null == evidence ? _self.evidence : evidence // ignore: cast_nullable_to_non_nullable
+as List<ServerEvidenceDto>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ServerIncidentDto].
+extension ServerIncidentDtoPatterns on ServerIncidentDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ServerIncidentDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ServerIncidentDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ServerIncidentDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _ServerIncidentDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ServerIncidentDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ServerIncidentDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  List<ServerEvidenceDto> evidence)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ServerIncidentDto() when $default != null:
+return $default(_that.id,_that.evidence);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  List<ServerEvidenceDto> evidence)  $default,) {final _that = this;
+switch (_that) {
+case _ServerIncidentDto():
+return $default(_that.id,_that.evidence);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  List<ServerEvidenceDto> evidence)?  $default,) {final _that = this;
+switch (_that) {
+case _ServerIncidentDto() when $default != null:
+return $default(_that.id,_that.evidence);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ServerIncidentDto implements ServerIncidentDto {
+  const _ServerIncidentDto({required this.id,  List<ServerEvidenceDto> evidence = const <ServerEvidenceDto>[]}): _evidence = evidence;
+  factory _ServerIncidentDto.fromJson(Map<String, dynamic> json) => _$ServerIncidentDtoFromJson(json);
+
+@override final  String id;
+ final  List<ServerEvidenceDto> _evidence;
+@override@JsonKey() List<ServerEvidenceDto> get evidence {
+  if (_evidence is EqualUnmodifiableListView) return _evidence;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_evidence);
+}
+
+
+/// Create a copy of ServerIncidentDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ServerIncidentDtoCopyWith<_ServerIncidentDto> get copyWith => __$ServerIncidentDtoCopyWithImpl<_ServerIncidentDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ServerIncidentDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServerIncidentDto&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.evidence, _evidence));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_evidence));
+}
+
+@override
+String toString() {
+    return 'ServerIncidentDto(id: $id, evidence: $evidence)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ServerIncidentDtoCopyWith<$Res> implements $ServerIncidentDtoCopyWith<$Res> {
+  factory _$ServerIncidentDtoCopyWith(_ServerIncidentDto value, $Res Function(_ServerIncidentDto) _then) = __$ServerIncidentDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, List<ServerEvidenceDto> evidence
+});
+
+
+
+
+}
+/// @nodoc
+class __$ServerIncidentDtoCopyWithImpl<$Res>
+    implements _$ServerIncidentDtoCopyWith<$Res> {
+  __$ServerIncidentDtoCopyWithImpl(this._self, this._then);
+
+  final _ServerIncidentDto _self;
+  final $Res Function(_ServerIncidentDto) _then;
+
+/// Create a copy of ServerIncidentDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? evidence = null,}) {
+  return _then(_ServerIncidentDto(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,evidence: null == evidence ? _self._evidence : evidence // ignore: cast_nullable_to_non_nullable
+as List<ServerEvidenceDto>,
+  ));
+}
+
+
+}
+
 // dart format on

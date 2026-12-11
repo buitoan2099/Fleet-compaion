@@ -30,5 +30,11 @@ abstract class AlertDetailState with _$AlertDetailState {
 
   const AlertDetailState._();
 
-  int get uploadingCount => evidence.where((e) => e.state.isActive).length;
+  /// File đang chờ / đang tải lên – không tính nháp (chưa bấm "Gửi sự cố"
+  /// thì không có gì tải).
+  int get uploadingCount =>
+      evidence.where((e) => e.state.isActive && !e.draft).length;
+
+  /// Sự cố còn là nháp (có file nhưng chưa gửi).
+  bool get draft => evidence.any((e) => e.draft);
 }

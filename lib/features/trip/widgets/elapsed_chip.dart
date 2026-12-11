@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 class ElapsedChip extends StatefulWidget {
   const ElapsedChip({required this.startedAt, this.clock, super.key});
 
+  /// Mốc đếm: giờ bắt đầu cộng thời gian dừng (`TripStatus.elapsedFrom`).
   final DateTime startedAt;
 
   /// Mặc định `DateTime.now`; test truyền đồng hồ cố định.

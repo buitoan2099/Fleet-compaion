@@ -8,20 +8,25 @@ part 'week_stats.freezed.dart';
 @freezed
 abstract class WeekStats with _$WeekStats {
   const factory WeekStats({
-    /// Ngày đầu (00:00 giờ máy); ngày cuối = hôm nay.
+    /// Thứ Hai của tuần lịch chứa hôm nay (00:00 giờ máy).
     required DateTime firstDay,
 
-    /// 7 phần tử, km mỗi ngày, cũ trước – phần tử cuối là hôm nay.
+    /// 7 phần tử, km mỗi ngày Thứ Hai → Chủ nhật. Ngày chưa tới = 0.
     required List<double> dayKm,
+
+    /// Vị trí hôm nay trong [dayKm] (0 = Thứ Hai … 6 = Chủ nhật); sau nó là
+    /// ngày chưa tới.
+    required int todayIndex,
     @Default(0) int tripCount,
     @Default(Duration.zero) Duration drivingTime,
   }) = _WeekStats;
 
-  /// [trips] có thể gồm chuyến ngoài 7 ngày – bị bỏ qua.
+  /// Tuần lịch Thứ Hai → Chủ nhật chứa [now] (cột cố định T2 … CN, khớp tiêu
+  /// đề "Tuần này"). [trips] ngoài tuần bị bỏ qua.
   factory WeekStats.of(List<TripSummary> trips, DateTime now) {
     final local = now.toLocal();
-    final today = DateTime(local.year, local.month, local.day);
-    final first = DateTime(today.year, today.month, today.day - (days - 1));
+    final todayIndex = local.weekday - DateTime.monday;
+    final first = DateTime(local.year, local.month, local.day - todayIndex);
     final km = List<double>.filled(days, 0);
     var count = 0;
     var driving = Duration.zero;
@@ -38,6 +43,7 @@ abstract class WeekStats with _$WeekStats {
     return WeekStats(
       firstDay: first,
       dayKm: km,
+      todayIndex: todayIndex,
       tripCount: count,
       drivingTime: driving,
     );

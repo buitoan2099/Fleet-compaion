@@ -51,6 +51,7 @@ extension TripRowMapper on TripRow {
     status: status,
     interruptReason: interruptReason,
     distanceM: distanceM,
+    pausedMs: pausedMs,
   );
 
   TripSummary toSummary() => TripSummary(
@@ -60,6 +61,7 @@ extension TripRowMapper on TripRow {
         ? null
         : DateTime.fromMillisecondsSinceEpoch(endedAtMs!, isUtc: true),
     distanceM: distanceM ?? 0,
+    paused: Duration(milliseconds: pausedMs),
     interruptReason: interruptReason == null
         ? null
         : TripInterruptReason.values.asNameMap()[interruptReason] ??

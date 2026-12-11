@@ -89,7 +89,7 @@ class TripCubit extends Cubit<TripScreenState> {
                 points: points,
                 metrics: TrackMetrics.of(
                   points,
-                  startedAt: state.status?.startedAt,
+                  startedAt: state.status?.elapsedFrom,
                 ),
                 trackFailure: null,
               ),

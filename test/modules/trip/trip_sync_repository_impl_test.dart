@@ -222,6 +222,128 @@ void main() {
       },
     );
 
+    group('thời gian dừng', () {
+      final stoppedAt = _t0.add(const Duration(minutes: 10));
+      TripStatus interrupted({Duration paused = Duration.zero}) =>
+          TripStatus.interrupted(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 1,
+            reason: TripInterruptReason.killed,
+            paused: paused,
+            interruptedAt: stoppedAt,
+          );
+
+      test('gián đoạn → lưu giờ dừng ghi + paused', () async {
+        journal['t1'] = [_p(1)];
+        build();
+        nativeStatus(interrupted(paused: const Duration(minutes: 2)));
+        await settle();
+
+        final r = (await row('t1'))!;
+        expect(r.endedAtMs, stoppedAt.millisecondsSinceEpoch);
+        expect(r.pausedMs, const Duration(minutes: 2).inMilliseconds);
+      });
+
+      test(
+        'ghi tiếp → bỏ giờ dừng, lưu paused mới, tăng metaVersion',
+        () async {
+          journal['t1'] = [_p(1)];
+          build();
+          nativeStatus(interrupted());
+          await settle();
+          final before = (await row('t1'))!.metaVersion;
+
+          nativeStatus(
+            TripStatus.recording(
+              id: 't1',
+              startedAt: _t0,
+              lastSeq: 1,
+              paused: const Duration(minutes: 5),
+            ),
+          );
+          await settle();
+
+          final r = (await row('t1'))!;
+          expect(r.endedAtMs, isNull);
+          expect(r.pausedMs, const Duration(minutes: 5).inMilliseconds);
+          expect(r.metaVersion, greaterThan(before));
+        },
+      );
+
+      test(
+        'paused đổi khi vẫn đang ghi → lưu; không đổi → không gửi thừa',
+        () async {
+          build();
+          nativeStatus(recording('t1'));
+          await settle();
+          final v1 = (await row('t1'))!.metaVersion;
+
+          nativeStatus(recording('t1'));
+          await settle();
+          expect((await row('t1'))!.metaVersion, v1);
+
+          nativeStatus(
+            TripStatus.recording(
+              id: 't1',
+              startedAt: _t0,
+              lastSeq: 0,
+              paused: const Duration(minutes: 1),
+            ),
+          );
+          await settle();
+          final r = (await row('t1'))!;
+          expect(r.pausedMs, const Duration(minutes: 1).inMilliseconds);
+          expect(r.metaVersion, v1 + 1);
+        },
+      );
+
+      test(
+        'kết thúc khi đang gián đoạn → giờ kết thúc = giờ dừng ghi',
+        () async {
+          journal['t1'] = [_p(1)];
+          build();
+          nativeStatus(interrupted());
+          await settle();
+
+          nativeStatus(null);
+          await settle();
+
+          final r = (await row('t1'))!;
+          expect(r.status, 'finished');
+          expect(r.endedAtMs, stoppedAt.millisecondsSinceEpoch);
+          expect(r.toSummary().duration, const Duration(minutes: 10));
+        },
+      );
+
+      test('kết thúc sau khi ghi tiếp → thời lượng trừ paused', () async {
+        journal['t1'] = [_p(1)];
+        build();
+        nativeStatus(
+          TripStatus.recording(
+            id: 't1',
+            startedAt: _t0,
+            lastSeq: 1,
+            paused: const Duration(minutes: 20),
+          ),
+        );
+        await settle();
+
+        nativeStatus(null);
+        await settle();
+
+        // now() = _t0 + 1 h → 60 − 20 phút.
+        expect(
+          (await row('t1'))!.toSummary().duration,
+          const Duration(minutes: 40),
+        );
+        expect(
+          (await row('t1'))!.toUploadDto().pausedMs,
+          const Duration(minutes: 20).inMilliseconds,
+        );
+      });
+    });
+
     test(
       'mở app: journal sót (không phải chuyến đang ghi) → nhập + xoá',
       () async {
