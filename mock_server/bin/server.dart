@@ -15,6 +15,8 @@ import 'package:shelf_router/shelf_router.dart';
 /// `DROP_AFTER_BYTES=300000` → mỗi PATCH upload chỉ ghi chừng đó byte rồi 500
 /// (đứt giữa chunk). `STORAGE_DIR` (mặc định `storage`) → nơi lưu file tải lên.
 /// `UPLOAD_TTL_SEC` (mặc định 86400) → phiên tải bị bỏ quá chừng đó thì xoá.
+/// `MAX_UPLOAD_MB` / `STORAGE_QUOTA_MB` → giới hạn mỗi file / tổng dung lượng
+/// (đặt khi chạy public, xem `render.yaml`).
 void main(List<String> args) async {
   final env = Platform.environment;
   final accessTtl = int.tryParse(env['ACCESS_TTL_SEC'] ?? '');
@@ -28,6 +30,8 @@ void main(List<String> args) async {
   final uploads = UploadsApi(
     ownerOf: auth.phoneOf,
     storage: Directory(env['STORAGE_DIR'] ?? 'storage'),
+    maxSize: _mib(env['MAX_UPLOAD_MB']) ?? 2 << 30,
+    quotaBytes: _mib(env['STORAGE_QUOTA_MB']),
     dropAfterBytes: int.tryParse(env['DROP_AFTER_BYTES'] ?? ''),
     sessionTtl: Duration(
       seconds: int.tryParse(env['UPLOAD_TTL_SEC'] ?? '') ?? 86400,
@@ -59,4 +63,9 @@ void main(List<String> args) async {
   final port = int.parse(env['PORT'] ?? '8081');
   final server = await serve(handler, InternetAddress.anyIPv4, port);
   print('Server listening on port ${server.port}');
+}
+
+int? _mib(String? value) {
+  final mb = int.tryParse(value ?? '');
+  return mb == null ? null : mb << 20;
 }

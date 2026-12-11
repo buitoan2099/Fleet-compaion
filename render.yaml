@@ -1,0 +1,30 @@
+# Render Blueprint: mock server public (Docker, gói free).
+# Dữ liệu nằm trong RAM + ổ đĩa tạm: server ngủ / deploy lại là mất phiên,
+# chuyến đi, file đã tải. App gửi lại được (PUT theo id, upload tạo phiên mới).
+services:
+  - type: web
+    name: fleet-companion-mock
+    runtime: docker
+    plan: free
+    region: singapore
+    # Đường dẫn tính từ gốc repo.
+    dockerfilePath: ./mock_server/Dockerfile
+    dockerContext: ./mock_server
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    # Chỉ deploy lại khi mock server đổi, không phải mỗi lần sửa app.
+    buildFilter:
+      paths:
+        - mock_server/**
+    envVars:
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: STORAGE_QUOTA_MB
+        value: "1024"
+      # Server public: không gây lỗi giả.
+      - key: FAIL_RATE
+        value: "0"
+      - key: ACK_LOSS
+        value: "0"
+      - key: LATENCY_MS
+        value: "0"

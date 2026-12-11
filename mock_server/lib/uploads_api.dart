@@ -30,6 +30,7 @@ class UploadsApi {
     required this.storage,
     this.chunkSize = 1 << 20,
     this.maxSize = 2 << 30,
+    this.quotaBytes,
     this.dropAfterBytes,
     this.sessionTtl = const Duration(hours: 24),
     DateTime Function()? now,
@@ -46,6 +47,11 @@ class UploadsApi {
 
   /// File lớn hơn → `413 file_too_large`.
   final int maxSize;
+
+  /// Tổng dung lượng cho mọi phiên (đang tải tính theo `size` khai báo, vì sẽ
+  /// ghi đủ chừng đó). Vượt → `507 storage_full`. `null` = không giới hạn.
+  /// Server public: người lạ không làm đầy được ổ đĩa của host.
+  final int? quotaBytes;
 
   /// Thử đứt mạng giữa chunk: mỗi PATCH chỉ ghi tối đa chừng này byte rồi
   /// trả `500 injected_drop` (phần đã ghi vẫn tính vào offset).
@@ -105,6 +111,10 @@ class UploadsApi {
     if (existing != null) {
       existing.lastActivity = _now();
       return _ok(existing.toJson(chunkSize));
+    }
+    final quota = quotaBytes;
+    if (quota != null && _reservedBytes + size > quota) {
+      return _error(507, 'storage_full');
     }
 
     final upload = _Upload(
@@ -303,6 +313,10 @@ class UploadsApi {
     }
     return removed;
   }
+
+  /// Byte đã dành cho mọi phiên còn sống (cả đã xác minh). Phiên hết hạn đã
+  /// bị xoá khỏi map nên tự nhả chỗ.
+  int get _reservedBytes => _uploads.values.fold(0, (sum, u) => sum + u.size);
 
   static String _keyOf(String owner, String incidentId, String hash) =>
       '$owner|$incidentId|$hash';

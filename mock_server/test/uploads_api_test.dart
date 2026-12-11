@@ -20,11 +20,16 @@ void main() {
   final file = Uint8List.fromList([for (var i = 0; i < 2500; i++) i % 251]);
   final fileHash = '${sha256.convert(file)}';
 
-  Handler build({int? dropAfterBytes, Middleware? middleware}) {
+  Handler build({
+    int? dropAfterBytes,
+    int? quotaBytes,
+    Middleware? middleware,
+  }) {
     api = UploadsApi(
       ownerOf: (r) => r.headers['x-user'],
       storage: storage,
       chunkSize: 1000,
+      quotaBytes: quotaBytes,
       dropAfterBytes: dropAfterBytes,
       sessionTtl: const Duration(hours: 24),
       now: () => clock,
@@ -143,6 +148,41 @@ void main() {
     test('quá lớn → 413', () async {
       final r = await send('POST', '/uploads', json: createBody(size: 3 << 30));
       expect(r.statusCode, 413);
+    });
+  });
+
+  group('giới hạn tổng dung lượng', () {
+    // Đủ chỗ cho đúng một file thử.
+    setUp(() => handler = build(quotaBytes: file.length + 100));
+
+    test('phiên mới vượt quota → 507 storage_full', () async {
+      await create();
+      final r = await send('POST', '/uploads', json: createBody(), user: 'u2');
+      expect(r.statusCode, 507);
+      expect((await body(r))['error'], 'storage_full');
+    });
+
+    test('gửi lại phiên đã có không bị chặn', () async {
+      final id = await create();
+      final again = await send('POST', '/uploads', json: createBody());
+      expect(again.statusCode, 200);
+      expect((await body(again))['uploadId'], id);
+    });
+
+    test('phiên hết hạn nhả chỗ', () async {
+      await create();
+      clock = clock.add(const Duration(hours: 25));
+      final r = await send('POST', '/uploads', json: createBody(), user: 'u2');
+      expect(r.statusCode, 200);
+    });
+
+    test('file đã xác minh vẫn chiếm chỗ', () async {
+      final id = await create();
+      await uploadAll(id);
+      await send('POST', '/uploads/$id/complete');
+      clock = clock.add(const Duration(days: 30));
+      final r = await send('POST', '/uploads', json: createBody(), user: 'u2');
+      expect(r.statusCode, 507);
     });
   });
 
@@ -347,7 +387,7 @@ void main() {
 
   group('sự cố', () {
     Map<String, Object?> incident({String note = ''}) => {
-      'type': 'harshBraking',
+      'type': 'dtc',
       'occurredAt': '2026-12-10T08:00:00Z',
       'tripId': 't1',
       'note': note,

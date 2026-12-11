@@ -17,5 +17,6 @@ COPY --from=build /runtime/ /
 COPY --from=build /app/output/bundle/ /app/
 
 # Start server.
-EXPOSE 8080
+# Cổng thật lấy từ biến PORT (host như Render tự đặt); 8081 là mặc định.
+EXPOSE 8081
 CMD ["/app/bin/server"]
