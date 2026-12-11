@@ -18,7 +18,7 @@ services:
         - mock_server/**
     envVars:
       - key: MAX_UPLOAD_MB
-        value: "50"
+        value: "1024"
       - key: STORAGE_QUOTA_MB
         value: "1024"
       # Server public: không gây lỗi giả.

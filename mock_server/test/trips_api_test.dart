@@ -74,6 +74,17 @@ void main() {
     expect(list['trips'], hasLength(1));
   });
 
+  test('pausedMs: lưu và trả lại; thiếu → 0', () async {
+    final (_, none) = await call('PUT', '/trips/t1', body: trip());
+    expect(none['pausedMs'], 0);
+    final (_, body) = await call(
+      'PUT',
+      '/trips/t1',
+      body: {...trip(), 'pausedMs': 90000},
+    );
+    expect(body['pausedMs'], 90000);
+  });
+
   test('điểm trước khi có chuyến → 404', () async {
     final (status, _) = await call(
       'PUT',

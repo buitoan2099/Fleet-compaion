@@ -51,7 +51,8 @@ class TripsApi {
       ..endedAt = DateTime.tryParse('${body['endedAt']}')
       ..status = status
       ..interruptReason = body['interruptReason'] as String?
-      ..distanceM = (body['distanceM'] as num?)?.toDouble();
+      ..distanceM = (body['distanceM'] as num?)?.toDouble()
+      ..pausedMs = (body['pausedMs'] as num?)?.toInt() ?? 0;
     _trips[id] = trip;
     return _ok(trip.toJson());
   }
@@ -120,6 +121,9 @@ class _Trip {
   String? interruptReason;
   double? distanceM;
 
+  /// Thời gian không ghi (app bị tắt rồi ghi tiếp) – client trừ khỏi thời lượng.
+  int pausedMs = 0;
+
   /// seq → điểm (JSON client gửi). Map nên gửi lại không tạo trùng.
   final points = <int, Map<String, Object?>>{};
 
@@ -138,6 +142,7 @@ class _Trip {
     'status': status,
     'interruptReason': interruptReason,
     'distanceM': distanceM,
+    'pausedMs': pausedMs,
     'pointCount': points.length,
     'ackSeq': ackSeq,
   };

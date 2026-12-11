@@ -25,16 +25,18 @@ Errors are `{"error": "<code>"}` JSON.
 | `POST /auth/refresh` | Rotates the refresh token. Reusing an old one → `401 refresh_token_reused` and revokes the whole session |
 | `POST /auth/logout` | Revokes the session of the given refresh token (`204`) |
 | `GET /me` | Requires `Authorization: Bearer <access>`; `401 unauthorized` when missing or expired |
-| `PUT /trips/<id>` | Bearer. `{startedAt, status, endedAt?, interruptReason?, distanceM?}` → trip. Idempotent (client-generated id); `400 invalid_trip`, `403 forbidden` |
+| `PUT /trips/<id>` | Bearer. `{startedAt, status, endedAt?, interruptReason?, distanceM?, pausedMs?}` → trip (`pausedMs` = time not recorded, default 0). Idempotent (client-generated id); `400 invalid_trip`, `403 forbidden` |
 | `PUT /trips/<id>/points` | Bearer. `{points: [{seq, lat, lng, recordedAtMs, …}]}` → `{ackSeq}` (highest seq stored contiguously from 1). Duplicate seqs are ignored; `404 trip_not_found` until the trip is PUT |
 | `GET /trips` | Bearer. Trips of the caller with `pointCount`, `ackSeq` |
 | `GET /trips/<id>/points` | Bearer. `{ackSeq, count, points}` – check that nothing is missing or duplicated |
 | `PUT /incidents/<id>` | Bearer. `{type, occurredAt, tripId?, note?}` → incident. Idempotent; `400 invalid_incident`, `403 forbidden` |
-| `POST /uploads` | Bearer. `{incidentId, fileName, size, sha256, mime?}` → `{uploadId, offset, chunkSize, state, …}`. Same user + incident + sha256 returns the existing session with its current offset; `400 invalid_upload`, `413 file_too_large`, `507 storage_full` (a new session would exceed `STORAGE_QUOTA_MB`) |
+| `POST /uploads` | Bearer. `{incidentId, fileName, size, sha256, mime?}` → `{uploadId, offset, chunkSize, state, …}`. Same user + incident + sha256 returns the existing session with its current offset; `400 invalid_upload`, `409 evidence_limit` (the incident already has 1 video / 3 photos that are not deleted), `413 file_too_large`, `507 storage_full` (a new session would exceed `STORAGE_QUOTA_MB`) |
 | `HEAD /uploads/<id>` | Bearer. Current offset in `Upload-Offset` / `Upload-Length` headers; `404 upload_not_found` for unknown or another user's upload, `404 upload_expired` for an abandoned one |
 | `PATCH /uploads/<id>` | Bearer, header `Upload-Offset`, raw body. Appends at that offset → `204` with the new `Upload-Offset` once the bytes are fsynced; the offset is the length of the stored file. Wrong offset or another PATCH in progress → `409 offset_mismatch` (headers carry the real offset); `400 missing_upload_offset` |
 | `POST /uploads/<id>/complete` | Bearer. Checks SHA-256 of the stored file → upload with `state: verified`; incomplete → `409 upload_incomplete`; hash differs → `422 sha256_mismatch` (offset reset to 0) |
-| `GET /incidents/<id>/evidence` | Bearer. Verified files of the incident |
+| `GET /incidents/<id>/evidence` | Bearer. Verified, not deleted files of the incident |
+| `GET /incidents/<id>` | Bearer. The incident plus `evidence` (verified, not deleted); `404 incident_not_found` for unknown or another user's incident |
+| `DELETE /incidents/<id>/evidence/<uploadId>` | Bearer. Deletes the upload → `204`: the session, its partial or verified file are removed and its size no longer counts towards the limit or `STORAGE_QUOTA_MB`. `404 upload_not_found` for unknown, already deleted, another user's or another incident's upload |
 
 Test accounts: `0901234567` / `123456`, `0912345678` / `123456`, `0913216520` / `123456`. State is in memory only – restarting the server signs everyone out.
 
@@ -55,7 +57,7 @@ On start the server deletes partial files left in `<STORAGE_DIR>/uploads/` by a 
 
 ## Public deployment (Render)
 
-`render.yaml` at the repo root is a Render Blueprint: Docker web service on the free plan, built from `mock_server/Dockerfile`, health check `GET /health`, redeployed on each push that touches `mock_server/`. It sets `MAX_UPLOAD_MB=50`, `STORAGE_QUOTA_MB=1024` and turns fault injection off.
+`render.yaml` at the repo root is a Render Blueprint: Docker web service on the free plan, built from `mock_server/Dockerfile`, health check `GET /health`, redeployed on each push that touches `mock_server/`. It sets `MAX_UPLOAD_MB=1024`, `STORAGE_QUOTA_MB=1024` and turns fault injection off.
 
 - In Render: **New → Blueprint**, pick this repository (grant access to this repository only).
 - The free plan sleeps after a period without traffic; the first request then takes up to about a minute. Open `/health` first to wake it.

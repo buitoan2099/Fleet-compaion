@@ -24,6 +24,9 @@ void main() {
     int? dropAfterBytes,
     int? quotaBytes,
     Middleware? middleware,
+    // Test cũ tạo nhiều phiên video cùng sự cố → mặc định nới giới hạn.
+    int maxVideos = 100,
+    int maxPhotos = 100,
   }) {
     api = UploadsApi(
       ownerOf: (r) => r.headers['x-user'],
@@ -32,6 +35,8 @@ void main() {
       quotaBytes: quotaBytes,
       dropAfterBytes: dropAfterBytes,
       sessionTtl: const Duration(hours: 24),
+      maxVideosPerIncident: maxVideos,
+      maxPhotosPerIncident: maxPhotos,
       now: () => clock,
     );
     final pipeline = middleware == null
@@ -71,12 +76,16 @@ void main() {
 
   int offsetOf(Response r) => int.parse(r.headers['upload-offset']!);
 
-  Map<String, Object?> createBody({String? hash, int? size}) => {
+  Map<String, Object?> createBody({
+    String? hash,
+    int? size,
+    String mime = 'video/mp4',
+  }) => {
     'incidentId': 'inc-1',
     'fileName': 'video.mp4',
     'size': size ?? file.length,
     'sha256': hash ?? fileHash,
-    'mime': 'video/mp4',
+    'mime': mime,
   };
 
   Future<String> create({String? hash}) async {
@@ -479,4 +488,155 @@ void main() {
       expect(await partOf(id).exists(), isTrue);
     },
   );
+
+  group('sự cố: xem, xoá, giới hạn', () {
+    String hashOf(int n) => n.toRadixString(16).padLeft(64, '0');
+
+    Future<void> putIncident() async {
+      final r = await send(
+        'PUT',
+        '/incidents/inc-1',
+        json: {'type': 'other', 'occurredAt': '2026-12-11T08:00:00Z'},
+      );
+      expect(r.statusCode, 200);
+    }
+
+    test('GET /incidents/<id>: thông tin + file đã xác minh', () async {
+      await putIncident();
+      final id = await create();
+      await uploadAll(id);
+      expect((await send('POST', '/uploads/$id/complete')).statusCode, 200);
+
+      final r = await send('GET', '/incidents/inc-1');
+      expect(r.statusCode, 200);
+      final b = await body(r);
+      expect(b['type'], 'other');
+      expect(b.containsKey('owner'), isFalse);
+      expect((b['evidence'] as List).single['uploadId'], id);
+    });
+
+    test('GET sự cố chưa có / của người khác → 404', () async {
+      expect((await send('GET', '/incidents/none')).statusCode, 404);
+      await putIncident();
+      expect(
+        (await send('GET', '/incidents/inc-1', user: 'u2')).statusCode,
+        404,
+      );
+    });
+
+    test(
+      'DELETE: xoá phiên + file trên ổ; gọi lại 404; thêm lại → phiên mới',
+      () async {
+        await putIncident();
+        final id = await create();
+        await uploadAll(id);
+        await send('POST', '/uploads/$id/complete');
+        final files = storage
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.contains('/evidence/'))
+            .toList();
+        expect(files, hasLength(1));
+
+        final r = await send('DELETE', '/incidents/inc-1/evidence/$id');
+        expect(r.statusCode, 204);
+        expect(
+          (await send('DELETE', '/incidents/inc-1/evidence/$id')).statusCode,
+          404,
+        );
+
+        final b = await body(await send('GET', '/incidents/inc-1'));
+        expect(b['evidence'], isEmpty);
+        expect(files.single.existsSync(), isFalse);
+        expect((await send('HEAD', '/uploads/$id')).statusCode, 404);
+
+        final again = await create();
+        expect(again, isNot(id));
+      },
+    );
+
+    test('DELETE phiên đang tải dở: xoá .part, nhả dung lượng', () async {
+      handler = build(quotaBytes: file.length + 100);
+      final id = await create();
+      await send(
+        'PATCH',
+        '/uploads/$id',
+        bytes: file.sublist(0, 1000),
+        headers: {'upload-offset': '0'},
+      );
+      expect(await partOf(id).exists(), isTrue);
+
+      expect(
+        (await send('DELETE', '/incidents/inc-1/evidence/$id')).statusCode,
+        204,
+      );
+      expect(await partOf(id).exists(), isFalse);
+      // Hết quota nếu phiên cũ còn giữ chỗ.
+      expect(
+        (await send(
+          'POST',
+          '/uploads',
+          json: createBody(),
+          user: 'u2',
+        )).statusCode,
+        200,
+      );
+    });
+
+    test('DELETE phiên của người khác / sai sự cố → 404', () async {
+      final id = await create();
+      expect(
+        (await send(
+          'DELETE',
+          '/incidents/inc-1/evidence/$id',
+          user: 'u2',
+        )).statusCode,
+        404,
+      );
+      expect(
+        (await send('DELETE', '/incidents/other/evidence/$id')).statusCode,
+        404,
+      );
+    });
+
+    test('giới hạn 1 video + 3 ảnh; file đã xoá không tính', () async {
+      handler = build(maxVideos: 1, maxPhotos: 3);
+      final video = await create();
+      final r = await send(
+        'POST',
+        '/uploads',
+        json: createBody(hash: hashOf(1)),
+      );
+      expect(r.statusCode, 409);
+      expect((await body(r))['error'], 'evidence_limit');
+
+      for (var i = 0; i < 3; i++) {
+        final photo = await send(
+          'POST',
+          '/uploads',
+          json: createBody(hash: hashOf(10 + i), mime: 'image/jpeg'),
+        );
+        expect(photo.statusCode, 200);
+      }
+      final fourth = await send(
+        'POST',
+        '/uploads',
+        json: createBody(hash: hashOf(20), mime: 'image/jpeg'),
+      );
+      expect(fourth.statusCode, 409);
+
+      // Gửi lại đúng video cũ → trả phiên cũ, không bị chặn.
+      expect(await create(), video);
+
+      await send('DELETE', '/incidents/inc-1/evidence/$video');
+      expect(
+        (await send(
+          'POST',
+          '/uploads',
+          json: createBody(hash: hashOf(2)),
+        )).statusCode,
+        200,
+      );
+    });
+  });
 }

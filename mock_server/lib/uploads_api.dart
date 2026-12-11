@@ -33,6 +33,8 @@ class UploadsApi {
     this.quotaBytes,
     this.dropAfterBytes,
     this.sessionTtl = const Duration(hours: 24),
+    this.maxVideosPerIncident = 1,
+    this.maxPhotosPerIncident = 3,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -60,6 +62,11 @@ class UploadsApi {
   /// Phiên chưa xác minh mà không có request nào trong khoảng này → hết hạn.
   final Duration sessionTtl;
 
+  /// Số file tối đa mỗi sự cố, theo loại (`mime` `video/*` hay không). Tính cả
+  /// phiên đang tải, không tính file đã xoá. Vượt → `409 evidence_limit`.
+  final int maxVideosPerIncident;
+  final int maxPhotosPerIncident;
+
   /// Truyền vào để test tua thời gian (như `AuthApi`).
   final DateTime Function() _now;
 
@@ -80,7 +87,9 @@ class UploadsApi {
     ..patch('/uploads/<id>', _patch)
     ..post('/uploads/<id>/complete', _complete)
     ..put('/incidents/<id>', _putIncident)
-    ..get('/incidents/<id>/evidence', _listEvidence);
+    ..get('/incidents/<id>', _getIncident)
+    ..get('/incidents/<id>/evidence', _listEvidence)
+    ..delete('/incidents/<id>/evidence/<uploadId>', _deleteEvidence);
 
   /// `POST /uploads {incidentId, fileName, size, sha256, mime?}`
   /// → `{uploadId, offset, chunkSize, state, …}`.
@@ -112,6 +121,18 @@ class UploadsApi {
       existing.lastActivity = _now();
       return _ok(existing.toJson(chunkSize));
     }
+    final mime = body['mime'] as String? ?? 'application/octet-stream';
+    final video = mime.startsWith('video/');
+    final sameKind = _uploads.values.where(
+      (u) =>
+          u.owner == owner &&
+          u.incidentId == incidentId &&
+          u.mime.startsWith('video/') == video,
+    );
+    if (sameKind.length >=
+        (video ? maxVideosPerIncident : maxPhotosPerIncident)) {
+      return _error(409, 'evidence_limit');
+    }
     final quota = quotaBytes;
     if (quota != null && _reservedBytes + size > quota) {
       return _error(507, 'storage_full');
@@ -124,7 +145,7 @@ class UploadsApi {
       fileName: fileName,
       size: size,
       sha256: hash,
-      mime: body['mime'] as String? ?? 'application/octet-stream',
+      mime: mime,
       lastActivity: _now(),
     );
     final part = _part(upload);
@@ -249,18 +270,53 @@ class UploadsApi {
     return _ok({...incident}..remove('owner'));
   }
 
-  /// `GET /incidents/<id>/evidence` – file **đã xác minh** của sự cố.
+  /// `GET /incidents/<id>/evidence` – file **đã xác minh, chưa xoá** của sự cố.
   Response _listEvidence(Request request, String id) {
     final owner = ownerOf(request);
     if (owner == null) return _error(401, 'unauthorized');
+    return _ok({'evidence': _visibleEvidence(owner, id)});
+  }
+
+  /// `GET /incidents/<id>` – thông tin sự cố + file đã xác minh, chưa xoá.
+  /// Chưa có / của người khác → 404 (không để lộ id có tồn tại).
+  Response _getIncident(Request request, String id) {
+    final owner = ownerOf(request);
+    if (owner == null) return _error(401, 'unauthorized');
+    final incident = _incidents[id];
+    if (incident == null || incident['owner'] != owner) {
+      return _error(404, 'incident_not_found');
+    }
     return _ok({
-      'evidence': [
-        for (final u in _uploads.values)
-          if (u.owner == owner && u.incidentId == id && u.verified)
-            u.toJson(chunkSize),
-      ],
+      ...({...incident}..remove('owner')),
+      'evidence': _visibleEvidence(owner, id),
     });
   }
+
+  /// `DELETE /incidents/<id>/evidence/<uploadId>` – xoá hẳn: bỏ phiên, xoá
+  /// `.part` / file đã xác minh, nhả dung lượng + chỗ trong giới hạn. Gọi lại
+  /// → `404` (app coi như đã xoá). Thêm lại đúng file đó → phiên mới từ 0.
+  Future<Response> _deleteEvidence(
+    Request request,
+    String id,
+    String uploadId,
+  ) async {
+    final owner = ownerOf(request);
+    if (owner == null) return _error(401, 'unauthorized');
+    final upload = _uploads[uploadId];
+    if (upload == null || upload.owner != owner || upload.incidentId != id) {
+      return _error(404, 'upload_not_found');
+    }
+    await _expire(upload);
+    final file = _evidenceFile(upload);
+    if (upload.verified && await file.exists()) await file.delete();
+    return Response(204);
+  }
+
+  List<Map<String, Object?>> _visibleEvidence(String owner, String id) => [
+    for (final u in _uploads.values)
+      if (u.owner == owner && u.incidentId == id && u.verified)
+        u.toJson(chunkSize),
+  ];
 
   /// `_Upload` hoặc `Response` lỗi (401 / 404). Phiên của người khác → 404
   /// (không để lộ là id có tồn tại). Phiên hết hạn → xoá, `404 upload_expired`
