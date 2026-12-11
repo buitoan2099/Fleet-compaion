@@ -8,7 +8,7 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/alerts/bloc/alerts_state.dart';
 
-/// Màn 06. Nghe danh sách liên tục (khác Lịch sử): cảnh báo sinh ra ngay lúc
+/// Danh sách cảnh báo. Nghe danh sách liên tục (khác Lịch sử): cảnh báo sinh ra ngay lúc
 /// người dùng đang xem màn này.
 @injectable
 class AlertsCubit extends Cubit<AlertsState> {
@@ -28,7 +28,8 @@ class AlertsCubit extends Cubit<AlertsState> {
   final AlertRepository _alerts;
   late final StreamSubscription<List<Alert>> _sub;
 
-  void setFilter(AlertCategory? filter) => emit(state.copyWith(filter: filter));
+  void setUnreadOnly({required bool value}) =>
+      emit(state.copyWith(unreadOnly: value));
 
   /// Danh sách tự cập nhật qua stream; trả kết quả để màn báo lỗi.
   Future<Result<Unit>> markRead(String id) => _alerts.markRead(id);

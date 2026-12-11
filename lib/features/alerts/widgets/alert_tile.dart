@@ -6,7 +6,7 @@ import 'package:fleet_companion/shared/ui/widgets/list_item_card.dart';
 import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
 import 'package:flutter/material.dart';
 
-/// Một cảnh báo trong danh sách (design spec · AlertTile). Đã đọc → mờ 0.6.
+/// Một cảnh báo trong danh sách. Đã đọc → mờ 0.6.
 class AlertTile extends StatelessWidget {
   const AlertTile({required this.alert, required this.onTap, super.key});
 

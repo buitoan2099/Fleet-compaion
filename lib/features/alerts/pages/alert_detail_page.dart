@@ -25,7 +25,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 15 · Chi tiết cảnh báo (ngoài khung tab). [AlertDetailCubit] cấp ở
+/// Chi tiết cảnh báo (ngoài khung tab). [AlertDetailCubit] cấp ở
 /// router (đã gọi `open(id)` – mở màn cũng đánh dấu đã đọc).
 class AlertDetailPage extends StatelessWidget {
   const AlertDetailPage({this.tileProvider, super.key});
@@ -146,7 +146,6 @@ class _Content extends StatelessWidget {
       speed == null ? '–' : f.integer(speed),
       lang.unitKmh,
     );
-    final time = (lang.alertStatTime, f.time(alert.occurredAt), null);
     return switch (alert.type) {
       AlertType.dtc => [
         (lang.alertStatCode, alert.code ?? '–', null),
@@ -172,7 +171,6 @@ class _Content extends StatelessWidget {
           lang.unitPercent,
         ),
       ],
-      AlertType.harshBraking || AlertType.geofence => [speedStat, time],
     };
   }
 }
@@ -348,7 +346,7 @@ class _InfoRow extends StatelessWidget {
 }
 
 /// Bằng chứng: có sự cố → số file (+ đang tải); chưa có → "Ghi nhận sự cố".
-/// Bấm → tạo sự cố nếu chưa có rồi mở màn 12.
+/// Bấm → tạo sự cố nếu chưa có rồi mở màn Ghi nhận sự cố.
 class _EvidenceRow extends StatelessWidget {
   const _EvidenceRow({required this.alert, required this.state});
 

@@ -25,8 +25,6 @@ abstract final class AppIcons {
   static const fingerprint = '$_p/fingerprint.svg';
   static const fuel = '$_p/fuel.svg';
   static const gauge = '$_p/gauge.svg';
-  static const geofence = '$_p/geofence.svg';
-  static const harshBrake = '$_p/harsh_brake.svg';
   static const hash = '$_p/hash.svg';
   static const language = '$_p/language.svg';
   static const locationPin = '$_p/location_pin.svg';

@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'incident.freezed.dart';
 
 /// Loại sự cố – tên enum là giá trị gửi server (`type`).
-enum IncidentType { harshBraking, dtc, geofence, other }
+enum IncidentType { dtc, lowFuel, other }
 
 /// Sự cố do tài xế ghi nhận; bằng chứng (`Evidence`) gắn theo `id`.
 @freezed

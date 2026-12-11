@@ -10,7 +10,7 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/alerts/bloc/alert_detail_state.dart';
 
-/// Màn 15 · Chi tiết cảnh báo. Router gọi [open].
+/// Chi tiết cảnh báo. Router gọi [open].
 @injectable
 class AlertDetailCubit extends Cubit<AlertDetailState> {
   AlertDetailCubit(this._alerts, this._history, this._evidence)
@@ -112,7 +112,7 @@ class AlertDetailCubit extends Cubit<AlertDetailState> {
   }
 
   /// Sự cố của cảnh báo (tạo nếu chưa có, gắn vị trí gần thời điểm nhất) →
-  /// trả id để mở màn 12.
+  /// trả id để mở màn Ghi nhận sự cố.
   Future<Result<String>> incident() async {
     final alert = state.alert;
     // Nút chỉ hiện khi đã có cảnh báo.
@@ -120,10 +120,8 @@ class AlertDetailCubit extends Cubit<AlertDetailState> {
     if (alert.incidentId case final id?) return Ok(id);
     final created = await _evidence.createIncident(
       type: switch (alert.type) {
-        AlertType.harshBraking => IncidentType.harshBraking,
-        AlertType.geofence => IncidentType.geofence,
         AlertType.dtc => IncidentType.dtc,
-        AlertType.lowFuel => IncidentType.other,
+        AlertType.lowFuel => IncidentType.lowFuel,
       },
       tripId: alert.tripId,
       lat: state.at?.lat,

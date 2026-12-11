@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/onboarding/bloc/location_permission_state.dart';
 
-/// Màn 02: xin quyền vị trí theo 2 bước (khi dùng app → luôn cho phép), rồi
+/// Xin quyền vị trí theo 2 bước (khi dùng app → luôn cho phép), rồi
 /// quyền thông báo (bước 3, không bắt buộc). Mỗi lần bấm "Tiếp tục" chỉ hiện
 /// một hộp thoại hệ thống.
 @injectable

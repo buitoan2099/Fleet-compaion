@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Telemetry {
 
- double get speedKmh; int get rpm;/// 0–100.
- double get fuelPercent; double get coolantC;/// Mã lỗi động cơ (SAE J2012), vd `P0301`. Rỗng = không có lỗi.
+ double? get speedKmh; int? get rpm;/// 0–100.
+ double? get fuelPercent; double? get coolantC;/// Mã lỗi động cơ (SAE J2012), vd `P0301`. Rỗng = không có lỗi.
  List<String> get dtcCodes; DateTime get readAt;
 /// Create a copy of Telemetry
 /// with the given fields replaced by the non-null parameter values.
@@ -53,7 +53,7 @@ abstract mixin class $TelemetryCopyWith<$Res>  {
   factory $TelemetryCopyWith(Telemetry value, $Res Function(Telemetry) _then) = _$TelemetryCopyWithImpl;
 @useResult
 $Res call({
- double speedKmh, int rpm, double fuelPercent, double coolantC, List<String> dtcCodes, DateTime readAt
+ double? speedKmh, int? rpm, double? fuelPercent, double? coolantC, List<String> dtcCodes, DateTime readAt
 });
 
 
@@ -70,13 +70,13 @@ class _$TelemetryCopyWithImpl<$Res>
 
 /// Create a copy of Telemetry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? speedKmh = null,Object? rpm = null,Object? fuelPercent = null,Object? coolantC = null,Object? dtcCodes = null,Object? readAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? speedKmh = freezed,Object? rpm = freezed,Object? fuelPercent = freezed,Object? coolantC = freezed,Object? dtcCodes = null,Object? readAt = null,}) {
   return _then(Telemetry(
-speedKmh: null == speedKmh ? _self.speedKmh : speedKmh // ignore: cast_nullable_to_non_nullable
-as double,rpm: null == rpm ? _self.rpm : rpm // ignore: cast_nullable_to_non_nullable
-as int,fuelPercent: null == fuelPercent ? _self.fuelPercent : fuelPercent // ignore: cast_nullable_to_non_nullable
-as double,coolantC: null == coolantC ? _self.coolantC : coolantC // ignore: cast_nullable_to_non_nullable
-as double,dtcCodes: null == dtcCodes ? _self.dtcCodes : dtcCodes // ignore: cast_nullable_to_non_nullable
+speedKmh: freezed == speedKmh ? _self.speedKmh : speedKmh // ignore: cast_nullable_to_non_nullable
+as double?,rpm: freezed == rpm ? _self.rpm : rpm // ignore: cast_nullable_to_non_nullable
+as int?,fuelPercent: freezed == fuelPercent ? _self.fuelPercent : fuelPercent // ignore: cast_nullable_to_non_nullable
+as double?,coolantC: freezed == coolantC ? _self.coolantC : coolantC // ignore: cast_nullable_to_non_nullable
+as double?,dtcCodes: null == dtcCodes ? _self.dtcCodes : dtcCodes // ignore: cast_nullable_to_non_nullable
 as List<String>,readAt: null == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double speedKmh,  int rpm,  double fuelPercent,  double coolantC,  List<String> dtcCodes,  DateTime readAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double? speedKmh,  int? rpm,  double? fuelPercent,  double? coolantC,  List<String> dtcCodes,  DateTime readAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Telemetry() when $default != null:
 return $default(_that.speedKmh,_that.rpm,_that.fuelPercent,_that.coolantC,_that.dtcCodes,_that.readAt);case _:
@@ -184,7 +184,7 @@ return $default(_that.speedKmh,_that.rpm,_that.fuelPercent,_that.coolantC,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double speedKmh,  int rpm,  double fuelPercent,  double coolantC,  List<String> dtcCodes,  DateTime readAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double? speedKmh,  int? rpm,  double? fuelPercent,  double? coolantC,  List<String> dtcCodes,  DateTime readAt)  $default,) {final _that = this;
 switch (_that) {
 case _Telemetry():
 return $default(_that.speedKmh,_that.rpm,_that.fuelPercent,_that.coolantC,_that.dtcCodes,_that.readAt);case _:
@@ -204,7 +204,7 @@ return $default(_that.speedKmh,_that.rpm,_that.fuelPercent,_that.coolantC,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double speedKmh,  int rpm,  double fuelPercent,  double coolantC,  List<String> dtcCodes,  DateTime readAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double? speedKmh,  int? rpm,  double? fuelPercent,  double? coolantC,  List<String> dtcCodes,  DateTime readAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Telemetry() when $default != null:
 return $default(_that.speedKmh,_that.rpm,_that.fuelPercent,_that.coolantC,_that.dtcCodes,_that.readAt);case _:
@@ -222,11 +222,11 @@ class _Telemetry extends Telemetry {
   const _Telemetry({required this.speedKmh, required this.rpm, required this.fuelPercent, required this.coolantC, required  List<String> dtcCodes, required this.readAt}): _dtcCodes = dtcCodes,super._();
   
 
-@override final  double speedKmh;
-@override final  int rpm;
+@override final  double? speedKmh;
+@override final  int? rpm;
 /// 0–100.
-@override final  double fuelPercent;
-@override final  double coolantC;
+@override final  double? fuelPercent;
+@override final  double? coolantC;
 /// Mã lỗi động cơ (SAE J2012), vd `P0301`. Rỗng = không có lỗi.
  final  List<String> _dtcCodes;
 /// Mã lỗi động cơ (SAE J2012), vd `P0301`. Rỗng = không có lỗi.
@@ -270,7 +270,7 @@ abstract mixin class _$TelemetryCopyWith<$Res> implements $TelemetryCopyWith<$Re
   factory _$TelemetryCopyWith(_Telemetry value, $Res Function(_Telemetry) _then) = __$TelemetryCopyWithImpl;
 @override @useResult
 $Res call({
- double speedKmh, int rpm, double fuelPercent, double coolantC, List<String> dtcCodes, DateTime readAt
+ double? speedKmh, int? rpm, double? fuelPercent, double? coolantC, List<String> dtcCodes, DateTime readAt
 });
 
 
@@ -287,13 +287,13 @@ class __$TelemetryCopyWithImpl<$Res>
 
 /// Create a copy of Telemetry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? speedKmh = null,Object? rpm = null,Object? fuelPercent = null,Object? coolantC = null,Object? dtcCodes = null,Object? readAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? speedKmh = freezed,Object? rpm = freezed,Object? fuelPercent = freezed,Object? coolantC = freezed,Object? dtcCodes = null,Object? readAt = null,}) {
   return _then(_Telemetry(
-speedKmh: null == speedKmh ? _self.speedKmh : speedKmh // ignore: cast_nullable_to_non_nullable
-as double,rpm: null == rpm ? _self.rpm : rpm // ignore: cast_nullable_to_non_nullable
-as int,fuelPercent: null == fuelPercent ? _self.fuelPercent : fuelPercent // ignore: cast_nullable_to_non_nullable
-as double,coolantC: null == coolantC ? _self.coolantC : coolantC // ignore: cast_nullable_to_non_nullable
-as double,dtcCodes: null == dtcCodes ? _self._dtcCodes : dtcCodes // ignore: cast_nullable_to_non_nullable
+speedKmh: freezed == speedKmh ? _self.speedKmh : speedKmh // ignore: cast_nullable_to_non_nullable
+as double?,rpm: freezed == rpm ? _self.rpm : rpm // ignore: cast_nullable_to_non_nullable
+as int?,fuelPercent: freezed == fuelPercent ? _self.fuelPercent : fuelPercent // ignore: cast_nullable_to_non_nullable
+as double?,coolantC: freezed == coolantC ? _self.coolantC : coolantC // ignore: cast_nullable_to_non_nullable
+as double?,dtcCodes: null == dtcCodes ? _self._dtcCodes : dtcCodes // ignore: cast_nullable_to_non_nullable
 as List<String>,readAt: null == readAt ? _self.readAt : readAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

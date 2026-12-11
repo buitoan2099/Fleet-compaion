@@ -8,19 +8,28 @@ import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
+import 'package:fleet_companion/shared/ui/responsive/readable_inset.dart';
+import 'package:fleet_companion/shared/ui/responsive/two_pane.dart';
 import 'package:fleet_companion/shared/ui/widgets/empty_state.dart';
 import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 07 · Lịch sử. [HistoryBloc] cấp ở router.
+/// Màn Lịch sử. [HistoryBloc] cấp ở router.
 ///
 /// Đọc lại dữ liệu mỗi khi màn **hiện lên**: lần đầu, chọn lại tab, quay về
 /// từ màn chi tiết. Cả hai trường hợp sau Flutter đều báo qua [TickerMode]:
 /// khung tab tắt ticker của tab ẩn; Navigator tắt ticker của màn bị che kín.
+///
+/// Màn rộng ([TwoPane.fits]) + có [detailBuilder]: danh sách trái, chi tiết
+/// chuyến đang chọn bên phải (mặc định chuyến đầu), bấm chuyến chỉ đổi pane.
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key});
+  const HistoryPage({this.detailBuilder, super.key});
+
+  /// Dựng chi tiết một chuyến cho pane phải. Cấp ở router (feature không gọi
+  /// DI để tạo Cubit); `null` → luôn mở màn chi tiết riêng.
+  final Widget Function(String tripId)? detailBuilder;
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -31,6 +40,9 @@ class _HistoryPageState extends State<HistoryPage> {
   static const _loadMoreExtent = 400.0;
 
   var _visible = false;
+
+  /// Chuyến người dùng đã chọn ở màn rộng; giữ khi đổi tab (nhánh tab sống).
+  String? _selectedId;
 
   @override
   void didChangeDependencies() {
@@ -55,56 +67,95 @@ class _HistoryPageState extends State<HistoryPage> {
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<HistoryBloc, HistoryState>(
-          builder: (context, state) => RefreshIndicator(
-            onRefresh: () => _syncAndReload(context),
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                if (n.metrics.extentAfter < _loadMoreExtent) {
-                  // Gọi nhiều lần không sao: Bloc bỏ lần thừa (droppable).
-                  context.read<HistoryBloc>().add(const HistoryMoreRequested());
-                }
-                return false;
-              },
-              child: CustomScrollView(
-                // Danh sách ngắn vẫn kéo xuống làm mới được.
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenH,
-                      AppSpacing.lg,
-                      AppSpacing.screenH,
-                      0,
-                    ),
-                    sliver: SliverList.list(
-                      children: [
-                        _Header(syncing: state.syncing),
-                        const SizedBox(height: AppSpacing.lg),
-                        if (state.week case final week?
-                            when state.trips.isNotEmpty) ...[
-                          WeekCard(week: week),
-                          const SizedBox(height: AppSpacing.lg),
-                        ],
-                      ],
-                    ),
+          builder: (context, state) => LayoutBuilder(
+            builder: (context, box) {
+              final detail = widget.detailBuilder;
+              final selected = detail != null && TwoPane.fits(box.maxWidth)
+                  ? _selectedIn(state)
+                  : null;
+              final list = RefreshIndicator(
+                onRefresh: () => _syncAndReload(context),
+                child: LayoutBuilder(
+                  builder: (context, pane) => _list(
+                    context,
+                    state,
+                    readableInset(pane.maxWidth, _maxContentWidth),
+                    selected,
                   ),
-                  ..._body(context, state),
-                ],
-              ),
-            ),
+                ),
+              );
+              if (detail == null || selected == null) return list;
+              return TwoPane(
+                primary: list,
+                // Key theo chuyến: đổi chuyến → dựng lại Cubit chi tiết.
+                secondary: KeyedSubtree(
+                  key: ValueKey(selected),
+                  child: detail(selected),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  List<Widget> _body(BuildContext context, HistoryState state) {
-    const padding = EdgeInsets.fromLTRB(
-      AppSpacing.screenH,
-      0,
-      AppSpacing.screenH,
-      AppSpacing.xxl,
+  /// Một cột: tối đa 640, căn giữa.
+  static const _maxContentWidth = 640.0;
+
+  /// Chuyến hiện ở pane phải: chuyến đã chọn nếu còn trong danh sách, không
+  /// thì chuyến đầu. `null` khi chưa có chuyến (khi đó không chia pane).
+  String? _selectedIn(HistoryState state) {
+    final ids = state.trips.map((t) => t.id);
+    return ids.contains(_selectedId) ? _selectedId : ids.firstOrNull;
+  }
+
+  /// [selectedId] khác `null` = đang chia 2 pane.
+  Widget _list(
+    BuildContext context,
+    HistoryState state,
+    double inset,
+    String? selectedId,
+  ) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.extentAfter < _loadMoreExtent) {
+          // Gọi nhiều lần không sao: Bloc bỏ lần thừa (droppable).
+          context.read<HistoryBloc>().add(const HistoryMoreRequested());
+        }
+        return false;
+      },
+      child: CustomScrollView(
+        // Danh sách ngắn vẫn kéo xuống làm mới được.
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(inset, AppSpacing.lg, inset, 0),
+            sliver: SliverList.list(
+              children: [
+                _Header(syncing: state.syncing),
+                const SizedBox(height: AppSpacing.lg),
+                if (state.week case final week?
+                    when state.trips.isNotEmpty) ...[
+                  WeekCard(week: week),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ],
+            ),
+          ),
+          ..._body(context, state, inset, selectedId),
+        ],
+      ),
     );
+  }
+
+  List<Widget> _body(
+    BuildContext context,
+    HistoryState state,
+    double inset,
+    String? selectedId,
+  ) {
+    final padding = EdgeInsets.fromLTRB(inset, 0, inset, AppSpacing.xxl);
     if (state.loading) {
       return [
         SliverPadding(
@@ -169,8 +220,12 @@ class _HistoryPageState extends State<HistoryPage> {
             return TripTile(
               key: ValueKey(trip.id),
               trip: trip,
-              onTap: () =>
-                  unawaited(context.push(RoutePaths.historyTrip(trip.id))),
+              selected: trip.id == selectedId,
+              onTap: selectedId != null
+                  ? () => setState(() => _selectedId = trip.id)
+                  : () => unawaited(
+                      context.push(RoutePaths.historyTrip(trip.id)),
+                    ),
             );
           },
         ),

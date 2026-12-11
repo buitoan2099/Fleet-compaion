@@ -42,7 +42,10 @@ class AlertDetector {
     }
     _activeCodes = codes;
 
-    if (_fuelArmed && t.fuelPercent < lowFuelPercent) {
+    // Xe không báo nhiên liệu (BLE thiếu PID 2F) → bỏ qua, giữ trạng thái.
+    final fuel = t.fuelPercent;
+    if (fuel == null) return drafts;
+    if (_fuelArmed && fuel < lowFuelPercent) {
       _fuelArmed = false;
       drafts.add(
         AlertDraft(
@@ -50,11 +53,11 @@ class AlertDetector {
           key: 'lowFuel',
           occurredAt: t.readAt,
           tripId: tripId,
-          fuelPercent: t.fuelPercent,
+          fuelPercent: fuel,
           speedKmh: t.speedKmh,
         ),
       );
-    } else if (!_fuelArmed && t.fuelPercent >= lowFuelRearmPercent) {
+    } else if (!_fuelArmed && fuel >= lowFuelRearmPercent) {
       _fuelArmed = true;
     }
     return drafts;

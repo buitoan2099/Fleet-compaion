@@ -7,12 +7,20 @@ import 'package:fleet_companion/shared/ui/widgets/status_chip.dart';
 import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
 import 'package:flutter/material.dart';
 
-/// Một chuyến trong danh sách lịch sử (design spec · TripTile).
+/// Một chuyến trong danh sách lịch sử.
 class TripTile extends StatelessWidget {
-  const TripTile({required this.trip, required this.onTap, super.key});
+  const TripTile({
+    required this.trip,
+    required this.onTap,
+    this.selected = false,
+    super.key,
+  });
 
   final TripSummary trip;
   final VoidCallback onTap;
+
+  /// Đang hiện ở pane chi tiết (màn rộng) → viền primary.
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +29,7 @@ class TripTile extends StatelessWidget {
     final interrupted = trip.interruptReason != null;
     return ListItemCard(
       onTap: onTap,
+      highlighted: selected,
       leading: interrupted
           ? const ToneAvatar(icon: AppIcons.alertTriangle, tone: Tone.error)
           : const ToneAvatar(icon: AppIcons.route, tone: Tone.primary),

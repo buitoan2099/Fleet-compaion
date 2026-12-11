@@ -76,6 +76,30 @@ void main() {
     );
   }
 
+  testWidgets('xe không báo số nào (BLE thiếu PID) → "–", không ẩn ô', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      lost: false,
+      telemetry: Telemetry(
+        speedKmh: null,
+        rpm: null,
+        fuelPercent: null,
+        coolantC: null,
+        dtcCodes: const [],
+        readAt: DateTime(2026, 12, 8, 9),
+      ),
+    );
+
+    // Đồng hồ tốc độ (Text) + 3 ô số (Text.rich: "– rpm", "– %", "– °C").
+    expect(find.text('–'), findsOneWidget);
+    for (final unit in ['rpm', '%', '°C']) {
+      expect(find.text('– $unit', findRichText: true), findsOneWidget);
+    }
+    expect(find.byType(SpeedGauge), findsOneWidget);
+  });
+
   testWidgets('hiện số theo giá trị hiển thị (đã làm tròn)', (tester) async {
     await pump(tester, lost: false);
     expect(find.byType(SpeedGauge), findsOneWidget);

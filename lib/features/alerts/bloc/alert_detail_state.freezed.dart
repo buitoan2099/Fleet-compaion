@@ -18,7 +18,7 @@ mixin _$AlertDetailState {
 /// Đã đọc DB lần đầu (phân biệt "đang tải" với "không tồn tại").
  bool get loaded; Alert? get alert; bool get trackLoading;/// Điểm trong ±2 phút quanh thời điểm cảnh báo.
  List<TrackPoint> get track;/// Điểm gần thời điểm cảnh báo nhất (trong [track]).
- TrackPoint? get at; Failure? get trackFailure;/// Chuyến đã kết thúc, mở được màn 08.
+ TrackPoint? get at; Failure? get trackFailure;/// Chuyến đã kết thúc, mở được màn Chi tiết chuyến.
  bool get tripAvailable;/// File bằng chứng của sự cố gắn với cảnh báo.
  List<Evidence> get evidence;
 /// Create a copy of AlertDetailState
@@ -267,7 +267,7 @@ class _AlertDetailState extends AlertDetailState {
 /// Điểm gần thời điểm cảnh báo nhất (trong [track]).
 @override final  TrackPoint? at;
 @override final  Failure? trackFailure;
-/// Chuyến đã kết thúc, mở được màn 08.
+/// Chuyến đã kết thúc, mở được màn Chi tiết chuyến.
 @override@JsonKey() final  bool tripAvailable;
 /// File bằng chứng của sự cố gắn với cảnh báo.
  final  List<Evidence> _evidence;

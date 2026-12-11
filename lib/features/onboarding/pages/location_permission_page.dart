@@ -12,7 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 02 · Xin quyền vị trí – giải thích trước khi gọi hộp thoại hệ thống.
+/// Xin quyền vị trí – giải thích trước khi gọi hộp thoại hệ thống.
 /// Đóng màn bằng `pop(true)` khi đủ quyền để ghi chuyến.
 class LocationPermissionPage extends StatefulWidget {
   const LocationPermissionPage({super.key});

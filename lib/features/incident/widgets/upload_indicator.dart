@@ -11,7 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Nút tròn nổi khi còn file bằng chứng đang tải / lỗi – đặt trong khung tab
-/// (`app/router` ghép vào `AdaptiveScaffold`). Bấm → màn 12 của sự cố gần nhất.
+/// (`app/router` ghép vào `AdaptiveScaffold`). Bấm → màn Ghi nhận sự cố của sự cố gần nhất.
 class UploadIndicator extends StatelessWidget {
   const UploadIndicator({super.key});
 

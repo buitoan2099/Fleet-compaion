@@ -203,7 +203,7 @@ class EvidenceRepositoryImpl implements EvidenceRepository {
     );
   }
 
-  /// Danh sách màn 12, mới nhất trước. Tiến độ tải do bộ gửi ghi vào DB →
+  /// Danh sách màn Ghi nhận sự cố, mới nhất trước. Tiến độ tải do bộ gửi ghi vào DB →
   /// stream tự phát lại, UI không cần được báo riêng.
   @override
   Stream<List<Evidence>> watchEvidence(String incidentId) =>

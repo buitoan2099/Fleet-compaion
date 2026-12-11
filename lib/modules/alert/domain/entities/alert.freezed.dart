@@ -17,7 +17,7 @@ mixin _$Alert {
 
  String get id; AlertType get type; DateTime get occurredAt; bool get read;/// Người dùng bấm "Đã xử lý" lúc nào; `null` = chưa.
  DateTime? get handledAt;/// Chuyến đang ghi lúc phát hiện (để vẽ đoạn lộ trình quanh thời điểm).
- String? get tripId;/// Sự cố đã ghi nhận từ cảnh báo này (màn 12).
+ String? get tripId;/// Sự cố đã ghi nhận từ cảnh báo này (màn Ghi nhận sự cố).
  String? get incidentId;/// Mã lỗi (SAE J2012) với [AlertType.dtc].
  String? get code; double? get fuelPercent; double? get speedKmh;
 /// Create a copy of Alert
@@ -236,7 +236,7 @@ class _Alert implements Alert {
 @override final  DateTime? handledAt;
 /// Chuyến đang ghi lúc phát hiện (để vẽ đoạn lộ trình quanh thời điểm).
 @override final  String? tripId;
-/// Sự cố đã ghi nhận từ cảnh báo này (màn 12).
+/// Sự cố đã ghi nhận từ cảnh báo này (màn Ghi nhận sự cố).
 @override final  String? incidentId;
 /// Mã lỗi (SAE J2012) với [AlertType.dtc].
 @override final  String? code;

@@ -21,7 +21,7 @@ abstract class AlertDetailState with _$AlertDetailState {
     TrackPoint? at,
     Failure? trackFailure,
 
-    /// Chuyến đã kết thúc, mở được màn 08.
+    /// Chuyến đã kết thúc, mở được màn Chi tiết chuyến.
     @Default(false) bool tripAvailable,
 
     /// File bằng chứng của sự cố gắn với cảnh báo.

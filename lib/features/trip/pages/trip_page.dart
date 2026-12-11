@@ -2,12 +2,8 @@ import 'dart:async';
 
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/widgets/active_trip_view.dart';
-import 'package:fleet_companion/features/trip/widgets/trip_actions.dart';
-import 'package:fleet_companion/shared/extensions/extensions.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_idle_view.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
-import 'package:fleet_companion/shared/ui/base/app_assets.dart';
-import 'package:fleet_companion/shared/ui/base/app_icon.dart';
-import 'package:fleet_companion/shared/ui/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -20,8 +16,6 @@ class TripPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lang = context.lang;
-    final colors = context.appColors;
     return Scaffold(
       body: SafeArea(
         child: BlocSelector<TripCubit, TripScreenState, bool>(
@@ -31,20 +25,7 @@ class TripPage extends StatelessWidget {
                   onOpen: () =>
                       unawaited(context.push(RoutePaths.tripRecording)),
                 )
-              : EmptyState(
-                  illustration: AppIllustrations.emptyTrips,
-                  title: lang.tripIdleTitle,
-                  description: lang.tripIdleHint,
-                  action: FilledButton.icon(
-                    onPressed: () => unawaited(TripActions.start(context)),
-                    icon: AppIcon(
-                      AppIcons.play,
-                      size: 20,
-                      color: colors.onPrimary,
-                    ),
-                    label: Text(lang.startTrip),
-                  ),
-                ),
+              : const TripIdleView(),
         ),
       ),
     );

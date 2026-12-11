@@ -43,7 +43,7 @@ EvidenceStateLook evidenceStateLook(AppLocalizations lang, Evidence e) =>
       ),
     };
 
-/// `StatusChip` bản nhỏ theo trạng thái file (design spec · UploadStateChip).
+/// `StatusChip` bản nhỏ theo trạng thái file.
 ///
 /// Chưa có "Chờ mạng" / "Thử lại" (suy từ `SyncStatus`, `sync_jobs`) – file
 /// đang chờ hiện "Chờ tải".

@@ -32,10 +32,12 @@ import 'package:fleet_companion/features/splash/pages/splash_page.dart';
 import 'package:fleet_companion/features/trip/bloc/trip_cubit.dart';
 import 'package:fleet_companion/features/trip/pages/trip_page.dart';
 import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_pane.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
 import 'package:fleet_companion/shared/navigation/route_paths.dart';
 import 'package:fleet_companion/shared/ui/adaptive_scaffold.dart';
+import 'package:fleet_companion/shared/ui/responsive/two_pane.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -98,9 +100,18 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         // indexedStack giữ nhánh sống → Cubit và kết nối xe không mất khi đổi tab.
         _branch(
           RoutePaths.dashboard,
-          BlocProvider(
-            create: (_) => getIt<DashboardCubit>(),
-            child: const DashboardPage(),
+          MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => getIt<DashboardCubit>()),
+              // Lazy: chỉ tạo khi màn rộng hiện pane chuyến đi.
+              BlocProvider(create: (_) => getIt<TripCubit>()),
+            ],
+            // Màn rộng: bảng điều khiển trái 400 + chuyến đi (bản đồ) phải.
+            // Ghép ở app/ vì hai feature không import lẫn nhau.
+            child: const TwoPane(
+              primary: DashboardPage(),
+              secondary: TripPane(),
+            ),
           ),
         ),
         _branch(
@@ -123,7 +134,7 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
           BlocProvider(
             // Màn tự gửi HistoryRefreshed mỗi khi hiện lên (kể cả lần đầu).
             create: (_) => getIt<HistoryBloc>(),
-            child: const HistoryPage(),
+            child: const HistoryPage(detailBuilder: _tripDetail),
           ),
         ),
         _branch(
@@ -155,7 +166,7 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         child: const LocationPermissionPage(),
       ),
     ),
-    // Màn 12: tạo sự cố mới (từ màn đang ghi) – khai báo trước `/incident/:id`.
+    // Ghi nhận sự cố: tạo sự cố mới (từ màn đang ghi) – khai báo trước `/incident/:id`.
     GoRoute(
       path: RoutePaths.incidentNew,
       builder: (context, state) {
@@ -184,7 +195,7 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         child: const IncidentReportPage(),
       ),
     ),
-    // Màn 15: ngoài khung tab, push từ danh sách hoặc toast cảnh báo mới.
+    // Chi tiết cảnh báo: ngoài khung tab, push từ danh sách hoặc toast cảnh báo mới.
     GoRoute(
       path: RoutePaths.alertPattern,
       builder: (context, state) => BlocProvider(
@@ -196,17 +207,11 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
         child: const AlertDetailPage(),
       ),
     ),
-    // Màn 08: ngoài khung tab (che thanh điều hướng, nút quay lại riêng).
+    // Chi tiết chuyến: ngoài khung tab (che thanh điều hướng, nút quay lại riêng).
     GoRoute(
       path: RoutePaths.historyTripPattern,
-      builder: (context, state) => BlocProvider(
-        create: (_) {
-          final cubit = getIt<TripDetailCubit>();
-          unawaited(cubit.open(state.pathParameters['id']!));
-          return cubit;
-        },
-        child: const TripDetailPage(),
-      ),
+      builder: (context, state) =>
+          _tripDetail(state.pathParameters['id']!, showBack: true),
     ),
     // Cubit riêng của màn (trạng thái chuyến nằm ở TripRepository, dùng chung).
     GoRoute(
@@ -217,6 +222,16 @@ GoRouter createRouter(AuthRepository auth, Listenable refresh) => GoRouter(
       ),
     ),
   ],
+);
+
+/// Chi tiết chuyến: màn riêng (có nút quay lại) hoặc pane phải của Lịch sử.
+Widget _tripDetail(String id, {bool showBack = false}) => BlocProvider(
+  create: (_) {
+    final cubit = getIt<TripDetailCubit>();
+    unawaited(cubit.open(id));
+    return cubit;
+  },
+  child: TripDetailPage(showBack: showBack),
 );
 
 /// Vị trí tab Cảnh báo trong `branches` (badge số chưa đọc).

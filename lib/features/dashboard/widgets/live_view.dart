@@ -28,6 +28,10 @@ import 'package:intl/intl.dart';
 class LiveView extends StatelessWidget {
   const LiveView({this.readFailure, this.lost = false, super.key});
 
+  /// Hẹp hơn → lưới 2 cột: StatTile (tỉ lệ 1,45) cần rộng ~170 mới không
+  /// tràn chữ → 4 ô + 3 khe 12.
+  static const _fourColumnsMinWidth = 720.0;
+
   final Failure? readFailure;
   final bool lost;
 
@@ -37,17 +41,23 @@ class LiveView extends StatelessWidget {
   static Widget _watch<T>(
     T Function(Telemetry t) pick,
     Widget Function(T value) build,
-  ) => BlocSelector<DashboardCubit, DashboardState, T?>(
+  ) => BlocSelector<DashboardCubit, DashboardState, (T,)?>(
+    // Bọc trong record: `null` ngoài = chưa có telemetry; giá trị bên trong
+    // được phép `null` (xe không hỗ trợ số đó).
     selector: (state) => switch (state) {
-      DashboardConnected(:final telemetry?) => pick(telemetry),
-      DashboardLost(:final telemetry?) => pick(telemetry),
+      DashboardConnected(:final telemetry?) => (pick(telemetry),),
+      DashboardLost(:final telemetry?) => (pick(telemetry),),
       _ => null,
     },
     builder: (context, value) =>
-        value == null ? const SizedBox.shrink() : build(value),
+        value == null ? const SizedBox.shrink() : build(value.$1),
   );
 
-  static double _oneDecimal(double v) => (v * 10).round() / 10;
+  static double? _oneDecimal(double? v) =>
+      v == null ? null : (v * 10).round() / 10;
+
+  /// Không có số → "–".
+  static const _none = '–';
 
   /// Màu theo mức: thanh tiến độ luôn theo [tone]; riêng mức `error` thì số
   /// cũng đỏ để nhìn lướt thấy ngay (mức khác giữ màu chữ thường cho đỡ rối).
@@ -67,7 +77,6 @@ class LiveView extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final oneDecimal = NumberFormat('#,##0.0', locale);
     final integer = NumberFormat.decimalPattern(locale);
-    final compact = context.windowSize == WindowSize.compact;
     final wide = context.windowSize == WindowSize.expanded;
 
     return Column(
@@ -104,9 +113,9 @@ class LiveView extends StatelessWidget {
                         child: Center(
                           child: RepaintBoundary(
                             child: _watch(
-                              (t) => t.speedKmh.round(),
+                              (t) => t.speedKmh?.round(),
                               (kmh) => SpeedGauge(
-                                speed: kmh.toDouble(),
+                                speed: kmh?.toDouble(),
                                 size: wide
                                     ? const Size(230, 150)
                                     : const Size(260, 170),
@@ -115,79 +124,93 @@ class LiveView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      GridView.count(
-                        crossAxisCount: compact ? 2 : 4,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: AppSpacing.md,
-                        crossAxisSpacing: AppSpacing.md,
-                        childAspectRatio: 1.45,
-                        children: [
-                          // Vòng tua đổi theo tốc độ (~5 lần/giây).
-                          RepaintBoundary(
-                            child: _watch(
-                              (t) => t.rpm,
-                              (rpm) => StatTile(
-                                label: lang.dashboardRpm,
-                                icon: AppIcons.gauge,
-                                value: integer.format(rpm),
-                                unit: lang.unitRpm,
-                                progress: rpm / 7000,
+                      LayoutBuilder(
+                        // Theo độ rộng thật của khối (pane trái 400 trên màn rộng vẫn 2 cột),
+                        // không theo cửa sổ.
+                        builder: (context, box) => GridView.count(
+                          crossAxisCount: box.maxWidth < _fourColumnsMinWidth
+                              ? 2
+                              : 4,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: AppSpacing.md,
+                          crossAxisSpacing: AppSpacing.md,
+                          childAspectRatio: 1.45,
+                          children: [
+                            // Vòng tua đổi theo tốc độ (~5 lần/giây).
+                            RepaintBoundary(
+                              child: _watch(
+                                (t) => t.rpm,
+                                (rpm) => StatTile(
+                                  label: lang.dashboardRpm,
+                                  icon: AppIcons.gauge,
+                                  value: rpm == null
+                                      ? _none
+                                      : integer.format(rpm),
+                                  unit: lang.unitRpm,
+                                  progress: (rpm ?? 0) / 7000,
+                                ),
                               ),
                             ),
-                          ),
-                          // Làm tròn tới 1 số lẻ (đúng như hiển thị): giá
-                          // trị thật đổi mỗi mẫu nhưng chữ đổi hiếm.
-                          _watch(
-                            (t) => _oneDecimal(t.fuelPercent),
-                            (fuel) => _toned(
-                              context,
-                              fuelTone(fuel),
-                              (color, valueColor) => StatTile(
-                                label: lang.dashboardFuel,
-                                icon: AppIcons.fuel,
-                                value: oneDecimal.format(fuel),
-                                unit: lang.unitPercent,
-                                progress: fuel / 100,
-                                progressColor: color,
-                                valueColor: valueColor,
+                            // Làm tròn tới 1 số lẻ (đúng như hiển thị): giá
+                            // trị thật đổi mỗi mẫu nhưng chữ đổi hiếm.
+                            _watch(
+                              (t) => _oneDecimal(t.fuelPercent),
+                              (fuel) => _toned(
+                                context,
+                                fuel == null ? Tone.neutral : fuelTone(fuel),
+                                (color, valueColor) => StatTile(
+                                  label: lang.dashboardFuel,
+                                  icon: AppIcons.fuel,
+                                  value: fuel == null
+                                      ? _none
+                                      : oneDecimal.format(fuel),
+                                  unit: lang.unitPercent,
+                                  progress: (fuel ?? 0) / 100,
+                                  progressColor: color,
+                                  valueColor: valueColor,
+                                ),
                               ),
                             ),
-                          ),
-                          _watch(
-                            (t) => _oneDecimal(t.coolantC),
-                            (coolant) => _toned(
-                              context,
-                              coolantTone(coolant),
-                              (color, valueColor) => StatTile(
-                                label: lang.dashboardCoolant,
-                                icon: AppIcons.thermometer,
-                                value: oneDecimal.format(coolant),
-                                unit: lang.unitCelsius,
-                                progress: coolant / 120,
-                                progressColor: color,
-                                valueColor: valueColor,
+                            _watch(
+                              (t) => _oneDecimal(t.coolantC),
+                              (coolant) => _toned(
+                                context,
+                                coolant == null
+                                    ? Tone.neutral
+                                    : coolantTone(coolant),
+                                (color, valueColor) => StatTile(
+                                  label: lang.dashboardCoolant,
+                                  icon: AppIcons.thermometer,
+                                  value: coolant == null
+                                      ? _none
+                                      : oneDecimal.format(coolant),
+                                  unit: lang.unitCelsius,
+                                  progress: (coolant ?? 0) / 120,
+                                  progressColor: color,
+                                  valueColor: valueColor,
+                                ),
                               ),
                             ),
-                          ),
-                          // Số mã + mã đầu (record so theo giá trị).
-                          _watch(
-                            (t) => (
-                              count: t.dtcCodes.length,
-                              first: t.dtcCodes.firstOrNull,
+                            // Số mã + mã đầu (record so theo giá trị).
+                            _watch(
+                              (t) => (
+                                count: t.dtcCodes.length,
+                                first: t.dtcCodes.firstOrNull,
+                              ),
+                              (dtc) => StatTile(
+                                label: lang.dashboardFaultCodes,
+                                icon: AppIcons.alertTriangle,
+                                value: integer.format(dtc.count),
+                                unit: lang.unitDtc,
+                                valueColor: dtc.count == 0
+                                    ? colors.success
+                                    : colors.error,
+                                caption: dtc.first ?? lang.dashboardNoFaults,
+                              ),
                             ),
-                            (dtc) => StatTile(
-                              label: lang.dashboardFaultCodes,
-                              icon: AppIcons.alertTriangle,
-                              value: integer.format(dtc.count),
-                              unit: lang.unitDtc,
-                              valueColor: dtc.count == 0
-                                  ? colors.success
-                                  : colors.error,
-                              caption: dtc.first ?? lang.dashboardNoFaults,
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

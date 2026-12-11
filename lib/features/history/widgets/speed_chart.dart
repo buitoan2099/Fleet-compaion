@@ -7,7 +7,7 @@ import 'package:fleet_companion/shared/ui/app_format.dart';
 import 'package:flutter/material.dart';
 
 /// Tốc độ theo thời gian (km/h): trục Y 3 vạch, trục X 4 mốc giờ, đường "max"
-/// nét đứt, chạm → "17:58 · 54 km/h" (design spec · biểu đồ đường).
+/// nét đứt, chạm → "17:58 · 54 km/h".
 class SpeedChart extends StatelessWidget {
   const SpeedChart({required this.samples, this.maxKmh, super.key});
 

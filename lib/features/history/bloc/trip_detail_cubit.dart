@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/history/bloc/trip_detail_state.dart';
 
-/// Màn 08 · Chi tiết chuyến: đọc thông tin chuyến + lộ trình khi mở màn (lộ
+/// Chi tiết chuyến: đọc thông tin chuyến + lộ trình khi mở màn (lộ
 /// trình rút gọn trong isolate). Sau "Thử lại" đồng bộ thì đọc lại thông tin.
 @injectable
 class TripDetailCubit extends Cubit<TripDetailState> {

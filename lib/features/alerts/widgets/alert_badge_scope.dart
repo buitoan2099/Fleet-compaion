@@ -10,7 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// Bọc khung tab: dựng lại khi số chưa đọc đổi ([builder] nhận số đó) và hiện
-/// toast khi có cảnh báo mới (bấm → màn 15). Cần [AlertBadgeCubit] phía trên.
+/// toast khi có cảnh báo mới (bấm → màn Chi tiết cảnh báo). Cần [AlertBadgeCubit] phía trên.
 class AlertBadgeScope extends StatelessWidget {
   const AlertBadgeScope({required this.builder, super.key});
 

@@ -8,13 +8,21 @@ import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:flutter/material.dart';
 
-/// Một file bằng chứng (màn 12): thumbnail 52 · tên + chip · dung lượng +
-/// chi tiết · thanh tiến độ (khi đang kiểm / đang tải). Bấm → màn 13.
+/// Một file bằng chứng (màn Ghi nhận sự cố): thumbnail 52 · tên + chip · dung lượng +
+/// chi tiết · thanh tiến độ (khi đang kiểm / đang tải). Bấm → màn Chi tiết bằng chứng.
 class AttachmentTile extends StatelessWidget {
-  const AttachmentTile({required this.evidence, this.onTap, super.key});
+  const AttachmentTile({
+    required this.evidence,
+    this.onTap,
+    this.selected = false,
+    super.key,
+  });
 
   final Evidence evidence;
   final VoidCallback? onTap;
+
+  /// Đang hiện ở pane chi tiết (màn rộng) → viền primary.
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +45,7 @@ class AttachmentTile extends StatelessWidget {
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
-        side: BorderSide(color: colors.outline),
+        side: BorderSide(color: selected ? colors.primary : colors.outline),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

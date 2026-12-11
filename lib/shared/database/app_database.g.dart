@@ -1827,7 +1827,7 @@ class IncidentRow extends DataClass implements Insertable<IncidentRow> {
   final String id;
   final String? tripId;
 
-  /// `harshBraking` / `dtc` / `geofence` / `other`.
+  /// `dtc` / `lowFuel` / `other` (tên lạ → `other` khi đọc).
   final String type;
   final String note;
   final double? lat;

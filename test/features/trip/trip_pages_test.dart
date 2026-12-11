@@ -8,6 +8,8 @@ import 'package:fleet_companion/features/trip/pages/trip_recording_page.dart';
 import 'package:fleet_companion/features/trip/widgets/driving_scene.dart';
 import 'package:fleet_companion/features/trip/widgets/elapsed_chip.dart';
 import 'package:fleet_companion/features/trip/widgets/trip_map.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_pane.dart';
+import 'package:fleet_companion/features/trip/widgets/trip_sheet.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/loading/bloc/loading_cubit.dart';
@@ -215,6 +217,46 @@ void main() {
     });
   });
 
+  group('TripPane (màn rộng)', () {
+    testWidgets('chưa có chuyến → mời bắt đầu; bắt đầu không mở màn riêng', (
+      tester,
+    ) async {
+      when(cubit.hasLocationPermission).thenAnswer((_) async => true);
+      when(cubit.askNotificationsIfNeeded).thenAnswer((_) async {});
+      when(() => cubit.start(any())).thenAnswer((_) async => const Ok('t1'));
+      await pump(tester, const TripScreenState(), const TripPane());
+
+      expect(find.text('Start trip'), findsOneWidget);
+      await tester.tap(find.text('Start trip'));
+      await tester.pump();
+      await tester.pump();
+
+      verify(() => cubit.start(any())).called(1);
+      // Không có GoRouter trong test: nếu còn push màn đang ghi sẽ ném lỗi.
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('đang ghi → bản đồ + số liệu + nút như màn đang ghi', (
+      tester,
+    ) async {
+      final points = [_p(1), _p(2, speedMps: 10)];
+      await pump(
+        tester,
+        TripScreenState(
+          status: TripStatus.recording(id: 't1', startedAt: _t0, lastSeq: 2),
+          points: points,
+          metrics: TrackMetrics.of(points, startedAt: _t0),
+        ),
+        TripPane(tileProvider: _NoTiles()),
+      );
+
+      expect(find.byType(TripMap), findsOneWidget);
+      expect(find.byType(ElapsedChip), findsOneWidget);
+      expect(find.text('End'), findsOneWidget);
+      expect(find.text('Start trip'), findsNothing);
+    });
+  });
+
   group('DrivingScene.pixelsPerSecond', () {
     test('gián đoạn / đứng yên → 0; chưa có GPS → trôi chậm', () {
       expect(DrivingScene.pixelsPerSecond(speedKmh: 60, moving: false), 0);
@@ -250,6 +292,26 @@ void main() {
       expect(find.text('0.1 km', findRichText: true), findsOneWidget);
       expect(find.text('Report incident'), findsOneWidget);
       expect(find.text('End'), findsOneWidget);
+    });
+
+    testWidgets('điện thoại nằm ngang → tấm chỉ số thành cột phải 320', (
+      tester,
+    ) async {
+      final state = TripScreenState(
+        status: TripStatus.recording(id: 't1', startedAt: _t0, lastSeq: 0),
+      );
+      await pump(tester, state, TripRecordingPage(tileProvider: _NoTiles()));
+      expect(tester.widget<TripSheet>(find.byType(TripSheet)).side, isFalse);
+
+      // Đổi kích thước giữa chừng như khi xoay máy.
+      tester.view.physicalSize = const Size(844, 390);
+      tester.view.devicePixelRatio = 1;
+      // Không pumpAndSettle: chip đếm giờ chạy mãi.
+      await tester.pump();
+      expect(tester.widget<TripSheet>(find.byType(TripSheet)).side, isTrue);
+      expect(tester.getSize(find.byType(TripSheet)).width, 320);
+      expect(find.text('End'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('chưa có điểm → chip "Waiting for GPS…", số liệu "–"', (
@@ -290,9 +352,7 @@ void main() {
       );
     });
 
-    testWidgets('bấm End → hỏi xác nhận; Cancel không dừng', (
-      tester,
-    ) async {
+    testWidgets('bấm End → hỏi xác nhận; Cancel không dừng', (tester) async {
       await pump(
         tester,
         TripScreenState(

@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-  List<Object?>? replyList,
-  String channelName, {
-  required bool isNullValid,
+    List<Object?>? replyList,
+    String channelName, {
+    required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -34,11 +34,8 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-List<Object?> wrapResponse({
-  Object? result,
-  PlatformException? error,
-  bool empty = false,
-}) {
+
+List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
     return <Object?>[];
   }
@@ -47,7 +44,6 @@ List<Object?> wrapResponse({
   }
   return <Object?>[error.code, error.message, error.details];
 }
-
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -60,9 +56,8 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed.every(
-          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
-        );
+        a.indexed
+            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -111,33 +106,43 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+
 /// Nguồn dữ liệu xe.
 enum SourceType {
   /// Bộ giả lập viết bằng Kotlin/Swift – chạy được trên simulator, không cần phần cứng.
   simulator,
-
   /// Thiết bị OBD-II qua Bluetooth Low Energy.
-  ble,
+  ble;
 }
 
 /// Kịch bản lái của simulator – quyết định dải tốc độ và sự cố sinh ra.
 enum DrivingScenario {
   /// Nội thành: 0–60 km/h, tăng giảm liên tục như dừng đèn đỏ.
   city,
-
   /// Cao tốc: 80–110 km/h, khá đều.
   highway,
-
   /// Có sự cố: tốc độ dao động mạnh, sau ~20 giây phát sinh mã lỗi P0301.
-  incident,
+  incident;
 }
 
-enum LocationAccess { denied, deniedForever, whenInUse, always }
+enum LocationAccess {
+  denied,
+  deniedForever,
+  whenInUse,
+  always;
+}
 
 /// denied: chưa cấp, còn hỏi được. deniedForever: chỉ còn mở Cài đặt.
-enum NotificationAccess { granted, denied, deniedForever }
+enum NotificationAccess {
+  granted,
+  denied,
+  deniedForever;
+}
 
-enum TripState { recording, interrupted }
+enum TripState {
+  recording,
+  interrupted;
+}
 
 /// Thông tin cố định của xe, đọc một lần sau khi kết nối.
 class VehicleInfo {
@@ -163,12 +168,16 @@ class VehicleInfo {
   double fuelCapacityL;
 
   List<Object?> _toList() {
-    return <Object?>[vin, model, plate, fuelCapacityL];
+    return <Object?>[
+      vin,
+      model,
+      plate,
+      fuelCapacityL,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static VehicleInfo decode(Object result) {
     result as List<Object?>;
@@ -189,10 +198,7 @@ class VehicleInfo {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(vin, other.vin) &&
-        _deepEquals(model, other.model) &&
-        _deepEquals(plate, other.plate) &&
-        _deepEquals(fuelCapacityL, other.fuelCapacityL);
+    return _deepEquals(vin, other.vin) && _deepEquals(model, other.model) && _deepEquals(plate, other.plate) && _deepEquals(fuelCapacityL, other.fuelCapacityL);
   }
 
   @override
@@ -206,28 +212,31 @@ class VehicleInfo {
 }
 
 /// Một lần đọc số liệu xe tại một thời điểm.
+///
+/// Các số đo là nullable: `null` = xe không hỗ trợ PID đó hoặc chưa đọc được
+/// (BLE: thiếu PID trong bảng `0100`, trả `NO DATA`). Simulator luôn có đủ.
 class TelemetrySnapshot {
   TelemetrySnapshot({
-    required this.speedKmh,
-    required this.rpm,
-    required this.fuelPercent,
-    required this.coolantC,
+    this.speedKmh,
+    this.rpm,
+    this.fuelPercent,
+    this.coolantC,
     required this.dtcCodes,
     required this.timestampMs,
   });
 
   /// Tốc độ hiện tại, đơn vị **km/h**. Luôn ≥ 0.
-  double speedKmh;
+  double? speedKmh;
 
   /// Vòng tua động cơ, đơn vị **vòng/phút (rpm)**. Xe đứng yên nổ máy ≈ 800.
-  int rpm;
+  int? rpm;
 
   /// Nhiên liệu còn lại, tính bằng **%** dung tích bình (0–100).
-  double fuelPercent;
+  double? fuelPercent;
 
   /// Nhiệt độ nước làm mát động cơ, đơn vị **°C**.
   /// Bình thường 85–95; từ 105 trở lên là quá nóng.
-  double coolantC;
+  double? coolantC;
 
   /// Mã lỗi động cơ (DTC – Diagnostic Trouble Code) theo chuẩn OBD-II,
   /// ví dụ `P0301` = bỏ máy xi-lanh 1. Danh sách rỗng = không có lỗi.
@@ -248,16 +257,15 @@ class TelemetrySnapshot {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static TelemetrySnapshot decode(Object result) {
     result as List<Object?>;
     return TelemetrySnapshot(
-      speedKmh: result[0]! as double,
-      rpm: result[1]! as int,
-      fuelPercent: result[2]! as double,
-      coolantC: result[3]! as double,
+      speedKmh: result[0] as double?,
+      rpm: result[1] as int?,
+      fuelPercent: result[2] as double?,
+      coolantC: result[3] as double?,
       dtcCodes: (result[4]! as List<Object?>).cast<String>(),
       timestampMs: result[5]! as int,
     );
@@ -272,12 +280,7 @@ class TelemetrySnapshot {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(speedKmh, other.speedKmh) &&
-        _deepEquals(rpm, other.rpm) &&
-        _deepEquals(fuelPercent, other.fuelPercent) &&
-        _deepEquals(coolantC, other.coolantC) &&
-        _deepEquals(dtcCodes, other.dtcCodes) &&
-        _deepEquals(timestampMs, other.timestampMs);
+    return _deepEquals(speedKmh, other.speedKmh) && _deepEquals(rpm, other.rpm) && _deepEquals(fuelPercent, other.fuelPercent) && _deepEquals(coolantC, other.coolantC) && _deepEquals(dtcCodes, other.dtcCodes) && _deepEquals(timestampMs, other.timestampMs);
   }
 
   @override
@@ -305,12 +308,15 @@ class LocationPermissionStatus {
   bool serviceEnable;
 
   List<Object?> _toList() {
-    return <Object?>[access, precise, serviceEnable];
+    return <Object?>[
+      access,
+      precise,
+      serviceEnable,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static LocationPermissionStatus decode(Object result) {
     result as List<Object?>;
@@ -324,16 +330,13 @@ class LocationPermissionStatus {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! LocationPermissionStatus ||
-        other.runtimeType != runtimeType) {
+    if (other is! LocationPermissionStatus || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(access, other.access) &&
-        _deepEquals(precise, other.precise) &&
-        _deepEquals(serviceEnable, other.serviceEnable);
+    return _deepEquals(access, other.access) && _deepEquals(precise, other.precise) && _deepEquals(serviceEnable, other.serviceEnable);
   }
 
   @override
@@ -388,8 +391,7 @@ class TripConfig {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static TripConfig decode(Object result) {
     result as List<Object?>;
@@ -413,13 +415,7 @@ class TripConfig {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(intervalMs, other.intervalMs) &&
-        _deepEquals(distanceFilterM, other.distanceFilterM) &&
-        _deepEquals(notificationTitle, other.notificationTitle) &&
-        _deepEquals(notificationText, other.notificationText) &&
-        _deepEquals(stopLabel, other.stopLabel) &&
-        _deepEquals(interruptedTitle, other.interruptedTitle) &&
-        _deepEquals(interruptedText, other.interruptedText);
+    return _deepEquals(intervalMs, other.intervalMs) && _deepEquals(distanceFilterM, other.distanceFilterM) && _deepEquals(notificationTitle, other.notificationTitle) && _deepEquals(notificationText, other.notificationText) && _deepEquals(stopLabel, other.stopLabel) && _deepEquals(interruptedTitle, other.interruptedTitle) && _deepEquals(interruptedText, other.interruptedText);
   }
 
   @override
@@ -472,8 +468,7 @@ class TrackPoint {
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static TrackPoint decode(Object result) {
     result as List<Object?>;
@@ -497,13 +492,7 @@ class TrackPoint {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(seq, other.seq) &&
-        _deepEquals(lat, other.lat) &&
-        _deepEquals(lng, other.lng) &&
-        _deepEquals(speedMps, other.speedMps) &&
-        _deepEquals(headingDeg, other.headingDeg) &&
-        _deepEquals(accuracyM, other.accuracyM) &&
-        _deepEquals(timestampMs, other.timestampMs);
+    return _deepEquals(seq, other.seq) && _deepEquals(lat, other.lat) && _deepEquals(lng, other.lng) && _deepEquals(speedMps, other.speedMps) && _deepEquals(headingDeg, other.headingDeg) && _deepEquals(accuracyM, other.accuracyM) && _deepEquals(timestampMs, other.timestampMs);
   }
 
   @override
@@ -537,12 +526,17 @@ class TripStatus {
   String? reason;
 
   List<Object?> _toList() {
-    return <Object?>[tripId, startedAtMs, lastSeq, state, reason];
+    return <Object?>[
+      tripId,
+      startedAtMs,
+      lastSeq,
+      state,
+      reason,
+    ];
   }
 
   Object encode() {
-    return _toList();
-  }
+    return _toList();  }
 
   static TripStatus decode(Object result) {
     result as List<Object?>;
@@ -564,11 +558,7 @@ class TripStatus {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(tripId, other.tripId) &&
-        _deepEquals(startedAtMs, other.startedAtMs) &&
-        _deepEquals(lastSeq, other.lastSeq) &&
-        _deepEquals(state, other.state) &&
-        _deepEquals(reason, other.reason);
+    return _deepEquals(tripId, other.tripId) && _deepEquals(startedAtMs, other.startedAtMs) && _deepEquals(lastSeq, other.lastSeq) && _deepEquals(state, other.state) && _deepEquals(reason, other.reason);
   }
 
   @override
@@ -581,6 +571,7 @@ class TripStatus {
   }
 }
 
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -588,37 +579,37 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is SourceType) {
+    }    else if (value is SourceType) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is DrivingScenario) {
+    }    else if (value is DrivingScenario) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is LocationAccess) {
+    }    else if (value is LocationAccess) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is NotificationAccess) {
+    }    else if (value is NotificationAccess) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is TripState) {
+    }    else if (value is TripState) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is VehicleInfo) {
+    }    else if (value is VehicleInfo) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is TelemetrySnapshot) {
+    }    else if (value is TelemetrySnapshot) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is LocationPermissionStatus) {
+    }    else if (value is LocationPermissionStatus) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is TripConfig) {
+    }    else if (value is TripConfig) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is TrackPoint) {
+    }    else if (value is TrackPoint) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is TripStatus) {
+    }    else if (value is TripStatus) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
@@ -662,49 +653,44 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
-const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(
-  _PigeonCodec(),
-);
+const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
 
 class VehicleLinkHostApi {
   /// Constructor for [VehicleLinkHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   VehicleLinkHostApi({
-    BinaryMessenger? binaryMessenger,
-    String messageChannelSuffix = '',
-  }) : pigeonVar_binaryMessenger = binaryMessenger,
-       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
-           ? '.$messageChannelSuffix'
-           : '';
+      BinaryMessenger? binaryMessenger, 
+      String messageChannelSuffix = '', 
+      })
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
+
   Future<void> connect(SourceType source, DrivingScenario scenario) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.connect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.connect$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[source, scenario],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[source, scenario]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   Future<void> disconnect() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.disconnect$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.disconnect$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -713,15 +699,15 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   Future<bool> isConnected() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.isConnected$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.isConnected$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -730,17 +716,17 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as bool;
   }
 
   ///lay thong tin phuong tien. Loi 'NOT_CONNECTED' neu chua ket noi
   Future<VehicleInfo> getVehicleInfo() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.getVehicleInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.getVehicleInfo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -749,17 +735,17 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as VehicleInfo;
   }
 
   ///doc so lieu
   Future<TelemetrySnapshot> readTelemetry() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTelemetry$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTelemetry$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -768,36 +754,34 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as TelemetrySnapshot;
   }
 
   /// Chu kỳ telemetry (ms). Native kẹp vào [100, 2000]; đang tick thì đổi ngay.
   Future<void> setTelemetryPeriod(int periodMs) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.setTelemetryPeriod$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.setTelemetryPeriod$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[periodMs],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[periodMs]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   Future<LocationPermissionStatus> checkLocationPermission() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkLocationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkLocationPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -806,38 +790,34 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as LocationPermissionStatus;
   }
 
-  Future<LocationPermissionStatus> requestLocationPermission(
-    bool background,
-  ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestLocationPermission$pigeonVar_messageChannelSuffix';
+  Future<LocationPermissionStatus> requestLocationPermission(bool background) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestLocationPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[background],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[background]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as LocationPermissionStatus;
   }
 
   Future<void> openAppSettings() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.openAppSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.openAppSettings$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -846,17 +826,17 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   /// Quyền hiện thông báo (Android 13+ `POST_NOTIFICATIONS`; iOS
   /// UNUserNotificationCenter). Android < 13: theo công tắc thông báo của app.
   Future<NotificationAccess> checkNotificationPermission() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkNotificationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.checkNotificationPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -865,17 +845,17 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as NotificationAccess;
   }
 
   /// Hiện hộp thoại hệ thống nếu còn hỏi được; không thì trả trạng thái hiện tại.
   Future<NotificationAccess> requestNotificationPermission() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestNotificationPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.requestNotificationPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -884,37 +864,35 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as NotificationAccess;
   }
 
   /// Lỗi: 'PERMISSION_DENIED' (chưa có whenInUse), 'GPS_OFF', 'TRIP_ACTIVE'.
   Future<String> startTrip(TripConfig config) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.startTrip$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[config],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as String;
   }
 
   Future<void> stopTrip() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.stopTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.stopTrip$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -923,10 +901,11 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   /// Ghi tiếp chuyến đang **gián đoạn** (cùng id, cùng journal, seq nối tiếp).
@@ -934,27 +913,24 @@ class VehicleLinkHostApi {
   /// cấu hình chuyến. Lỗi: 'NO_TRIP', 'TRIP_ACTIVE' (đang ghi),
   /// 'PERMISSION_DENIED', 'GPS_OFF', 'START_FAILED'.
   Future<void> resumeTrip(TripConfig config) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.resumeTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.resumeTrip$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[config],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   Future<TripStatus?> currentTrip() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.currentTrip$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -963,42 +939,36 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
     return pigeonVar_replyValue as TripStatus?;
   }
 
   /// Đọc điểm có seq > [afterSeq], tối đa [limit] điểm, theo thứ tự seq.
-  Future<List<TrackPoint>> readTrackPoints(
-    String tripId,
-    int afterSeq,
-    int limit,
-  ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTrackPoints$pigeonVar_messageChannelSuffix';
+  Future<List<TrackPoint>> readTrackPoints(String tripId, int afterSeq, int limit) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.readTrackPoints$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[tripId, afterSeq, limit],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[tripId, afterSeq, limit]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return (pigeonVar_replyValue! as List<Object?>).cast<TrackPoint>();
   }
 
   /// Id các chuyến còn journal trên máy (kể cả chuyến đang ghi).
   Future<List<String>> listTripJournals() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.listTripJournals$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.listTripJournals$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1007,40 +977,38 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 
   /// Xoá journal sau khi app đã nhập xong vào DB. Không có file → bỏ qua.
   /// Lỗi: 'TRIP_ACTIVE' nếu đó là chuyến đang ghi.
   Future<void> deleteTripJournal(String tripId) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.deleteTripJournal$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.deleteTripJournal$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[tripId],
-    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[tripId]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
   }
 
   /// `true` một lần sau khi người dùng bấm thông báo chuyến đi (đang ghi /
   /// gián đoạn) để mở app; đọc xong thì xoá. App gọi khi khởi động và mỗi lần
   /// quay lại từ nền. iOS luôn `false` (không có thông báo chuyến đi).
   Future<bool> consumeOpenTripRequest() async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.consumeOpenTripRequest$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName = 'dev.flutter.pigeon.vehicle_link.VehicleLinkHostApi.consumeOpenTripRequest$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1049,10 +1017,11 @@ class VehicleLinkHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: false,
+    )
+    ;
     return pigeonVar_replyValue! as bool;
   }
 }
@@ -1065,20 +1034,16 @@ abstract class VehicleLinkFlutterApi {
 
   void onTripStatusChanged(TripStatus? status);
 
-  static void setUp(
-    VehicleLinkFlutterApi? api, {
+  static void setUp(VehicleLinkFlutterApi? api, {
     BinaryMessenger? binaryMessenger,
     String messageChannelSuffix = '',
-  }) {
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty
-        ? '.$messageChannelSuffix'
-        : '';
+  }) 
+{
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged$messageChannelSuffix',
-        pigeonChannelCodec,
-        binaryMessenger: binaryMessenger,
-      );
+          'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onConnectionChanged$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1091,20 +1056,16 @@ abstract class VehicleLinkFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-              error: PlatformException(code: 'error', message: e.toString()),
-            );
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onTripStatusChanged$messageChannelSuffix',
-        pigeonChannelCodec,
-        binaryMessenger: binaryMessenger,
-      );
+          'dev.flutter.pigeon.vehicle_link.VehicleLinkFlutterApi.onTripStatusChanged$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1116,10 +1077,8 @@ abstract class VehicleLinkFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          } catch (e) {
-            return wrapResponse(
-              error: PlatformException(code: 'error', message: e.toString()),
-            );
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
           }
         });
       }
@@ -1133,34 +1092,31 @@ abstract class VehicleLinkFlutterApi {
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<TelemetrySnapshot> streamTelemetry({String instanceName = ''}) {
+Stream<TelemetrySnapshot> streamTelemetry( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel streamTelemetryChannel = EventChannel(
-    'dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry$instanceName',
-    pigeonMethodCodec,
-  );
+  final EventChannel streamTelemetryChannel =
+      EventChannel('dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTelemetry$instanceName', pigeonMethodCodec);
   return streamTelemetryChannel.receiveBroadcastStream().map((dynamic event) {
     return event as TelemetrySnapshot;
   });
 }
-
+    
 /// Returns a broadcast [Stream] of events from the `streamTrackPoints` event channel.
 ///
 /// Each call to this method creates a new [EventChannel], so it should
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<TrackPoint> streamTrackPoints({String instanceName = ''}) {
+Stream<TrackPoint> streamTrackPoints( {String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel streamTrackPointsChannel = EventChannel(
-    'dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTrackPoints$instanceName',
-    pigeonMethodCodec,
-  );
+  final EventChannel streamTrackPointsChannel =
+      EventChannel('dev.flutter.pigeon.vehicle_link.VehicleLinkEventApi.streamTrackPoints$instanceName', pigeonMethodCodec);
   return streamTrackPointsChannel.receiveBroadcastStream().map((dynamic event) {
     return event as TrackPoint;
   });
 }
+    

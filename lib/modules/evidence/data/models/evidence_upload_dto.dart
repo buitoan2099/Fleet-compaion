@@ -46,7 +46,7 @@ abstract class UploadSessionDto with _$UploadSessionDto {
 @freezed
 abstract class IncidentUploadDto with _$IncidentUploadDto {
   const factory IncidentUploadDto({
-    /// `harshBraking` / `dtc` / `geofence` / `other`.
+    /// `dtc` / `lowFuel` / `other`.
     required String type,
     required DateTime occurredAt,
     String? tripId,

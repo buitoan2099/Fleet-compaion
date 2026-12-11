@@ -23,10 +23,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 08 · Chi tiết chuyến (ngoài khung tab). [TripDetailCubit] cấp ở router
+/// Chi tiết chuyến (ngoài khung tab). [TripDetailCubit] cấp ở router
 /// (đã gọi `open(id)`).
 class TripDetailPage extends StatelessWidget {
-  const TripDetailPage({this.tileProvider, super.key});
+  const TripDetailPage({this.tileProvider, this.showBack = true, super.key});
+
+  /// `false` khi nằm ở pane phải của Lịch sử (màn rộng): không có gì để quay lại.
+  final bool showBack;
 
   /// Chỉ test truyền (bản đồ không tải ảnh nền qua mạng).
   final TileProvider? tileProvider;
@@ -41,9 +44,9 @@ class TripDetailPage extends StatelessWidget {
             if (trip == null) {
               return Column(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.all(AppSpacing.screenH),
-                    child: _TopBar(title: '', subtitle: ''),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.screenH),
+                    child: _TopBar(title: '', subtitle: '', showBack: showBack),
                   ),
                   Expanded(
                     child: state.tripLoaded
@@ -57,6 +60,7 @@ class TripDetailPage extends StatelessWidget {
               trip: trip,
               state: state,
               tileProvider: tileProvider,
+              showBack: showBack,
             );
           },
         ),
@@ -66,11 +70,17 @@ class TripDetailPage extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.trip, required this.state, this.tileProvider});
+  const _Content({
+    required this.trip,
+    required this.state,
+    required this.showBack,
+    this.tileProvider,
+  });
 
   final TripSummary trip;
   final TripDetailState state;
   final TileProvider? tileProvider;
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +101,7 @@ class _Content extends StatelessWidget {
           subtitle:
               '${f.day(trip.startedAt)} · ${f.time(trip.startedAt)}'
               '${end == null ? '' : ' – ${f.time(end)}'}',
+          showBack: showBack,
         ),
         const SizedBox(height: AppSpacing.lg),
         if (trip.interruptReason != null) ...[
@@ -150,21 +161,30 @@ class _Content extends StatelessWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.subtitle});
+  const _TopBar({
+    required this.title,
+    required this.subtitle,
+    required this.showBack,
+  });
 
   final String title;
   final String subtitle;
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
     final text = context.textTheme;
     return Row(
       children: [
-        IconSquareButton(
-          icon: AppIcons.chevronLeft,
-          tooltip: context.lang.commonBack,
-          onPressed: () => context.pop(),
-        ),
+        if (showBack)
+          IconSquareButton(
+            icon: AppIcons.chevronLeft,
+            tooltip: context.lang.commonBack,
+            onPressed: () => context.pop(),
+          )
+        else
+          // Giữ tiêu đề ở giữa như khi có nút.
+          const SizedBox(width: 40),
         Expanded(
           child: Column(
             children: [

@@ -48,34 +48,26 @@ void main() {
 
   group('AlertsCubit', () {
     blocTest<AlertsCubit, AlertsState>(
-      'nghe danh sách; lọc theo nhóm',
+      'nghe danh sách; bật "chưa đọc"',
       setUp: () =>
           when(() => alerts.watchAlerts())
               .thenAnswer((_) => Stream.value([dtc, fuel])),
       build: () => AlertsCubit(alerts),
       act: (c) async {
         await pumpEventQueue();
-        c.setFilter(AlertCategory.driving);
+        c.setUnreadOnly(value: true);
       },
       expect: () => [
         AlertsState(alerts: [dtc, fuel], loading: false),
-        AlertsState(
-          alerts: [dtc, fuel],
-          loading: false,
-          filter: AlertCategory.driving,
-        ),
+        AlertsState(alerts: [dtc, fuel], loading: false, unreadOnly: true),
       ],
     );
 
-    test('visible lọc theo nhóm; hasUnread', () {
+    test('visible: chưa đọc; hasUnread', () {
       final state = AlertsState(alerts: [dtc, fuel], loading: false);
       expect(state.hasUnread, isTrue);
       expect(state.visible, [dtc, fuel]);
-      expect(state.copyWith(filter: AlertCategory.driving).visible, isEmpty);
-      expect(state.copyWith(filter: AlertCategory.vehicle).visible, [
-        dtc,
-        fuel,
-      ]);
+      expect(state.copyWith(unreadOnly: true).visible, [dtc]);
       expect(AlertsState(alerts: [fuel]).hasUnread, isFalse);
     });
 

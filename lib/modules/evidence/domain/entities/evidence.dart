@@ -57,7 +57,7 @@ abstract class UploadSummary with _$UploadSummary {
     @Default(0) int uploadedBytes,
     @Default(0) int totalBytes,
 
-    /// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn 12 của nó.
+    /// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn Ghi nhận sự cố của nó.
     String? latestIncidentId,
   }) = _UploadSummary;
 

@@ -4,6 +4,7 @@ import 'package:fleet_companion/features/history/bloc/history_bloc.dart';
 import 'package:fleet_companion/features/history/bloc/trip_detail_cubit.dart';
 import 'package:fleet_companion/features/history/pages/history_page.dart';
 import 'package:fleet_companion/features/history/pages/trip_detail_page.dart';
+import 'package:fleet_companion/features/history/widgets/trip_tile.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/trip/trip.dart';
 import 'package:fleet_companion/shared/theme/app_theme.dart';
@@ -101,6 +102,69 @@ void main() {
       verify(() => bloc.add(any(that: isA<HistoryRefreshed>()))).called(1);
     });
 
+    testWidgets('tablet → danh sách một cột tối đa 640, căn giữa', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      when(() => bloc.state).thenReturn(
+        HistoryState(
+          loading: false,
+          trips: [trip],
+          week: WeekStats.of([trip], today),
+        ),
+      );
+      await pump(tester, page());
+
+      final tile = tester.getRect(find.byType(TripTile));
+      expect(tile.width, 640);
+      expect(tile.left, 180);
+    });
+
+    testWidgets('màn rộng + detailBuilder → 2 pane, chọn chuyến đổi pane', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final second = TripSummary(
+        id: 't2',
+        startedAt: start.subtract(const Duration(days: 1)).toUtc(),
+        endedAt: start
+            .subtract(const Duration(days: 1))
+            .add(const Duration(minutes: 10))
+            .toUtc(),
+        distanceM: 3000,
+        synced: true,
+      );
+      when(() => bloc.state)
+          .thenReturn(HistoryState(loading: false, trips: [trip, second]));
+      await pump(
+        tester,
+        BlocProvider<HistoryBloc>.value(
+          value: bloc,
+          child: HistoryPage(detailBuilder: (id) => Text('pane $id')),
+        ),
+      );
+
+      // Mặc định chuyến đầu, đánh dấu ở danh sách.
+      expect(find.text('pane t1'), findsOneWidget);
+      Finder tile(String id) =>
+          find.byWidgetPredicate((w) => w is TripTile && w.trip.id == id);
+      expect(tester.widget<TripTile>(tile('t1')).selected, isTrue);
+      expect(tester.widget<TripTile>(tile('t2')).selected, isFalse);
+      // Pane trái 400 trừ lề 20 mỗi bên.
+      expect(tester.getSize(tile('t1')).width, 360);
+
+      await tester.tap(tile('t2'));
+      await tester.pumpAndSettle();
+      expect(find.text('pane t2'), findsOneWidget);
+      expect(find.text('pane t1'), findsNothing);
+      // Không mở màn chi tiết riêng.
+      expect(find.text('detail t2'), findsNothing);
+    });
+
     testWidgets('tab bị ẩn rồi hiện lại → đọc lại (TickerMode)', (
       tester,
     ) async {
@@ -151,6 +215,30 @@ void main() {
       await pump(tester, page());
 
       expect(find.text('Trip not found'), findsOneWidget);
+    });
+
+    testWidgets('trong pane (showBack: false) → không có nút quay lại', (
+      tester,
+    ) async {
+      when(() => cubit.state)
+          .thenReturn(const TripDetailState(tripLoaded: true));
+      await pump(
+        tester,
+        BlocProvider<TripDetailCubit>.value(
+          value: cubit,
+          child: const TripDetailPage(showBack: false),
+        ),
+      );
+
+      expect(find.byTooltip('Back'), findsNothing);
+      expect(find.text('Trip not found'), findsOneWidget);
+    });
+
+    testWidgets('màn riêng → có nút quay lại', (tester) async {
+      when(() => cubit.state)
+          .thenReturn(const TripDetailState(tripLoaded: true));
+      await pump(tester, page());
+      expect(find.byTooltip('Back'), findsOneWidget);
     });
 
     testWidgets('điểm chỉ còn trên server + mất mạng → giải thích + thử lại', (

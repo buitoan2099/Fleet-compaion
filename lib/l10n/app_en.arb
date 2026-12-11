@@ -135,7 +135,7 @@
   "permissionStepAlways": "Step 2 · Always allow",
   "permissionStepAlwaysHint": "Needed to record trips in the background",
   "permissionNotifications": "Notifications",
-  "permissionNotificationsHint": "Trip recording status, harsh braking and geofence alerts",
+  "permissionNotificationsHint": "Trip recording status and vehicle alerts",
   "permissionAllowed": "Allowed",
   "permissionDenied": "Denied – open Settings to enable",
   "permissionPreciseOff": "Precise location is off",
@@ -281,46 +281,10 @@
       }
     }
   },
-  "harshBraking": "Harsh braking",
   "alertsMarkAllRead": "Mark all read",
+  "alertsFilterUnread": "Unread",
+  "alertsUnreadEmpty": "No unread alerts",
   "alertsFilterAll": "All",
-  "alertsFilterDriving": "Driving",
-  "alertsFilterZones": "Zones",
-  "alertsFilterVehicle": "Vehicle",
-  "alertHarshBrakingDetail": "{g} g deceleration at {speed} km/h",
-  "@alertHarshBrakingDetail": {
-    "placeholders": {
-      "g": {
-        "type": "double",
-        "format": "decimalPatternDigits",
-        "optionalParameters": {
-          "decimalDigits": 2
-        }
-      },
-      "speed": {
-        "type": "int"
-      }
-    }
-  },
-  "alertTripRef": "Trip #{id}",
-  "@alertTripRef": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "alertLeftZone": "Left zone",
-  "alertLeftZoneDetail": "Left \"{zone}\"",
-  "@alertLeftZoneDetail": {
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      }
-    }
-  },
-  "alertEnteredZone": "Entered zone",
-  "alertDetectedInBackground": "detected in background",
   "alertFaultCode": "Fault code {code}",
   "@alertFaultCode": {
     "placeholders": {
@@ -343,7 +307,6 @@
   },
   "alertsEmpty": "No alerts",
   "alertsEmptyHint": "You're driving safely.",
-  "alertsFilterEmpty": "No alerts of this type",
   "alertsUnreadSemantics": "{count, plural, =0{No unread alerts} =1{1 unread alert} other{{count} unread alerts}}",
   "@alertsUnreadSemantics": {
     "placeholders": {
@@ -499,14 +462,6 @@
     }
   },
   "tripDetailInterruptedBanner": "This trip was interrupted because location access was lost",
-  "harshBrakeCount": "{count, plural, =1{harsh brake} other{harsh brakes}}",
-  "@harshBrakeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appearance": "Appearance",
   "themeSystem": "System",
   "themeLight": "Light",
@@ -571,16 +526,6 @@
       }
     }
   },
-  "settingsGeofences": "Allowed zones (geofence)",
-  "geofenceRadius": "Radius {meters} m",
-  "@geofenceRadius": {
-    "placeholders": {
-      "meters": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "settingsApp": "App",
   "settingsVehicleSourceNone": "Not connected",
   "settingsVehicleSource": "Vehicle data source",
@@ -624,9 +569,7 @@
   "@incidentVerifiedCount": {"placeholders": {"verified": {"type": "int"}, "total": {"type": "int"}}},
   "incidentEmpty": "No photos or videos yet",
   "incidentNoLocation": "No location",
-  "incidentTypeHarshBraking": "Harsh braking",
   "incidentTypeDtc": "Engine fault code",
-  "incidentTypeGeofence": "Left the zone",
   "incidentTypeOther": "Incident",
   "evidenceHashing": "Checking",
   "evidenceHashingDetail": "computing SHA-256",

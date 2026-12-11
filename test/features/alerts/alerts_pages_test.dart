@@ -101,14 +101,12 @@ void main() {
       expect(find.text('alert a1'), findsOneWidget);
     });
 
-    testWidgets('lọc không ra kết quả → chữ "không có loại này"', (
-      tester,
-    ) async {
+    testWidgets('lọc chưa đọc mà đã đọc hết → chữ giải thích', (tester) async {
       when(() => cubit.state).thenReturn(
-        AlertsState(alerts: [dtc], loading: false, filter: AlertCategory.zone),
+        AlertsState(alerts: [fuel], loading: false, unreadOnly: true),
       );
       await pump(tester, page());
-      expect(find.text('No alerts of this type'), findsOneWidget);
+      expect(find.text('No unread alerts'), findsOneWidget);
     });
 
     testWidgets('vuốt trái tile chưa đọc → markRead, tile vẫn còn', (
@@ -189,18 +187,19 @@ void main() {
       expect(find.textContaining('Handled · '), findsOneWidget);
     });
 
-    testWidgets('bấm "Report incident" → tạo / lấy sự cố rồi mở màn 12', (
-      tester,
-    ) async {
-      when(() => cubit.state).thenReturn(
-        AlertDetailState(loaded: true, alert: dtc, trackLoading: false),
-      );
-      when(cubit.incident).thenAnswer((_) async => const Ok('inc1'));
-      await pump(tester, page());
+    testWidgets(
+      'bấm "Report incident" → tạo / lấy sự cố rồi mở màn Ghi nhận sự cố',
+      (tester) async {
+        when(() => cubit.state).thenReturn(
+          AlertDetailState(loaded: true, alert: dtc, trackLoading: false),
+        );
+        when(cubit.incident).thenAnswer((_) async => const Ok('inc1'));
+        await pump(tester, page());
 
-      await tester.tap(find.text('Report incident'));
-      await tester.pumpAndSettle();
-      expect(find.text('incident inc1'), findsOneWidget);
-    });
+        await tester.tap(find.text('Report incident'));
+        await tester.pumpAndSettle();
+        expect(find.text('incident inc1'), findsOneWidget);
+      },
+    );
   });
 }

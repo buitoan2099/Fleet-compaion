@@ -8,7 +8,7 @@ import 'package:fleet_companion/shared/ui/widgets/tone_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Thẻ thông tin sự cố đầu màn 12: loại · giờ · toạ độ.
+/// Thẻ thông tin sự cố đầu màn Ghi nhận sự cố: loại · giờ · toạ độ.
 class IncidentHeader extends StatelessWidget {
   const IncidentHeader({required this.incident, super.key});
 
@@ -18,20 +18,15 @@ class IncidentHeader extends StatelessWidget {
     AppLocalizations lang,
     IncidentType type,
   ) => switch (type) {
-    IncidentType.harshBraking => (
-      label: lang.incidentTypeHarshBraking,
-      icon: AppIcons.harshBrake,
-      tone: Tone.error,
-    ),
     IncidentType.dtc => (
       label: lang.incidentTypeDtc,
       icon: AppIcons.obdDevice,
       tone: Tone.primary,
     ),
-    IncidentType.geofence => (
-      label: lang.incidentTypeGeofence,
-      icon: AppIcons.geofence,
-      tone: Tone.warning,
+    IncidentType.lowFuel => (
+      label: lang.alertLowFuel,
+      icon: AppIcons.fuel,
+      tone: Tone.neutral,
     ),
     IncidentType.other => (
       label: lang.incidentTypeOther,

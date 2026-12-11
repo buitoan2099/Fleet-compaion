@@ -13,7 +13,7 @@ export 'package:fleet_companion/features/history/bloc/history_state.dart';
 
 part 'history_event.dart';
 
-/// Màn 07 · Lịch sử. Đọc DB **khi màn hiện lên** (không theo dõi liên tục).
+/// Màn Lịch sử. Đọc DB **khi màn hiện lên** (không theo dõi liên tục).
 ///
 /// **Bloc** (không Cubit) vì cần transformer:
 /// - `HistoryRefreshed` **restartable**: hiện lại liên tục (đổi tab nhanh) →

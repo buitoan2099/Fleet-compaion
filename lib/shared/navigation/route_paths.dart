@@ -20,18 +20,18 @@ abstract class RoutePaths {
   /// Chuyến đang ghi – toàn màn, ẩn thanh điều hướng (tránh chạm nhầm khi lái).
   static const tripRecording = '/trip/recording';
 
-  /// Màn 12 · Ghi nhận sự cố – ngoài khung tab.
+  /// Ghi nhận sự cố – ngoài khung tab.
   static const incidentPattern = '/incident/:id';
   static String incident(String id) => '/incident/$id';
 
-  /// Tạo sự cố mới rồi mở màn 12. Query tuỳ chọn: `tripId`, `lat`, `lng`.
+  /// Tạo sự cố mới rồi mở màn Ghi nhận sự cố. Query tuỳ chọn: `tripId`, `lat`, `lng`.
   static const incidentNew = '/incident/new';
 
-  /// Màn 15 · Chi tiết cảnh báo – ngoài khung tab (push từ Cảnh báo / toast).
+  /// Chi tiết cảnh báo – ngoài khung tab (push từ Cảnh báo / toast).
   static const alertPattern = '/alerts/:id';
   static String alert(String id) => '/alerts/$id';
 
-  /// Màn 08 · Chi tiết chuyến – ngoài khung tab (push từ Lịch sử).
+  /// Chi tiết chuyến – ngoài khung tab (push từ Lịch sử).
   static const historyTripPattern = '/history/trip/:id';
   static String historyTrip(String id) => '/history/trip/$id';
 }

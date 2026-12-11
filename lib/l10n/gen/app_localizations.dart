@@ -605,7 +605,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationsHint.
   ///
   /// In en, this message translates to:
-  /// **'Trip recording status, harsh braking and geofence alerts'**
+  /// **'Trip recording status and vehicle alerts'**
   String get permissionNotificationsHint;
 
   /// No description provided for @permissionAllowed.
@@ -950,77 +950,29 @@ abstract class AppLocalizations {
   /// **'{distance} km so far'**
   String tripNotificationBody(double distance);
 
-  /// No description provided for @harshBraking.
-  ///
-  /// In en, this message translates to:
-  /// **'Harsh braking'**
-  String get harshBraking;
-
   /// No description provided for @alertsMarkAllRead.
   ///
   /// In en, this message translates to:
   /// **'Mark all read'**
   String get alertsMarkAllRead;
 
+  /// No description provided for @alertsFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get alertsFilterUnread;
+
+  /// No description provided for @alertsUnreadEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread alerts'**
+  String get alertsUnreadEmpty;
+
   /// No description provided for @alertsFilterAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
   String get alertsFilterAll;
-
-  /// No description provided for @alertsFilterDriving.
-  ///
-  /// In en, this message translates to:
-  /// **'Driving'**
-  String get alertsFilterDriving;
-
-  /// No description provided for @alertsFilterZones.
-  ///
-  /// In en, this message translates to:
-  /// **'Zones'**
-  String get alertsFilterZones;
-
-  /// No description provided for @alertsFilterVehicle.
-  ///
-  /// In en, this message translates to:
-  /// **'Vehicle'**
-  String get alertsFilterVehicle;
-
-  /// No description provided for @alertHarshBrakingDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'{g} g deceleration at {speed} km/h'**
-  String alertHarshBrakingDetail(double g, int speed);
-
-  /// No description provided for @alertTripRef.
-  ///
-  /// In en, this message translates to:
-  /// **'Trip #{id}'**
-  String alertTripRef(String id);
-
-  /// No description provided for @alertLeftZone.
-  ///
-  /// In en, this message translates to:
-  /// **'Left zone'**
-  String get alertLeftZone;
-
-  /// No description provided for @alertLeftZoneDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Left \"{zone}\"'**
-  String alertLeftZoneDetail(String zone);
-
-  /// No description provided for @alertEnteredZone.
-  ///
-  /// In en, this message translates to:
-  /// **'Entered zone'**
-  String get alertEnteredZone;
-
-  /// No description provided for @alertDetectedInBackground.
-  ///
-  /// In en, this message translates to:
-  /// **'detected in background'**
-  String get alertDetectedInBackground;
 
   /// No description provided for @alertFaultCode.
   ///
@@ -1051,12 +1003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re driving safely.'**
   String get alertsEmptyHint;
-
-  /// No description provided for @alertsFilterEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No alerts of this type'**
-  String get alertsFilterEmpty;
 
   /// No description provided for @alertsUnreadSemantics.
   ///
@@ -1400,12 +1346,6 @@ abstract class AppLocalizations {
   /// **'This trip was interrupted because location access was lost'**
   String get tripDetailInterruptedBanner;
 
-  /// No description provided for @harshBrakeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{harsh brake} other{harsh brakes}}'**
-  String harshBrakeCount(int count);
-
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
@@ -1519,18 +1459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last synced: {time}'**
   String syncLastSynced(String time);
-
-  /// No description provided for @settingsGeofences.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed zones (geofence)'**
-  String get settingsGeofences;
-
-  /// No description provided for @geofenceRadius.
-  ///
-  /// In en, this message translates to:
-  /// **'Radius {meters} m'**
-  String geofenceRadius(int meters);
 
   /// No description provided for @settingsApp.
   ///
@@ -1718,23 +1646,11 @@ abstract class AppLocalizations {
   /// **'No location'**
   String get incidentNoLocation;
 
-  /// No description provided for @incidentTypeHarshBraking.
-  ///
-  /// In en, this message translates to:
-  /// **'Harsh braking'**
-  String get incidentTypeHarshBraking;
-
   /// No description provided for @incidentTypeDtc.
   ///
   /// In en, this message translates to:
   /// **'Engine fault code'**
   String get incidentTypeDtc;
-
-  /// No description provided for @incidentTypeGeofence.
-  ///
-  /// In en, this message translates to:
-  /// **'Left the zone'**
-  String get incidentTypeGeofence;
 
   /// No description provided for @incidentTypeOther.
   ///

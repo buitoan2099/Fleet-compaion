@@ -312,7 +312,7 @@ mixin _$UploadSummary {
 
 /// `hashing` / `hashed` / `uploading`.
  int get activeCount;/// `mismatch` / `missingFile`.
- int get errorCount; int get uploadedBytes; int get totalBytes;/// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn 12 của nó.
+ int get errorCount; int get uploadedBytes; int get totalBytes;/// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn Ghi nhận sự cố của nó.
  String? get latestIncidentId;
 /// Create a copy of UploadSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -523,7 +523,7 @@ class _UploadSummary extends UploadSummary {
 @override@JsonKey() final  int errorCount;
 @override@JsonKey() final  int uploadedBytes;
 @override@JsonKey() final  int totalBytes;
-/// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn 12 của nó.
+/// Sự cố có file đang tải (hoặc lỗi) gần nhất – nút nổi mở màn Ghi nhận sự cố của nó.
 @override final  String? latestIncidentId;
 
 /// Create a copy of UploadSummary

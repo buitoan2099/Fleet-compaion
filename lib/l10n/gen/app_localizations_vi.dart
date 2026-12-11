@@ -299,7 +299,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get permissionNotificationsHint =>
-      'Trạng thái ghi chuyến, cảnh báo phanh gấp, ra khỏi vùng';
+      'Trạng thái ghi chuyến, cảnh báo xe';
 
   @override
   String get permissionAllowed => 'Đã cho phép';
@@ -521,53 +521,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get harshBraking => 'Phanh gấp';
-
-  @override
   String get alertsMarkAllRead => 'Đánh dấu đã đọc';
 
   @override
+  String get alertsFilterUnread => 'Chưa đọc';
+
+  @override
+  String get alertsUnreadEmpty => 'Không có cảnh báo chưa đọc';
+
+  @override
   String get alertsFilterAll => 'Tất cả';
-
-  @override
-  String get alertsFilterDriving => 'Lái xe';
-
-  @override
-  String get alertsFilterZones => 'Vùng';
-
-  @override
-  String get alertsFilterVehicle => 'Xe';
-
-  @override
-  String alertHarshBrakingDetail(double g, int speed) {
-    final intl.NumberFormat gNumberFormat =
-        intl.NumberFormat.decimalPatternDigits(
-          locale: localeName,
-          decimalDigits: 2,
-        );
-    final String gString = gNumberFormat.format(g);
-
-    return 'Giảm tốc $gString g tại $speed km/h';
-  }
-
-  @override
-  String alertTripRef(String id) {
-    return 'Chuyến #$id';
-  }
-
-  @override
-  String get alertLeftZone => 'Ra khỏi vùng';
-
-  @override
-  String alertLeftZoneDetail(String zone) {
-    return 'Rời \"$zone\"';
-  }
-
-  @override
-  String get alertEnteredZone => 'Vào vùng';
-
-  @override
-  String get alertDetectedInBackground => 'phát hiện khi app chạy nền';
 
   @override
   String alertFaultCode(String code) {
@@ -587,9 +550,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get alertsEmptyHint => 'Bạn đang lái xe an toàn.';
-
-  @override
-  String get alertsFilterEmpty => 'Không có cảnh báo loại này';
 
   @override
   String alertsUnreadSemantics(int count) {
@@ -816,16 +776,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chuyến bị gián đoạn do mất quyền truy cập vị trí';
 
   @override
-  String harshBrakeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'phanh gấp',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appearance => 'Giao diện';
 
   @override
@@ -900,18 +850,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String syncLastSynced(String time) {
     return 'Lần cuối: $time';
-  }
-
-  @override
-  String get settingsGeofences => 'Vùng cho phép (geofence)';
-
-  @override
-  String geofenceRadius(int meters) {
-    final intl.NumberFormat metersNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String metersString = metersNumberFormat.format(meters);
-
-    return 'Bán kính $metersString m';
   }
 
   @override
@@ -1019,13 +957,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get incidentNoLocation => 'Chưa có vị trí';
 
   @override
-  String get incidentTypeHarshBraking => 'Phanh gấp';
-
-  @override
   String get incidentTypeDtc => 'Mã lỗi động cơ';
-
-  @override
-  String get incidentTypeGeofence => 'Ra khỏi vùng';
 
   @override
   String get incidentTypeOther => 'Sự cố';

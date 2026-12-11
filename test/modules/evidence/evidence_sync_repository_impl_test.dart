@@ -222,7 +222,7 @@ void main() {
         .insert(
           IncidentsCompanion.insert(
             id: 'inc',
-            type: 'harshBraking',
+            type: 'dtc',
             occurredAtMs: 0,
             metaVersion: Value(meta),
             syncedMetaVersion: Value(synced),

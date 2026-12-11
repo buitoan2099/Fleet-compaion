@@ -15,9 +15,13 @@ import 'package:go_router/go_router.dart';
 /// Bắt đầu / ghi tiếp / kết thúc chuyến – dùng chung cho tab Chuyến đi và màn
 /// đang ghi (cùng luồng quyền, loading, báo lỗi).
 abstract final class TripActions {
-  /// Thiếu quyền → màn 02 (đã gồm bước quyền thông báo); đủ → hỏi quyền thông
-  /// báo nếu còn hỏi được → bắt đầu → màn đang ghi.
-  static Future<void> start(BuildContext context) async {
+  /// Thiếu quyền → màn xin quyền (đã gồm bước quyền thông báo); đủ → hỏi quyền thông
+  /// báo nếu còn hỏi được → bắt đầu → màn đang ghi ([openRecording] `false`:
+  /// nơi gọi đã tự hiện bản đồ, vd pane phải trên màn rộng).
+  static Future<void> start(
+    BuildContext context, {
+    bool openRecording = true,
+  }) async {
     final cubit = context.read<TripCubit>();
     if (!await _ensureLocation(context, cubit)) return;
     if (!context.mounted) return;
@@ -26,15 +30,17 @@ abstract final class TripActions {
     );
     if (!context.mounted) return;
     switch (result) {
-      case Ok():
+      case Ok() when openRecording:
         unawaited(context.push(RoutePaths.tripRecording));
+      case Ok():
+        break;
       case Err(:final failure):
         _showError(context, failure);
     }
   }
 
   /// Ghi tiếp chuyến đang gián đoạn (cùng chuyến, điểm mới nối tiếp). Mất quyền
-  /// vị trí → màn 02 xin lại trước (bị chặn hẳn → màn 02 chỉ còn "Mở Cài đặt").
+  /// vị trí → mở màn xin quyền trước (bị chặn hẳn → màn này chỉ còn "Mở Cài đặt").
   static Future<void> resume(BuildContext context) async {
     final cubit = context.read<TripCubit>();
     if (!await _ensureLocation(context, cubit)) return;
@@ -75,7 +81,7 @@ abstract final class TripActions {
     if (result case Err(:final failure)) _showError(context, failure);
   }
 
-  /// Màn 12 cho sự cố mới, gắn sẵn chuyến hiện tại + điểm GPS cuối.
+  /// Màn Ghi nhận sự cố cho sự cố mới, gắn sẵn chuyến hiện tại + điểm GPS cuối.
   static Future<void> reportIncident(BuildContext context) async {
     final state = context.read<TripCubit>().state;
     final last = state.points.lastOrNull;

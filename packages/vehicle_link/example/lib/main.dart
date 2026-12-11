@@ -51,7 +51,9 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
     super.initState();
     // native → Dart: Kotlin/Swift gọi onConnectionChanged
     _connectionSub = _client.connectionChanges.listen((e) {
-      _addLog('⬆ onConnectionChanged(connected: ${e.connected}, reason: ${e.reason})');
+      _addLog(
+        '⬆ onConnectionChanged(connected: ${e.connected}, reason: ${e.reason})',
+      );
       setState(() => _connected = e.connected);
     });
   }
@@ -67,22 +69,22 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
   // ---------- Hành động ----------
 
   Future<void> _connect() => _run('connect($_scenario)', () async {
-        await _client.connect(scenario: _scenario);
-        _info = await _client.getVehicleInfo();
-        _startPolling();
-      });
+    await _client.connect(scenario: _scenario);
+    _info = await _client.getVehicleInfo();
+    _startPolling();
+  });
 
   Future<void> _disconnect() => _run('disconnect()', () async {
-        _poller?.cancel();
-        await _client.disconnect();
-        _info = null;
-        _telemetry = null;
-      });
+    _poller?.cancel();
+    await _client.disconnect();
+    _info = null;
+    _telemetry = null;
+  });
 
   /// Gọi khi chưa kết nối → native ném NOT_CONNECTED.
   Future<void> _readOnce() => _run('readTelemetry()', () async {
-        _telemetry = await _client.readTelemetry();
-      });
+    _telemetry = await _client.readTelemetry();
+  });
 
   /// Native chưa hỗ trợ BLE → ném NOT_SUPPORTED.
   Future<void> _connectBle() =>
@@ -155,8 +157,14 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
           SegmentedButton<DrivingScenario>(
             segments: const [
               ButtonSegment(value: DrivingScenario.city, label: Text('City')),
-              ButtonSegment(value: DrivingScenario.highway, label: Text('Highway')),
-              ButtonSegment(value: DrivingScenario.incident, label: Text('Incident')),
+              ButtonSegment(
+                value: DrivingScenario.highway,
+                label: Text('Highway'),
+              ),
+              ButtonSegment(
+                value: DrivingScenario.incident,
+                label: Text('Incident'),
+              ),
             ],
             selected: {_scenario},
             onSelectionChanged: _connected
@@ -193,8 +201,14 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
             Card(
               color: scheme.errorContainer,
               child: ListTile(
-                leading: Icon(Icons.error_outline, color: scheme.onErrorContainer),
-                title: Text(_error!, style: TextStyle(color: scheme.onErrorContainer)),
+                leading: Icon(
+                  Icons.error_outline,
+                  color: scheme.onErrorContainer,
+                ),
+                title: Text(
+                  _error!,
+                  style: TextStyle(color: scheme.onErrorContainer),
+                ),
               ),
             ),
           if (_info != null) ...[
@@ -205,7 +219,10 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
                   _InfoRow('VIN', _info!.vin),
                   _InfoRow('Model', _info!.model),
                   _InfoRow('Biển số', _info!.plate),
-                  _InfoRow('Bình xăng', '${_info!.fuelCapacityL.toStringAsFixed(0)} L'),
+                  _InfoRow(
+                    'Bình xăng',
+                    '${_info!.fuelCapacityL.toStringAsFixed(0)} L',
+                  ),
                 ],
               ),
             ),
@@ -214,16 +231,26 @@ class _VehicleDemoPageState extends State<VehicleDemoPage> {
             const _SectionTitle('Số liệu – readTelemetry() mỗi 1 giây'),
             _TelemetryGrid(_telemetry!),
           ],
-          const _SectionTitle('Nhật ký (⬇ Dart gọi native · ⬆ native gọi Dart)'),
+          const _SectionTitle(
+            'Nhật ký (⬇ Dart gọi native · ⬆ native gọi Dart)',
+          ),
           if (_log.isEmpty)
-            Text('Chưa có lời gọi nào.', style: TextStyle(color: scheme.outline))
+            Text(
+              'Chưa có lời gọi nào.',
+              style: TextStyle(color: scheme.outline),
+            )
           else
-            ..._log.take(30).map(
+            ..._log
+                .take(30)
+                .map(
                   (l) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Text(
                       l,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -241,10 +268,11 @@ class _TelemetryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = [
-      ('Tốc độ', t.speedKmh.toStringAsFixed(1), 'km/h'),
-      ('Vòng tua', '${t.rpm}', 'rpm'),
-      ('Nhiên liệu', t.fuelPercent.toStringAsFixed(1), '%'),
-      ('Nước làm mát', t.coolantC.toStringAsFixed(1), '°C'),
+      // null = xe không hỗ trợ PID / chưa đọc được.
+      ('Tốc độ', t.speedKmh?.toStringAsFixed(1) ?? '–', 'km/h'),
+      ('Vòng tua', t.rpm?.toString() ?? '–', 'rpm'),
+      ('Nhiên liệu', t.fuelPercent?.toStringAsFixed(1) ?? '–', '%'),
+      ('Nước làm mát', t.coolantC?.toStringAsFixed(1) ?? '–', '°C'),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +293,10 @@ class _TelemetryGrid extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(label, style: Theme.of(context).textTheme.labelMedium),
+                      Text(
+                        label,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                       Text(
                         '$value $unit',
                         style: Theme.of(context).textTheme.titleLarge,
@@ -284,7 +315,10 @@ class _TelemetryGrid extends StatelessWidget {
               : [
                   for (final code in t.dtcCodes)
                     Chip(
-                      avatar: const Icon(Icons.warning_amber, color: Colors.orange),
+                      avatar: const Icon(
+                        Icons.warning_amber,
+                        color: Colors.orange,
+                      ),
                       label: Text(code),
                     ),
                 ],

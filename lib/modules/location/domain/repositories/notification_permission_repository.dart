@@ -8,7 +8,7 @@ import 'package:fleet_companion/modules/location/domain/entities/notification_ac
 abstract interface class NotificationPermissionRepository {
   /// Ghi chuyến có cần quyền này không. Android: thông báo foreground service.
   /// iOS: thông báo "Chuyến đi bị gián đoạn" (và "Đang ghi" khi không có Live
-  /// Activity). `false` → màn 02 ẩn bước 3, bấm Bắt đầu không hỏi.
+  /// Activity). `false` → màn xin quyền ẩn bước thông báo, bấm Bắt đầu không hỏi.
   bool get neededForTripRecording;
 
   Future<Result<NotificationAccess>> check();

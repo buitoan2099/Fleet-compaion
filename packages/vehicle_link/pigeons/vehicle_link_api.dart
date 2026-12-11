@@ -59,28 +59,31 @@ class VehicleInfo {
 }
 
 /// Một lần đọc số liệu xe tại một thời điểm.
+///
+/// Các số đo là nullable: `null` = xe không hỗ trợ PID đó hoặc chưa đọc được
+/// (BLE: thiếu PID trong bảng `0100`, trả `NO DATA`). Simulator luôn có đủ.
 class TelemetrySnapshot {
   TelemetrySnapshot({
-    required this.speedKmh,
-    required this.rpm,
-    required this.fuelPercent,
-    required this.coolantC,
+    this.speedKmh,
+    this.rpm,
+    this.fuelPercent,
+    this.coolantC,
     required this.dtcCodes,
     required this.timestampMs,
   });
 
   /// Tốc độ hiện tại, đơn vị **km/h**. Luôn ≥ 0.
-  double speedKmh;
+  double? speedKmh;
 
   /// Vòng tua động cơ, đơn vị **vòng/phút (rpm)**. Xe đứng yên nổ máy ≈ 800.
-  int rpm;
+  int? rpm;
 
   /// Nhiên liệu còn lại, tính bằng **%** dung tích bình (0–100).
-  double fuelPercent;
+  double? fuelPercent;
 
   /// Nhiệt độ nước làm mát động cơ, đơn vị **°C**.
   /// Bình thường 85–95; từ 105 trở lên là quá nóng.
-  double coolantC;
+  double? coolantC;
 
   /// Mã lỗi động cơ (DTC – Diagnostic Trouble Code) theo chuẩn OBD-II,
   /// ví dụ `P0301` = bỏ máy xi-lanh 1. Danh sách rỗng = không có lỗi.

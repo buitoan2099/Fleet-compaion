@@ -9,7 +9,7 @@ import 'package:injectable/injectable.dart';
 
 export 'package:fleet_companion/features/incident/bloc/incident_report_state.dart';
 
-/// Màn 12 · Ghi nhận sự cố: thông tin sự cố + danh sách file (tự cập nhật
+/// Ghi nhận sự cố: thông tin sự cố + danh sách file (tự cập nhật
 /// tiến độ tải qua `watch`). Việc tải chạy ở `SyncRepository`, không ở đây –
 /// rời màn không dừng tải.
 ///

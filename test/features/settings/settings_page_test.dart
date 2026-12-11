@@ -4,6 +4,7 @@ import 'package:fleet_companion/features/settings/bloc/settings_cubit.dart';
 import 'package:fleet_companion/features/settings/bloc/sync_status_cubit.dart';
 import 'package:fleet_companion/features/settings/pages/settings_page.dart';
 import 'package:fleet_companion/features/settings/widgets/app_switch.dart';
+import 'package:fleet_companion/features/settings/widgets/sync_card.dart';
 import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/auth/auth.dart';
 import 'package:fleet_companion/modules/sync/sync.dart';
@@ -47,10 +48,10 @@ void main() {
     ).thenReturn(const SettingsState(biometricKind: BiometricKind.fingerprint));
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {Size? size}) async {
     // Màn cao để mọi dòng và cả sheet nằm trong khung.
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = size ?? const Size(1080, 2400);
+    tester.view.devicePixelRatio = size == null ? 3 : 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MultiBlocProvider(
@@ -69,6 +70,14 @@ void main() {
       ),
     );
   }
+
+  testWidgets('tablet → nội dung rộng tối đa 480, căn giữa', (tester) async {
+    await pump(tester, size: const Size(1000, 1400));
+    // Lề (1000 - 480) / 2 = 260 mỗi bên.
+    final card = tester.getRect(find.byType(SyncCard));
+    expect(card.width, 480);
+    expect(card.left, 260);
+  });
 
   testWidgets('hiện các nhóm và giá trị hiện tại', (tester) async {
     await pump(tester);

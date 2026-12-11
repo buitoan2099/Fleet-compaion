@@ -585,7 +585,7 @@ as String,
 /// @nodoc
 mixin _$IncidentUploadDto {
 
-/// `harshBraking` / `dtc` / `geofence` / `other`.
+/// `dtc` / `lowFuel` / `other`.
  String get type; DateTime get occurredAt; String? get tripId; String get note; double? get lat; double? get lng;
 /// Create a copy of IncidentUploadDto
 /// with the given fields replaced by the non-null parameter values.
@@ -793,7 +793,7 @@ class _IncidentUploadDto implements IncidentUploadDto {
   const _IncidentUploadDto({required this.type, required this.occurredAt, this.tripId, this.note = '', this.lat, this.lng});
   factory _IncidentUploadDto.fromJson(Map<String, dynamic> json) => _$IncidentUploadDtoFromJson(json);
 
-/// `harshBraking` / `dtc` / `geofence` / `other`.
+/// `dtc` / `lowFuel` / `other`.
 @override final  String type;
 @override final  DateTime occurredAt;
 @override final  String? tripId;

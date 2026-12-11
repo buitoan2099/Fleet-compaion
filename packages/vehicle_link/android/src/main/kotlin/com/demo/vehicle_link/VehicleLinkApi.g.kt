@@ -344,20 +344,23 @@ data class VehicleInfo (
 /**
  * Một lần đọc số liệu xe tại một thời điểm.
  *
+ * Các số đo là nullable: `null` = xe không hỗ trợ PID đó hoặc chưa đọc được
+ * (BLE: thiếu PID trong bảng `0100`, trả `NO DATA`). Simulator luôn có đủ.
+ *
  * Generated class from Pigeon that represents data sent in messages.
  */
 data class TelemetrySnapshot (
   /** Tốc độ hiện tại, đơn vị **km/h**. Luôn ≥ 0. */
-  val speedKmh: Double,
+  val speedKmh: Double? = null,
   /** Vòng tua động cơ, đơn vị **vòng/phút (rpm)**. Xe đứng yên nổ máy ≈ 800. */
-  val rpm: Long,
+  val rpm: Long? = null,
   /** Nhiên liệu còn lại, tính bằng **%** dung tích bình (0–100). */
-  val fuelPercent: Double,
+  val fuelPercent: Double? = null,
   /**
    * Nhiệt độ nước làm mát động cơ, đơn vị **°C**.
    * Bình thường 85–95; từ 105 trở lên là quá nóng.
    */
-  val coolantC: Double,
+  val coolantC: Double? = null,
   /**
    * Mã lỗi động cơ (DTC – Diagnostic Trouble Code) theo chuẩn OBD-II,
    * ví dụ `P0301` = bỏ máy xi-lanh 1. Danh sách rỗng = không có lỗi.
@@ -369,10 +372,10 @@ data class TelemetrySnapshot (
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): TelemetrySnapshot {
-      val speedKmh = pigeonVar_list[0] as Double
-      val rpm = pigeonVar_list[1] as Long
-      val fuelPercent = pigeonVar_list[2] as Double
-      val coolantC = pigeonVar_list[3] as Double
+      val speedKmh = pigeonVar_list[0] as Double?
+      val rpm = pigeonVar_list[1] as Long?
+      val fuelPercent = pigeonVar_list[2] as Double?
+      val coolantC = pigeonVar_list[3] as Double?
       val dtcCodes = pigeonVar_list[4] as List<String>
       val timestampMs = pigeonVar_list[5] as Long
       return TelemetrySnapshot(speedKmh, rpm, fuelPercent, coolantC, dtcCodes, timestampMs)

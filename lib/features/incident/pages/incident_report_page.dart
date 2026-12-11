@@ -5,6 +5,7 @@ import 'package:fleet_companion/features/incident/bloc/incident_report_cubit.dar
 import 'package:fleet_companion/features/incident/widgets/attachment_tile.dart';
 import 'package:fleet_companion/features/incident/widgets/evidence_detail_sheet.dart';
 import 'package:fleet_companion/features/incident/widgets/incident_header.dart';
+import 'package:fleet_companion/l10n/gen/app_localizations.dart';
 import 'package:fleet_companion/modules/evidence/evidence.dart';
 import 'package:fleet_companion/shared/error/failure_message.dart';
 import 'package:fleet_companion/shared/extensions/extensions.dart';
@@ -12,6 +13,7 @@ import 'package:fleet_companion/shared/theme/app_dimens.dart';
 import 'package:fleet_companion/shared/theme/tone.dart';
 import 'package:fleet_companion/shared/ui/base/app_assets.dart';
 import 'package:fleet_companion/shared/ui/base/app_icon.dart';
+import 'package:fleet_companion/shared/ui/responsive/two_pane.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_text_field.dart';
 import 'package:fleet_companion/shared/ui/widgets/app_toast.dart';
 import 'package:fleet_companion/shared/ui/widgets/icon_square_button.dart';
@@ -20,10 +22,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 12 · Ghi nhận sự cố – toàn màn (ngoài khung tab). Chụp / quay → file
+/// Ghi nhận sự cố – toàn màn (ngoài khung tab). Chụp / quay → file
 /// hiện ngay (đang kiểm), tải ở nền qua bộ đồng bộ; rời màn không dừng tải.
-class IncidentReportPage extends StatelessWidget {
+///
+/// Màn rộng ([TwoPane.fits]): trái là màn như điện thoại, phải là chi tiết file
+/// đang chọn (thay bottom sheet).
+class IncidentReportPage extends StatefulWidget {
   const IncidentReportPage({super.key});
+
+  @override
+  State<IncidentReportPage> createState() => _IncidentReportPageState();
+}
+
+class _IncidentReportPageState extends State<IncidentReportPage> {
+  /// File người dùng chọn ở màn rộng; `null` / đã xoá → file đầu danh sách.
+  final _selected = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    _selected.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,39 +60,87 @@ class IncidentReportPage extends StatelessWidget {
             if (state.incidentId == null) {
               return const Center(child: CircularProgressIndicator());
             }
-            return CustomScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                    AppSpacing.xl,
-                    0,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      _TopBar(title: lang.incidentTitle),
-                      const SizedBox(height: AppSpacing.lg),
-                      const _Header(),
-                      const SizedBox(height: AppSpacing.lg),
-                      const _NoteField(),
-                      const SizedBox(height: AppSpacing.lg),
-                      const _CaptureButtons(),
-                      const SizedBox(height: AppSpacing.lg),
-                      const _ListTitle(),
-                      const SizedBox(height: AppSpacing.sm),
-                    ],
-                  ),
-                ),
-                const _EvidenceList(),
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: AppSpacing.xxl),
-                ),
-              ],
+            return LayoutBuilder(
+              builder: (context, box) => TwoPane.fits(box.maxWidth)
+                  ? TwoPane(
+                      primary: _form(lang, split: true),
+                      secondary: _DetailPane(selected: _selected),
+                    )
+                  : _form(lang, split: false),
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _form(AppLocalizations lang, {required bool split}) {
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            0,
+          ),
+          sliver: SliverList.list(
+            children: [
+              _TopBar(title: lang.incidentTitle),
+              const SizedBox(height: AppSpacing.lg),
+              const _Header(),
+              const SizedBox(height: AppSpacing.lg),
+              const _NoteField(),
+              const SizedBox(height: AppSpacing.lg),
+              const _CaptureButtons(),
+              const SizedBox(height: AppSpacing.lg),
+              const _ListTitle(),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        ),
+        _EvidenceList(selected: split ? _selected : null),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+      ],
+    );
+  }
+}
+
+/// File hiện ở pane chi tiết: đã chọn nếu còn, không thì file đầu.
+String? _shownId(List<Evidence> evidence, String? selected) {
+  final ids = evidence.map((e) => e.id);
+  return ids.contains(selected) ? selected : ids.firstOrNull;
+}
+
+/// Pane phải (màn rộng): chi tiết file đang chọn, cập nhật trực tiếp.
+class _DetailPane extends StatelessWidget {
+  const _DetailPane({required this.selected});
+
+  final ValueNotifier<String?> selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<
+      IncidentReportCubit,
+      IncidentReportState,
+      List<Evidence>
+    >(
+      selector: (s) => s.evidence,
+      builder: (context, evidence) => ValueListenableBuilder(
+        valueListenable: selected,
+        builder: (context, selectedId, _) {
+          final id = _shownId(evidence, selectedId);
+          if (id == null) return _Message(text: context.lang.incidentEmpty);
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: EvidenceDetailSheet(
+              key: ValueKey(id),
+              evidenceId: id,
+              embedded: true,
+            ),
+          );
+        },
       ),
     );
   }
@@ -224,7 +291,10 @@ class _ListTitle extends StatelessWidget {
 }
 
 class _EvidenceList extends StatelessWidget {
-  const _EvidenceList();
+  const _EvidenceList({this.selected});
+
+  /// Có = màn rộng: bấm file chỉ đổi pane chi tiết, file đang hiện có viền.
+  final ValueNotifier<String?>? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +310,8 @@ class _EvidenceList extends StatelessWidget {
             child: _Message(text: context.lang.incidentEmpty),
           );
         }
-        return SliverPadding(
+        final selected = this.selected;
+        Widget list(String? shownId) => SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           sliver: SliverList.separated(
             itemCount: evidence.length,
@@ -250,10 +321,19 @@ class _EvidenceList extends StatelessWidget {
               return AttachmentTile(
                 key: ValueKey(e.id),
                 evidence: e,
-                onTap: () => unawaited(EvidenceDetailSheet.show(context, e.id)),
+                selected: e.id == shownId,
+                onTap: selected != null
+                    ? () => selected.value = e.id
+                    : () => unawaited(EvidenceDetailSheet.show(context, e.id)),
               );
             },
           ),
+        );
+        if (selected == null) return list(null);
+        return ValueListenableBuilder(
+          valueListenable: selected,
+          builder: (context, selectedId, _) =>
+              list(_shownId(evidence, selectedId)),
         );
       },
     );

@@ -18,8 +18,8 @@ class SpeedGauge extends StatelessWidget {
     super.key,
   });
 
-  /// km/h.
-  final double speed;
+  /// km/h. `null` = xe không báo tốc độ → cung trống, số "–".
+  final double? speed;
   final double max;
 
   /// Vượt giới hạn → cung màu `error`.
@@ -38,14 +38,15 @@ class SpeedGauge extends StatelessWidget {
     final integer = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    final target = speed.clamp(0, max).toDouble();
+    final speed = this.speed;
+    final target = (speed ?? 0).clamp(0, max).toDouble();
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : _duration;
 
     return Semantics(
       label: lang.speed,
-      value: '${speed.round()} ${lang.unitKmh}',
+      value: speed == null ? '–' : '${speed.round()} ${lang.unitKmh}',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -67,7 +68,7 @@ class SpeedGauge extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        integer.format(value.round()),
+                        speed == null ? '–' : integer.format(value.round()),
                         style: text.displayLarge?.copyWith(color: colors.text),
                       ),
                       Text(

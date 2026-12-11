@@ -27,6 +27,6 @@ abstract interface class AlertRepository {
   /// Đánh dấu đã xử lý (và đã đọc). Gọi lại không đổi giờ đã ghi.
   Future<Result<Unit>> markHandled(String id);
 
-  /// Gắn sự cố (màn 12) đã tạo từ cảnh báo.
+  /// Gắn sự cố (màn Ghi nhận sự cố) đã tạo từ cảnh báo.
   Future<Result<Unit>> linkIncident(String id, String incidentId);
 }

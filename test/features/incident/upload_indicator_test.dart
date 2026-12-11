@@ -93,7 +93,7 @@ void main() {
     expect(find.bySemanticsLabel('1 evidence files failed'), findsOneWidget);
   });
 
-  testWidgets('bấm → mở màn 12 của sự cố gần nhất', (tester) async {
+  testWidgets('bấm → mở màn Ghi nhận sự cố của sự cố gần nhất', (tester) async {
     await pump(
       tester,
       const UploadSummary(

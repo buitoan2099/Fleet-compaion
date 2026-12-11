@@ -62,14 +62,14 @@ void main() {
 
   test('IncidentUploadDto: occurredAt ISO 8601, note mặc định rỗng', () {
     final json = IncidentUploadDto(
-      type: 'harshBraking',
+      type: 'dtc',
       occurredAt: DateTime.utc(2026, 12, 10, 8, 30),
       tripId: 't-1',
       lat: 10.77,
       lng: 106.7,
     ).toJson();
     expect(json, {
-      'type': 'harshBraking',
+      'type': 'dtc',
       'occurredAt': '2026-12-10T08:30:00.000Z',
       'tripId': 't-1',
       'note': '',

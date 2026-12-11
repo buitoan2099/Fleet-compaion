@@ -10,12 +10,13 @@ part 'telemetry.freezed.dart';
 @freezed
 abstract class Telemetry with _$Telemetry {
   const factory Telemetry({
-    required double speedKmh,
-    required int rpm,
+    // Số đo `null` = xe không hỗ trợ PID đó / chưa đọc được (BLE). UI hiện "–".
+    required double? speedKmh,
+    required int? rpm,
 
     /// 0–100.
-    required double fuelPercent,
-    required double coolantC,
+    required double? fuelPercent,
+    required double? coolantC,
 
     /// Mã lỗi động cơ (SAE J2012), vd `P0301`. Rỗng = không có lỗi.
     required List<String> dtcCodes,

@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 ///
 /// ```dart
 /// AppIcon(AppIcons.gauge)
-/// AppIcon(AppIcons.harshBrake, color: Theme.of(context).colorScheme.error)
+/// AppIcon(AppIcons.fuel, color: Theme.of(context).colorScheme.error)
 /// ```
 class AppIcon extends StatelessWidget {
   const AppIcon(

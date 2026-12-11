@@ -303,7 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionNotificationsHint =>
-      'Trip recording status, harsh braking and geofence alerts';
+      'Trip recording status and vehicle alerts';
 
   @override
   String get permissionAllowed => 'Allowed';
@@ -527,53 +527,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get harshBraking => 'Harsh braking';
-
-  @override
   String get alertsMarkAllRead => 'Mark all read';
 
   @override
+  String get alertsFilterUnread => 'Unread';
+
+  @override
+  String get alertsUnreadEmpty => 'No unread alerts';
+
+  @override
   String get alertsFilterAll => 'All';
-
-  @override
-  String get alertsFilterDriving => 'Driving';
-
-  @override
-  String get alertsFilterZones => 'Zones';
-
-  @override
-  String get alertsFilterVehicle => 'Vehicle';
-
-  @override
-  String alertHarshBrakingDetail(double g, int speed) {
-    final intl.NumberFormat gNumberFormat =
-        intl.NumberFormat.decimalPatternDigits(
-          locale: localeName,
-          decimalDigits: 2,
-        );
-    final String gString = gNumberFormat.format(g);
-
-    return '$gString g deceleration at $speed km/h';
-  }
-
-  @override
-  String alertTripRef(String id) {
-    return 'Trip #$id';
-  }
-
-  @override
-  String get alertLeftZone => 'Left zone';
-
-  @override
-  String alertLeftZoneDetail(String zone) {
-    return 'Left \"$zone\"';
-  }
-
-  @override
-  String get alertEnteredZone => 'Entered zone';
-
-  @override
-  String get alertDetectedInBackground => 'detected in background';
 
   @override
   String alertFaultCode(String code) {
@@ -593,9 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertsEmptyHint => 'You\'re driving safely.';
-
-  @override
-  String get alertsFilterEmpty => 'No alerts of this type';
 
   @override
   String alertsUnreadSemantics(int count) {
@@ -830,17 +790,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This trip was interrupted because location access was lost';
 
   @override
-  String harshBrakeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'harsh brakes',
-      one: 'harsh brake',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appearance => 'Appearance';
 
   @override
@@ -922,18 +871,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String syncLastSynced(String time) {
     return 'Last synced: $time';
-  }
-
-  @override
-  String get settingsGeofences => 'Allowed zones (geofence)';
-
-  @override
-  String geofenceRadius(int meters) {
-    final intl.NumberFormat metersNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String metersString = metersNumberFormat.format(meters);
-
-    return 'Radius $metersString m';
   }
 
   @override
@@ -1041,13 +978,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incidentNoLocation => 'No location';
 
   @override
-  String get incidentTypeHarshBraking => 'Harsh braking';
-
-  @override
   String get incidentTypeDtc => 'Engine fault code';
-
-  @override
-  String get incidentTypeGeofence => 'Left the zone';
 
   @override
   String get incidentTypeOther => 'Incident';

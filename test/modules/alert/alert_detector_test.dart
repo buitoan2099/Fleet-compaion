@@ -78,6 +78,21 @@ void main() {
     expect(AlertDetector().check(reading(fuel: 9)), hasLength(1));
   });
 
+  test('xe không báo nhiên liệu → không cảnh báo, mã lỗi vẫn được xét', () {
+    final d = AlertDetector();
+    final t = Telemetry(
+      speedKmh: null,
+      rpm: null,
+      fuelPercent: null,
+      coolantC: null,
+      dtcCodes: const ['P0301'],
+      readAt: t0,
+    );
+    expect(d.check(t).map((a) => a.type), [AlertType.dtc]);
+    // Sau đó có số mà đã thấp → vẫn báo (trạng thái không bị đổi bởi null).
+    expect(d.check(reading(fuel: 9, codes: ['P0301'])), hasLength(1));
+  });
+
   test('quãng đường ước tính: bình 50 L, 8 L/100 km', () {
     expect(AlertDetector.rangeKm(16), 100);
     expect(AlertDetector.rangeKm(0), 0);

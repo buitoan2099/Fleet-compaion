@@ -2,21 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'alert.freezed.dart';
 
-/// Nhóm lọc ở màn Cảnh báo (Lái xe / Vùng / Xe).
-enum AlertCategory { driving, zone, vehicle }
-
-/// Loại cảnh báo – tên enum là giá trị lưu DB. Hiện app chỉ tự sinh [dtc] và
-/// [lowFuel]; [harshBraking], [geofence] để sẵn cho nguồn sau (FCM, vùng).
-enum AlertType {
-  harshBraking(AlertCategory.driving),
-  geofence(AlertCategory.zone),
-  dtc(AlertCategory.vehicle),
-  lowFuel(AlertCategory.vehicle);
-
-  AlertType(this.category);
-
-  final AlertCategory category;
-}
+/// Loại cảnh báo – tên enum là giá trị lưu DB (dòng có tên lạ bị bỏ qua khi
+/// đọc).
+enum AlertType { dtc, lowFuel }
 
 /// Một cảnh báo đã lưu trên máy.
 @freezed
@@ -33,7 +21,7 @@ abstract class Alert with _$Alert {
     /// Chuyến đang ghi lúc phát hiện (để vẽ đoạn lộ trình quanh thời điểm).
     String? tripId,
 
-    /// Sự cố đã ghi nhận từ cảnh báo này (màn 12).
+    /// Sự cố đã ghi nhận từ cảnh báo này (màn Ghi nhận sự cố).
     String? incidentId,
 
     /// Mã lỗi (SAE J2012) với [AlertType.dtc].

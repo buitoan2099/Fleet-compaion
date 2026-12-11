@@ -21,17 +21,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Màn 06 · Cảnh báo. [AlertsCubit] cấp ở router.
+/// Màn Cảnh báo. [AlertsCubit] cấp ở router.
 class AlertsPage extends StatelessWidget {
   const AlertsPage({super.key});
-
-  /// Thứ tự mục của AppSegmented.
-  static const _filters = <AlertCategory?>[
-    null,
-    AlertCategory.driving,
-    AlertCategory.zone,
-    AlertCategory.vehicle,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -53,15 +45,11 @@ class AlertsPage extends StatelessWidget {
                     _Header(enabled: state.hasUnread),
                     const SizedBox(height: AppSpacing.lg),
                     AppSegmented(
-                      items: [
-                        lang.alertsFilterAll,
-                        lang.alertsFilterDriving,
-                        lang.alertsFilterZones,
-                        lang.alertsFilterVehicle,
-                      ],
-                      selectedIndex: _filters.indexOf(state.filter),
-                      onChanged: (i) =>
-                          context.read<AlertsCubit>().setFilter(_filters[i]),
+                      items: [lang.alertsFilterAll, lang.alertsFilterUnread],
+                      selectedIndex: state.unreadOnly ? 1 : 0,
+                      onChanged: (i) => context
+                          .read<AlertsCubit>()
+                          .setUnreadOnly(value: i == 1),
                     ),
                   ],
                 ),
@@ -96,7 +84,7 @@ class AlertsPage extends StatelessWidget {
         description: lang.alertsEmptyHint,
       ),
       _ when state.visible.isEmpty => Text(
-        lang.alertsFilterEmpty,
+        lang.alertsUnreadEmpty,
         textAlign: TextAlign.center,
         style: context.textTheme.bodyMedium?.copyWith(
           color: context.appColors.textMuted,

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// 7 cột km mỗi ngày: số trên đầu cột, nhãn ngày dưới cột, hôm nay màu
-/// primary; không trục Y, không lưới (design spec · biểu đồ cột).
+/// primary; không trục Y, không lưới.
 class WeekBarChart extends StatelessWidget {
   const WeekBarChart({required this.week, super.key});
 

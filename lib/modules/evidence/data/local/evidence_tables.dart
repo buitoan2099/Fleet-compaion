@@ -10,7 +10,7 @@ class Incidents extends Table {
   TextColumn get id => text()();
   TextColumn get tripId => text().nullable()();
 
-  /// `harshBraking` / `dtc` / `geofence` / `other`.
+  /// `dtc` / `lowFuel` / `other` (tên lạ → `other` khi đọc).
   TextColumn get type => text()();
   TextColumn get note => text().withDefault(const Constant(''))();
   RealColumn get lat => real().nullable()();

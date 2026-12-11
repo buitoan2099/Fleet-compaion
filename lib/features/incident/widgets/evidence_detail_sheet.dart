@@ -21,15 +21,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-/// Màn 13 · Chi tiết bằng chứng (bottom sheet). Nghe Cubit của màn 12 để tiến
-/// độ chạy trực tiếp; file bị xoá → tự đóng.
+/// Chi tiết bằng chứng: bottom sheet (điện thoại) hoặc pane phải của màn Ghi
+/// nhận sự cố trên màn rộng ([embedded]). Nghe Cubit của màn để tiến độ chạy
+/// trực tiếp; file bị xoá → sheet tự đóng (pane thì màn tự chọn file khác).
 ///
 /// Chưa có (so với spec): tốc độ / thời gian còn lại, số lần thử lại, dòng sự
 /// kiện gần nhất, Tạm dừng / Tiếp tục.
 class EvidenceDetailSheet extends StatelessWidget {
-  const EvidenceDetailSheet({required this.evidenceId, super.key});
+  const EvidenceDetailSheet({
+    required this.evidenceId,
+    this.embedded = false,
+    super.key,
+  });
 
   final String evidenceId;
+
+  /// Nằm trong pane (không phải sheet): không tự `pop` khi file mất.
+  final bool embedded;
 
   static Future<void> show(BuildContext context, String evidenceId) {
     final cubit = context.read<IncidentReportCubit>();
@@ -45,7 +53,7 @@ class EvidenceDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<IncidentReportCubit, IncidentReportState>(
-      listenWhen: (_, next) => _find(next) == null,
+      listenWhen: (_, next) => !embedded && _find(next) == null,
       listener: (context, _) => Navigator.of(context).pop(),
       builder: (context, state) {
         final e = _find(state);

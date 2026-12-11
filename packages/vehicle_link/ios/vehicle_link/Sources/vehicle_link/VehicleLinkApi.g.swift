@@ -285,17 +285,20 @@ struct VehicleInfo: Hashable, CustomStringConvertible {
 
 /// Một lần đọc số liệu xe tại một thời điểm.
 ///
+/// Các số đo là nullable: `null` = xe không hỗ trợ PID đó hoặc chưa đọc được
+/// (BLE: thiếu PID trong bảng `0100`, trả `NO DATA`). Simulator luôn có đủ.
+///
 /// Generated class from Pigeon that represents data sent in messages.
 struct TelemetrySnapshot: Hashable, CustomStringConvertible {
   /// Tốc độ hiện tại, đơn vị **km/h**. Luôn ≥ 0.
-  var speedKmh: Double
+  var speedKmh: Double? = nil
   /// Vòng tua động cơ, đơn vị **vòng/phút (rpm)**. Xe đứng yên nổ máy ≈ 800.
-  var rpm: Int64
+  var rpm: Int64? = nil
   /// Nhiên liệu còn lại, tính bằng **%** dung tích bình (0–100).
-  var fuelPercent: Double
+  var fuelPercent: Double? = nil
   /// Nhiệt độ nước làm mát động cơ, đơn vị **°C**.
   /// Bình thường 85–95; từ 105 trở lên là quá nóng.
-  var coolantC: Double
+  var coolantC: Double? = nil
   /// Mã lỗi động cơ (DTC – Diagnostic Trouble Code) theo chuẩn OBD-II,
   /// ví dụ `P0301` = bỏ máy xi-lanh 1. Danh sách rỗng = không có lỗi.
   var dtcCodes: [String]
@@ -305,10 +308,10 @@ struct TelemetrySnapshot: Hashable, CustomStringConvertible {
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> TelemetrySnapshot? {
-    let speedKmh = pigeonVar_list[0] as! Double
-    let rpm = pigeonVar_list[1] as! Int64
-    let fuelPercent = pigeonVar_list[2] as! Double
-    let coolantC = pigeonVar_list[3] as! Double
+    let speedKmh: Double? = nilOrValue(pigeonVar_list[0])
+    let rpm: Int64? = nilOrValue(pigeonVar_list[1])
+    let fuelPercent: Double? = nilOrValue(pigeonVar_list[2])
+    let coolantC: Double? = nilOrValue(pigeonVar_list[3])
     let dtcCodes = pigeonVar_list[4] as! [String]
     let timestampMs = pigeonVar_list[5] as! Int64
 

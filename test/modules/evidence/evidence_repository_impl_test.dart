@@ -149,8 +149,7 @@ void main() {
   });
 
   test('updateNote tăng metaVersion, ghi giống cũ thì không', () async {
-    final id = (await repo.createIncident(type: IncidentType.harshBraking))
-        .valueOrNull!;
+    final id = (await repo.createIncident(type: IncidentType.dtc)).valueOrNull!;
 
     await repo.updateNote(id, 'phanh gấp ở ngã tư');
     await repo.updateNote(id, 'phanh gấp ở ngã tư');
