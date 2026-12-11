@@ -544,8 +544,15 @@ struct TripStatus: Hashable, CustomStringConvertible {
   var startedAtMs: Int64
   var lastSeq: Int64
   var state: TripState
+  /// Tổng thời gian không ghi (app bị tắt / gián đoạn) của các lần đã ghi tiếp.
+  /// Thời gian đã ghi = bây giờ − startedAtMs − pausedMs. Không gồm lần gián
+  /// đoạn hiện tại (xem [interruptedAtMs]).
+  var pausedMs: Int64
   /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
   var reason: String? = nil
+  /// Khi `interrupted`: lúc dừng ghi (ước lượng khi process bị kill: nhịp sống
+  /// cuối / điểm cuối). Ghi tiếp → cộng (lúc ghi tiếp − giá trị này) vào [pausedMs].
+  var interruptedAtMs: Int64? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -554,14 +561,18 @@ struct TripStatus: Hashable, CustomStringConvertible {
     let startedAtMs = pigeonVar_list[1] as! Int64
     let lastSeq = pigeonVar_list[2] as! Int64
     let state = pigeonVar_list[3] as! TripState
-    let reason: String? = nilOrValue(pigeonVar_list[4])
+    let pausedMs = pigeonVar_list[4] as! Int64
+    let reason: String? = nilOrValue(pigeonVar_list[5])
+    let interruptedAtMs: Int64? = nilOrValue(pigeonVar_list[6])
 
     return TripStatus(
       tripId: tripId,
       startedAtMs: startedAtMs,
       lastSeq: lastSeq,
       state: state,
-      reason: reason
+      pausedMs: pausedMs,
+      reason: reason,
+      interruptedAtMs: interruptedAtMs
     )
   }
   func toList() -> [Any?] {
@@ -570,14 +581,16 @@ struct TripStatus: Hashable, CustomStringConvertible {
       startedAtMs,
       lastSeq,
       state,
+      pausedMs,
       reason,
+      interruptedAtMs,
     ]
   }
   static func == (lhs: TripStatus, rhs: TripStatus) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return VehicleLinkApiPigeonInternal.deepEquals(lhs.tripId, rhs.tripId) && VehicleLinkApiPigeonInternal.deepEquals(lhs.startedAtMs, rhs.startedAtMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.lastSeq, rhs.lastSeq) && VehicleLinkApiPigeonInternal.deepEquals(lhs.state, rhs.state) && VehicleLinkApiPigeonInternal.deepEquals(lhs.reason, rhs.reason)
+    return VehicleLinkApiPigeonInternal.deepEquals(lhs.tripId, rhs.tripId) && VehicleLinkApiPigeonInternal.deepEquals(lhs.startedAtMs, rhs.startedAtMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.lastSeq, rhs.lastSeq) && VehicleLinkApiPigeonInternal.deepEquals(lhs.state, rhs.state) && VehicleLinkApiPigeonInternal.deepEquals(lhs.pausedMs, rhs.pausedMs) && VehicleLinkApiPigeonInternal.deepEquals(lhs.reason, rhs.reason) && VehicleLinkApiPigeonInternal.deepEquals(lhs.interruptedAtMs, rhs.interruptedAtMs)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -586,11 +599,13 @@ struct TripStatus: Hashable, CustomStringConvertible {
     VehicleLinkApiPigeonInternal.deepHash(value: startedAtMs, hasher: &hasher)
     VehicleLinkApiPigeonInternal.deepHash(value: lastSeq, hasher: &hasher)
     VehicleLinkApiPigeonInternal.deepHash(value: state, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: pausedMs, hasher: &hasher)
     VehicleLinkApiPigeonInternal.deepHash(value: reason, hasher: &hasher)
+    VehicleLinkApiPigeonInternal.deepHash(value: interruptedAtMs, hasher: &hasher)
   }
 
   public var description: String {
-    return "TripStatus(tripId: \(String(describing: tripId)), startedAtMs: \(String(describing: startedAtMs)), lastSeq: \(String(describing: lastSeq)), state: \(String(describing: state)), reason: \(String(describing: reason)))"
+    return "TripStatus(tripId: \(String(describing: tripId)), startedAtMs: \(String(describing: startedAtMs)), lastSeq: \(String(describing: lastSeq)), state: \(String(describing: state)), pausedMs: \(String(describing: pausedMs)), reason: \(String(describing: reason)), interruptedAtMs: \(String(describing: interruptedAtMs)))"
   }
 }
 

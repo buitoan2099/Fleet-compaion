@@ -38,10 +38,11 @@ class SimulatorSource : VehicleSource {
             DrivingScenario.INCIDENT -> 45.0 to 30.0
         }
         val speed = (base + amplitude * sin(t / 6)).coerceAtLeast(0.0)
+        val fuelPerSec = if (scenario == DrivingScenario.CITY) 1.0 else 1.0 / 60
         return TelemetrySnapshot(
             speedKmh = speed,
             rpm = (800 + speed * 32).toLong(),
-            fuelPercent = (62 - t / 60).coerceIn(5.0, 100.0),
+            fuelPercent = (62 - t * fuelPerSec).coerceIn(5.0, 100.0),
             coolantC = (70 + t * 0.5).coerceAtMost(92.0),
             //https://obd-data.com/pids/
             dtcCodes = if (scenario == DrivingScenario.INCIDENT && t > 20) listOf("P0301") else emptyList(),

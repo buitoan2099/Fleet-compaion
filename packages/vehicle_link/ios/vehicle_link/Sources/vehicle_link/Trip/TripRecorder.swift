@@ -24,7 +24,15 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         static let text = "vehicle_link.trip.text"
         static let interruptedTitle = "vehicle_link.trip.interruptedTitle"
         static let interruptedText = "vehicle_link.trip.interruptedText"
+        static let paused = "vehicle_link.trip.pausedMs"
+        static let stoppedAt = "vehicle_link.trip.interruptedAt"
+        static let alive = "vehicle_link.trip.aliveAt"
     }
+
+    /// Chu kỳ lưu giờ "còn sống" khi đang ghi. App bị hệ thống tắt không kịp báo
+    /// gì → giờ dừng ghi ước lượng = nhịp cuối (hoặc điểm cuối) → sai tối đa một chu kỳ.
+    /// Timer vẫn chạy khi ở nền vì app được giữ sống nhờ cập nhật vị trí.
+    private static let heartbeatInterval: TimeInterval = 30
 
     weak var listener: TripRecorderListener?
 
@@ -37,6 +45,7 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
     private var lastAccepted: Date?
     /// Quãng đường cho Live Activity (app tự tính lại từ journal ở Dart).
     private var distance = TripDistance()
+    private var heartbeat: Timer?
 
     private var pendingPermission: ((LocationPermissionStatus) -> Void)?
     private var resignedDuringRequest = false
@@ -81,6 +90,7 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
     @objc private func appWillTerminate() {
         guard activeTripId != nil else { return }
         defaults.set("terminated", forKey: Key.reason)
+        defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.stoppedAt)
         stopUpdates()
         showInterruptedNotification()
         TripLiveActivity.shared.markInterrupted(distanceKm: distance.km, wait: true)
@@ -197,15 +207,18 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         try requireCanRecord(serviceEnabled: serviceEnabled)
         let id = UUID().uuidString
         let newJournal = try openJournal(id)
+        let now = Self.nowMs()
         defaults.set(id, forKey: Key.id)
-        defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.startedAt)
-        defaults.removeObject(forKey: Key.reason)
+        defaults.set(NSNumber(value: now), forKey: Key.startedAt)
+        defaults.set(NSNumber(value: now), forKey: Key.alive)
+        [Key.reason, Key.paused, Key.stoppedAt].forEach(defaults.removeObject(forKey:))
         distance = TripDistance()
         startUpdates(id: id, journal: newJournal, config: config)
         return id
     }
 
     /// Ghi tiếp chuyến đang gián đoạn: cùng id, giờ bắt đầu, journal (seq nối tiếp).
+    /// Khoảng từ lúc dừng ghi tới giờ cộng vào thời gian dừng (đồng hồ chuyến không đếm).
     /// Lỗi: NO_TRIP, TRIP_ACTIVE, PERMISSION_DENIED, GPS_OFF, START_FAILED.
     func resume(config: TripConfig, serviceEnabled: Bool) throws {
         // current() cũng đánh dấu "terminated" / "permission" nếu app đã bị tắt.
@@ -217,7 +230,11 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         }
         try requireCanRecord(serviceEnabled: serviceEnabled)
         let reopened = try openJournal(status.tripId)
-        defaults.removeObject(forKey: Key.reason)
+        let now = Self.nowMs()
+        let stopped = status.interruptedAtMs ?? now
+        defaults.set(NSNumber(value: status.pausedMs + max(0, now - stopped)), forKey: Key.paused)
+        defaults.set(NSNumber(value: now), forKey: Key.alive)
+        [Key.reason, Key.stoppedAt].forEach(defaults.removeObject(forKey:))
         // Live Activity hiện quãng đường cả chuyến, không từ 0.
         distance = TripDistance.of(journal: reopened)
         startUpdates(id: status.tripId, journal: reopened, config: config)
@@ -260,10 +277,13 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         manager.allowsBackgroundLocationUpdates = true
         manager.showsBackgroundLocationIndicator = true
         manager.startUpdatingLocation()
+        startHeartbeat()
         notifyStatus()
-        let startedMs = (defaults.object(forKey: Key.startedAt) as? NSNumber)?.int64Value ?? Self.nowMs()
+        let startedMs = int64(Key.startedAt) ?? Self.nowMs()
+        // Đồng hồ Live Activity đếm từ mốc này → bỏ qua thời gian dừng.
+        let clockStartMs = startedMs + (int64(Key.paused) ?? 0)
         TripLiveActivity.shared.start(
-            startedAt: Date(timeIntervalSince1970: Double(startedMs) / 1000),
+            startedAt: Date(timeIntervalSince1970: Double(clockStartMs) / 1000),
             title: config.notificationTitle,
             interruptedTitle: config.interruptedTitle,
             interruptedText: config.interruptedText,
@@ -300,20 +320,45 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
 
     func current() -> TripStatus? {
         guard let id = defaults.string(forKey: Key.id) else { return nil }
+        let stored = activeTripId == id ? nil : try? TripJournal.forTrip(id)
         var reason = defaults.string(forKey: Key.reason)
         if reason == nil, activeTripId != id {
             // UserDefaults nói đang ghi mà process này không ghi → app đã bị tắt.
+            // Giờ tắt không biết → lần cuối còn ghi được (nhịp sống / điểm cuối).
             let status = manager.authorizationStatus
             reason = status == .denied || status == .restricted ? "permission" : "terminated"
             defaults.set(reason, forKey: Key.reason)
+            defaults.set(NSNumber(value: lastAlive(stored)), forKey: Key.stoppedAt)
         }
-        let lastSeq = activeTripId == id ? journal?.lastSeq : (try? TripJournal.forTrip(id).lastSeq)
+        let lastSeq = activeTripId == id ? journal?.lastSeq : stored?.lastSeq
         return TripStatus(
             tripId: id,
-            startedAtMs: (defaults.object(forKey: Key.startedAt) as? NSNumber)?.int64Value ?? 0,
+            startedAtMs: int64(Key.startedAt) ?? 0,
             lastSeq: lastSeq ?? 0,
             state: reason == nil ? .recording : .interrupted,
-            reason: reason)
+            pausedMs: int64(Key.paused) ?? 0,
+            reason: reason,
+            // Gián đoạn từ bản cũ (chưa lưu giờ dừng) → ước lượng.
+            interruptedAtMs: reason == nil ? nil : int64(Key.stoppedAt) ?? lastAlive(stored))
+    }
+
+    /// Lần cuối chắc chắn còn ghi: nhịp sống, điểm cuối, giờ bắt đầu – lấy cái muộn nhất.
+    private func lastAlive(_ journal: TripJournal?) -> Int64 {
+        let candidates = [int64(Key.alive), journal?.lastTimestampMs(), int64(Key.startedAt)]
+        return min(candidates.compactMap { $0 }.max() ?? Self.nowMs(), Self.nowMs())
+    }
+
+    private func int64(_ key: String) -> Int64? {
+        (defaults.object(forKey: key) as? NSNumber)?.int64Value
+    }
+
+    private func startHeartbeat() {
+        heartbeat?.invalidate()
+        heartbeat = Timer.scheduledTimer(withTimeInterval: Self.heartbeatInterval, repeats: true) {
+            [weak self] _ in
+            guard let self, self.activeTripId != nil else { return }
+            self.defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.alive)
+        }
     }
 
     /// Kết thúc chuyến: xoá trạng thái, GIỮ journal (Dart còn đọc / nhập DB).
@@ -321,13 +366,15 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
         stopUpdates()
         TripNotifier.removeAll()
         TripLiveActivity.shared.endAll()
-        [Key.id, Key.startedAt, Key.reason].forEach(defaults.removeObject(forKey:))
+        [Key.id, Key.startedAt, Key.reason, Key.paused, Key.stoppedAt, Key.alive]
+            .forEach(defaults.removeObject(forKey:))
         listener?.tripRecorder(statusChanged: nil)
     }
 
     private func markInterrupted(_ reason: String) {
         stopUpdates()
         defaults.set(reason, forKey: Key.reason)
+        defaults.set(NSNumber(value: Self.nowMs()), forKey: Key.stoppedAt)
         notifyStatus()
         showInterruptedNotification()
         TripLiveActivity.shared.markInterrupted(distanceKm: distance.km)
@@ -336,6 +383,8 @@ final class TripRecorder: NSObject, CLLocationManagerDelegate {
     private func stopUpdates() {
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
+        heartbeat?.invalidate()
+        heartbeat = nil
         journal?.close()
         journal = nil
         activeTripId = nil

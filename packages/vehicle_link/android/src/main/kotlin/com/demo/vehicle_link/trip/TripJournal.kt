@@ -17,8 +17,14 @@ class TripJournal(private val file: File) {
     private var out: FileOutputStream? = null
     private var unsynced = 0
 
+    private val initialLast = readAfter(0, Int.MAX_VALUE).lastOrNull()
+
     /** seq của điểm cuối đã ghi (0 = chưa có). Đọc lại từ file → process khởi động lại vẫn nối tiếp seq. */
-    var lastSeq: Long = readAfter(0, Int.MAX_VALUE).lastOrNull()?.seq ?: 0
+    var lastSeq: Long = initialLast?.seq ?: 0
+        private set
+
+    /** Giờ (ms) của điểm cuối đã ghi; null = chưa có điểm. */
+    var lastTimestampMs: Long? = initialLast?.timestampMs
         private set
 
     fun append(
@@ -47,6 +53,7 @@ class TripJournal(private val file: File) {
         // ngay sau đây thì dữ liệu vẫn nằm trong bộ đệm của hệ điều hành.
         stream.write("$body|${crc(body)}\n".toByteArray())
         lastSeq = point.seq
+        lastTimestampMs = point.timestampMs
         if (++unsynced >= SYNC_EVERY) sync()
         return point
     }

@@ -251,6 +251,7 @@ void main() {
       startedAtMs: 1,
       lastSeq: 3,
       state: TripState.recording,
+      pausedMs: 0,
     );
     TrackPoint point(int seq) =>
         TrackPoint(seq: seq, lat: 10, lng: 106, timestampMs: seq * 1000);

@@ -42,6 +42,17 @@ class TripJournalTest {
     }
 
     @Test
+    fun `lastTimestampMs theo diem cuoi, doc lai tu file`() {
+        assertNull(journal().lastTimestampMs)
+        val j = journal()
+        j.write(3)
+        assertEquals(3_000L, j.lastTimestampMs)
+        j.close()
+        // Process mới (sau khi bị kill) đọc lại từ file → ước lượng lúc dừng ghi.
+        assertEquals(3_000L, journal().lastTimestampMs)
+    }
+
+    @Test
     fun `doc tu afterSeq va gioi han limit`() {
         val j = journal()
         j.write(10)

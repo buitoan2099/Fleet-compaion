@@ -54,6 +54,12 @@ final class TripJournal {
         return value
     }
 
+    /// Giờ (ms) của điểm cuối; nil = chưa có điểm. Đọc cả file → chỉ dùng khi
+    /// cần ước lượng lúc dừng ghi (hiếm), không dùng trong lúc đang ghi.
+    func lastTimestampMs() -> Int64? {
+        (try? readAfter(0, limit: .max).last)?.timestampMs
+    }
+
     func append(
         lat: Double, lng: Double, speed: Double?, heading: Double?,
         accuracy: Double?, timestampMs: Int64

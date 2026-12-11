@@ -260,7 +260,9 @@ class TripStatus {
     required this.startedAtMs,
     required this.lastSeq,
     required this.state,
+    required this.pausedMs,
     this.reason,
+    this.interruptedAtMs,
   });
 
   String tripId;
@@ -268,6 +270,15 @@ class TripStatus {
   int lastSeq;
   TripState state;
 
+  /// Tổng thời gian không ghi (app bị tắt / gián đoạn) của các lần đã ghi tiếp.
+  /// Thời gian đã ghi = bây giờ − startedAtMs − pausedMs. Không gồm lần gián
+  /// đoạn hiện tại (xem [interruptedAtMs]).
+  int pausedMs;
+
   /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
   String? reason;
+
+  /// Khi `interrupted`: lúc dừng ghi (ước lượng khi process bị kill: nhịp sống
+  /// cuối / điểm cuối). Ghi tiếp → cộng (lúc ghi tiếp − giá trị này) vào [pausedMs].
+  int? interruptedAtMs;
 }

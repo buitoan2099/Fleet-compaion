@@ -597,8 +597,19 @@ data class TripStatus (
   val startedAtMs: Long,
   val lastSeq: Long,
   val state: TripState,
+  /**
+   * Tổng thời gian không ghi (app bị tắt / gián đoạn) của các lần đã ghi tiếp.
+   * Thời gian đã ghi = bây giờ − startedAtMs − pausedMs. Không gồm lần gián
+   * đoạn hiện tại (xem [interruptedAtMs]).
+   */
+  val pausedMs: Long,
   /** Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'. */
-  val reason: String? = null
+  val reason: String? = null,
+  /**
+   * Khi `interrupted`: lúc dừng ghi (ước lượng khi process bị kill: nhịp sống
+   * cuối / điểm cuối). Ghi tiếp → cộng (lúc ghi tiếp − giá trị này) vào [pausedMs].
+   */
+  val interruptedAtMs: Long? = null
 )
  {
   companion object {
@@ -607,8 +618,10 @@ data class TripStatus (
       val startedAtMs = pigeonVar_list[1] as Long
       val lastSeq = pigeonVar_list[2] as Long
       val state = pigeonVar_list[3] as TripState
-      val reason = pigeonVar_list[4] as String?
-      return TripStatus(tripId, startedAtMs, lastSeq, state, reason)
+      val pausedMs = pigeonVar_list[4] as Long
+      val reason = pigeonVar_list[5] as String?
+      val interruptedAtMs = pigeonVar_list[6] as Long?
+      return TripStatus(tripId, startedAtMs, lastSeq, state, pausedMs, reason, interruptedAtMs)
     }
   }
   fun toList(): List<Any?> {
@@ -617,7 +630,9 @@ data class TripStatus (
       startedAtMs,
       lastSeq,
       state,
+      pausedMs,
       reason,
+      interruptedAtMs,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -628,7 +643,7 @@ data class TripStatus (
       return true
     }
     val other = other as TripStatus
-    return VehicleLinkApiPigeonUtils.deepEquals(this.tripId, other.tripId) && VehicleLinkApiPigeonUtils.deepEquals(this.startedAtMs, other.startedAtMs) && VehicleLinkApiPigeonUtils.deepEquals(this.lastSeq, other.lastSeq) && VehicleLinkApiPigeonUtils.deepEquals(this.state, other.state) && VehicleLinkApiPigeonUtils.deepEquals(this.reason, other.reason)
+    return VehicleLinkApiPigeonUtils.deepEquals(this.tripId, other.tripId) && VehicleLinkApiPigeonUtils.deepEquals(this.startedAtMs, other.startedAtMs) && VehicleLinkApiPigeonUtils.deepEquals(this.lastSeq, other.lastSeq) && VehicleLinkApiPigeonUtils.deepEquals(this.state, other.state) && VehicleLinkApiPigeonUtils.deepEquals(this.pausedMs, other.pausedMs) && VehicleLinkApiPigeonUtils.deepEquals(this.reason, other.reason) && VehicleLinkApiPigeonUtils.deepEquals(this.interruptedAtMs, other.interruptedAtMs)
   }
 
   override fun hashCode(): Int {
@@ -637,11 +652,13 @@ data class TripStatus (
     result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.startedAtMs)
     result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.lastSeq)
     result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.state)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.pausedMs)
     result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.reason)
+    result = 31 * result + VehicleLinkApiPigeonUtils.deepHash(this.interruptedAtMs)
     return result
   }
   override fun toString(): String {
-    return "TripStatus(tripId=$tripId, startedAtMs=$startedAtMs, lastSeq=$lastSeq, state=$state, reason=$reason)"
+    return "TripStatus(tripId=$tripId, startedAtMs=$startedAtMs, lastSeq=$lastSeq, state=$state, pausedMs=$pausedMs, reason=$reason, interruptedAtMs=$interruptedAtMs)"
   }
 }
 private open class VehicleLinkApiPigeonCodec : StandardMessageCodec() {

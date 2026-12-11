@@ -511,7 +511,9 @@ class TripStatus {
     required this.startedAtMs,
     required this.lastSeq,
     required this.state,
+    required this.pausedMs,
     this.reason,
+    this.interruptedAtMs,
   });
 
   String tripId;
@@ -522,8 +524,17 @@ class TripStatus {
 
   TripState state;
 
+  /// Tổng thời gian không ghi (app bị tắt / gián đoạn) của các lần đã ghi tiếp.
+  /// Thời gian đã ghi = bây giờ − startedAtMs − pausedMs. Không gồm lần gián
+  /// đoạn hiện tại (xem [interruptedAtMs]).
+  int pausedMs;
+
   /// Khi `interrupted`: 'permission' | 'killed' | 'terminated' | 'error'.
   String? reason;
+
+  /// Khi `interrupted`: lúc dừng ghi (ước lượng khi process bị kill: nhịp sống
+  /// cuối / điểm cuối). Ghi tiếp → cộng (lúc ghi tiếp − giá trị này) vào [pausedMs].
+  int? interruptedAtMs;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -531,7 +542,9 @@ class TripStatus {
       startedAtMs,
       lastSeq,
       state,
+      pausedMs,
       reason,
+      interruptedAtMs,
     ];
   }
 
@@ -545,7 +558,9 @@ class TripStatus {
       startedAtMs: result[1]! as int,
       lastSeq: result[2]! as int,
       state: result[3]! as TripState,
-      reason: result[4] as String?,
+      pausedMs: result[4]! as int,
+      reason: result[5] as String?,
+      interruptedAtMs: result[6] as int?,
     );
   }
 
@@ -558,7 +573,7 @@ class TripStatus {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(tripId, other.tripId) && _deepEquals(startedAtMs, other.startedAtMs) && _deepEquals(lastSeq, other.lastSeq) && _deepEquals(state, other.state) && _deepEquals(reason, other.reason);
+    return _deepEquals(tripId, other.tripId) && _deepEquals(startedAtMs, other.startedAtMs) && _deepEquals(lastSeq, other.lastSeq) && _deepEquals(state, other.state) && _deepEquals(pausedMs, other.pausedMs) && _deepEquals(reason, other.reason) && _deepEquals(interruptedAtMs, other.interruptedAtMs);
   }
 
   @override
@@ -567,7 +582,7 @@ class TripStatus {
 
   @override
   String toString() {
-    return 'TripStatus(tripId: $tripId, startedAtMs: $startedAtMs, lastSeq: $lastSeq, state: $state, reason: $reason)';
+    return 'TripStatus(tripId: $tripId, startedAtMs: $startedAtMs, lastSeq: $lastSeq, state: $state, pausedMs: $pausedMs, reason: $reason, interruptedAtMs: $interruptedAtMs)';
   }
 }
 
